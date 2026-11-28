@@ -1,6 +1,6 @@
 # Magpie Privacy Policy
 
-**Effective date:** 2026-11-27
+**Effective date:** 2026-11-28
 
 ## The short version
 
@@ -40,7 +40,8 @@ On your phone only. Magpie keeps:
 
 | What | Where | How long |
 |------|-------|----------|
-| Account details, lists, progress, and your settings (such as Light or Dark look) | A small database inside the app | Until you delete it, or delete the move it belongs to, or uninstall Magpie |
+| Account details, lists, and progress | A small database inside the app | Until you delete it, delete the move it belongs to, or uninstall Magpie. Magpie deletes each move, with its account details and list, 30 days after the move started. |
+| Your settings (such as Light or Dark look) | The same database | Until you delete it or uninstall Magpie |
 | A record of when Magpie added items, so it stays inside each platform's limits | The same database | Until you delete it or uninstall Magpie |
 | GitHub sign-in key for your new account | Your phone's secure storage | Up to 8 hours, then it expires |
 | Bluesky sign-in keys | Your phone's secure storage | Until you sign out or delete your data. Bluesky ends Magpie's access within an hour if Magpie cannot cancel it |
