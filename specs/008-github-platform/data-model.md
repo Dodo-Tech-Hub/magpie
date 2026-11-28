@@ -154,6 +154,7 @@ stateDiagram-v2
 | `getOrCreateProgress(platform, old, new or null)` | `new` may be null. With null, finds or creates the progress with no new account. |
 | `attachNew(progressId, new)` | New. Sets the new account. If the pair already has a progress, deletes this one and returns the pair's ID. |
 | `saveItems(progressId, items)` | Also deletes `waiting` rows whose item is no longer in `items`, so a re-read drops items the old account no longer has. Other states stay. |
+| `deleteOlderThan(cutoff, keep)` | New. Deletes every progress whose `created_at` is before `cutoff`, except the IDs in `keep`, and says which ones were unfinished. Home calls it through `purgeExpired` each time it loads, with a cutoff of 30 days ago, keeping the running move and the open one (YouTube API Developer Policies III.E.4.c: stored data must be deleted or refreshed after 30 days). Their reminders are cancelled, and Home shows a note when an unfinished move was deleted. Applies to every platform. |
 | `UnfinishedProgress.newAccount` | `AccountInfo` or `null`. The From list shows "New account not chosen yet" for null. |
 
 ### App state (reducer)

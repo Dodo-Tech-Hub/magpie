@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, PixelRatio, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { PLATFORMS, readyBySection, type Platform } from '@/platforms/platforms';
 import { useApp } from '@/state/AppState';
-import { leaveFlowFor, openLimits, openProgress } from '@/state/flows';
+import { leaveFlowFor, openLimits, openProgress, purgeExpired } from '@/state/flows';
 import { strings } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { columnsFor } from '@/ui/gridColumns';
@@ -21,13 +21,17 @@ export function HomeView({ platforms = PLATFORMS }: { platforms?: Platform[] }) 
   // Local, not state.notice: a move running in the background writes its own notices there (research R6).
   const [pageError, setPageError] = useState(false);
   const onInfo = (url: string) => void openLimits(url).then((ok) => setPageError(!ok));
+  const [expired, setExpired] = useState(false);
 
-  // Read what is left after the card shows. No loading indicator (FR-019).
+  // Old saved moves go first (30-day limit), then read what is left after the card shows. No loading indicator (FR-019).
   useEffect(() => {
     let live = true;
-    void Promise.all(platforms.map(async (p) => [p.id, await p.unfinished()] as const)).then(
-      (all) => live && setUnfinished(Object.fromEntries(all)),
-    );
+    void purgeExpired(state.progressId)
+      .then((gone) => {
+        if (gone && live) setExpired(true);
+        return Promise.all(platforms.map(async (p) => [p.id, await p.unfinished()] as const));
+      })
+      .then((all) => live && setUnfinished(Object.fromEntries(all)));
     return () => {
       live = false;
     };
@@ -52,6 +56,11 @@ export function HomeView({ platforms = PLATFORMS }: { platforms?: Platform[] }) 
   const labels = { automatic: strings.sectionAutomatic, guided: strings.sectionGuided };
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      {expired && (
+        <Text style={styles.note} accessibilityLiveRegion="polite">
+          {strings.moveExpired}
+        </Text>
+      )}
       {readyBySection(platforms).map(({ section, platforms: list }) => (
         <View key={section}>
           <Text style={styles.header} accessibilityRole="header">
@@ -90,5 +99,6 @@ const makeStyles = (c: Colors) =>
   StyleSheet.create({
     content: { padding: 10 },
     header: { color: c.text, fontSize: 18, fontWeight: '600', paddingHorizontal: 6, paddingVertical: 8 },
+    note: { fontSize: 15, color: c.text, paddingHorizontal: 6, paddingVertical: 8 },
     error: { fontSize: 13, color: c.danger, paddingHorizontal: 6, paddingVertical: 8 },
   });
