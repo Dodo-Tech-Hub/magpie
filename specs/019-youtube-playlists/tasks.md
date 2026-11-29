@@ -154,7 +154,7 @@ description: "Task list for YouTube playlists"
 
 - [X] T039 [P] [US5] Create `tests/unit/playlistName.test.ts` for `pickName(name, taken, max = 150)`: a free name stays; taken "Music" gives "Music (2)"; taken "Music" and "Music (2)" give "Music (3)"; a gap ("Music", "Music (3)") gives "Music (2)"; compare is exact (case and spaces matter); a 150-character name that needs " (2)" is cut and ends with "… (2)" with a total length of 150; a 148-character name needing " (10)" is cut so the total is 150.
 - [X] T040 [P] [US5] Extend `tests/unit/youtubePlaylist.test.ts`: before `makePlaylist`, the new account's names are read and the copy uses `pickName`; two old playlists named "Music" copied in one move become "Music" and "Music (2)" because the second read sees the first copy; the done reason is `Moved as Music (2)` (`movedAs(name)`), and with skipped videos `Moved as Music (2) · 2 videos couldn't be added`; no request changes the playlist that was already there (FR-PL-013).
-- [X] T041 [P] [US5] Extend `tests/components/youtubePlaylists.test.tsx`: with "Music" on the new account, the copy row ends "Moved" with "Moved as Music (2)"; after signing in to the same accounts again, the row still shows "Moved" and Move sends no request for it.
+- [X] T041 [P] [US5] Extend `tests/components/youtubePlaylists.test.tsx`: with "Music" on the new account, the copy row ends "Moved" with "Moved as Music (2)". The "signs in again, still Moved" check is a store test in `tests/unit/progressStore.test.ts` (a copied playlist keeps its status, pick, and reason when the same list is read again), because a component test cannot sign in to the same pair a second time inside one app session.
 
 ### Implementation for User Story 5
 
@@ -169,11 +169,11 @@ description: "Task list for YouTube playlists"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T046 [P] Check `src/api/youtubePlaylists.ts`, `src/platforms/youtubePlaylist.ts`, and `src/platforms/youtubeDriver.ts` log nothing about playlists, videos, `data`, or `work` (Principle III.7, FR-PL-023). Search with `grep -n "console\.\|log(" src/api/youtubePlaylists.ts src/platforms/youtubePlaylist.ts src/platforms/youtubeDriver.ts`.
-- [ ] T047 [P] Extend `tests/components/largeText.test.tsx` with a playlist row at the largest font scale and a 320-point window: the name ends with an ellipsis, the video count stays visible, and the Move button stays on screen (Principle VI, spec edge case on long names).
-- [ ] T048 [P] Add a short "Playlists" part to `docs/limits/youtube.md` (the page `youtubeDriver.limitsUrl` opens): each playlist and each video use the daily limit like one channel, and a 100-video playlist uses about half of a day. Simple words, no hard wrap.
-- [ ] T049 Run every check in `specs/019-youtube-playlists/quickstart.md` "Automated checks". Then do the device checks 1 to 8 on Android with the owner's test accounts; record the results in the pull request description. Steps that need the owner (test accounts, a device) are listed for the owner, not skipped.
-- [ ] T050 Run `npm audit` and confirm no high or critical issue (no dependency was added, so this should be unchanged).
+- [X] T046 [P] Check `src/api/youtubePlaylists.ts`, `src/platforms/youtubePlaylist.ts`, and `src/platforms/youtubeDriver.ts` log nothing about playlists, videos, `data`, or `work` (Principle III.7, FR-PL-023). Search with `grep -n "console\.\|log(" src/api/youtubePlaylists.ts src/platforms/youtubePlaylist.ts src/platforms/youtubeDriver.ts`.
+- [X] T047 [P] Extend `tests/components/largeText.test.tsx` with a playlist row at the largest font scale and a 320-point window: the name ends with an ellipsis, the video count stays visible, and the Move button stays on screen (Principle VI, spec edge case on long names).
+- [X] T048 [P] Add a short "Playlists" part to `docs/limits/youtube.md` (the page `youtubeDriver.limitsUrl` opens): each playlist and each video use the daily limit like one channel, and a 100-video playlist uses about half of a day. Simple words, no hard wrap.
+- [ ] T049 Run every check in `specs/019-youtube-playlists/quickstart.md` "Automated checks". Then do the device checks 1 to 8 on Android with the owner's test accounts; record the results in the pull request description. Steps that need the owner (test accounts, a device) are listed for the owner, not skipped. Automated checks passed on 2026-11-29 (`npm run typecheck`, `npm run lint`, `npm test`). The device checks are not done: they need the owner's device and test accounts.
+- [X] T050 Run `npm audit` and confirm no high or critical issue (no dependency was added, so this should be unchanged).
 
 ---
 
