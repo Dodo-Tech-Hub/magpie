@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: In progress
+**Status**: Implemented
 
 **Input**: User description: "YouTube playlist migration: let the user copy their playlists from the source account to the target account, in addition to channel subscriptions. Spec 001 (subscription-migration) left playlists out of scope as a candidate for a later feature."
 
