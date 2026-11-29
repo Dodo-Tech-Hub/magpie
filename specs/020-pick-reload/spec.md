@@ -48,7 +48,7 @@ The merge compares each item in the saved progress with the fresh list from the 
 | Item in fresh list? | Status in saved progress | Result |
 | --- | --- | --- |
 | Yes | Any | Keep the row, its pick, and its status. Update its name, picture, and other shown details (for example a playlist's video count). |
-| No (new item) | Not in progress | Add the row as Waiting. Pick it or not by the kind's default for a first load (for example channels picked, playlists unpicked). |
+| Yes (new item) | Not in progress | Add the row as Waiting. Pick it or not by the kind's default for a first load (for example channels picked, playlists unpicked). |
 | No (gone item) | Waiting, picked or not | Remove the row from the list and from the saved progress. |
 | No (gone item) | Tomorrow (not started) | Remove the row from the list and from the saved progress. |
 | No (gone item) | Couldn't move | Remove the row from the list and from the saved progress. |
@@ -84,6 +84,7 @@ stateDiagram-v2
 - Q: When the read of one kind stops partway (for example page 3 of 10 fails), or one playlist's video list fails to load, what must Reload do with that kind or playlist? → A: Treat the kind as failed: keep all its saved rows unchanged and show "Some items couldn't load. The rest were reloaded." A playlist whose videos fail to load keeps its saved video list; its row details still update.
 - Q: Must Reload ask the user before it removes unmoved items that are gone from the old account? → A: No prompt. Remove the rows and show the count in the result line.
 - Q: On Bluesky, if mutes and feeds were read before, must each Reload open the "Allow" sign-in again to reload them? → A: No. Reload reads only the public kinds with no sign-in. Mutes and feeds keep their saved rows, and their sections show an "Allow" button that reloads them.
+- Q: On YouTube, is it OK that a reload after the new account signs in makes the user sign in to the new account again before the next Move? → A: Yes. Show the warning with Go on and Cancel, then require the new-account sign-in again after the reload (FR-RL-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -281,7 +282,7 @@ erDiagram
 
 | Topic | Rule |
 | --- | --- |
-| Old-account access | The native Google sign-in holds one account at a time. If the new account is signed in, Reload needs the old account again, so FR-RL-014 applies: the user signs in to the old account (read-only scope `https://www.googleapis.com/auth/youtube.readonly`), then must sign in to the new account again before the next Move. |
+| Old-account access | The native Google sign-in holds one account at a time. If the new account is signed in, Reload needs the old account again, so FR-RL-014 applies (accepted in Clarifications; Reload is not hidden and no second sign-in method is added): the user signs in to the old account (read-only scope `https://www.googleapis.com/auth/youtube.readonly`), then must sign in to the new account again before the next Move. |
 | Read cost | Reading costs 1 unit per page of up to 50 items (subscriptions, playlists, and each playlist's videos). A reload of 500 channels and 10 playlists of 100 videos costs about 10 + 1 + 20 = 31 units, far less than one write (50 units). It still counts against the shared 10,000-unit daily quota. |
 | Limit during read | If the read hits `quotaExceeded`, the list stays unchanged and the daily limit message shows (FR-RL-028). |
 | Playlists | Rules of spec 019 apply: a half-copied playlist keeps the video list saved when copying started (FR-PL-017, FR-RL-021). A playlist that has not started gets the fresh video list. A half-copied playlist deleted on the old account leaves the list and its half copy stays on the new account (019 Edge Cases). |
