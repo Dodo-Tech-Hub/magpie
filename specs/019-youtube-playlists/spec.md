@@ -24,6 +24,7 @@ Playlists are much heavier on the daily limit than channels: each playlist and e
 
 - Q: The new account already has a playlist with the same name as an old one. What does the app do? → A: It always makes a new copy, and adds a number to the copy's name so the two are easy to tell apart, for example "Music (2)". The playlist that was already there is not touched (FR-PL-020).
 - Q: Are playlists picked by default, like channels? → A: No. Playlists start unpicked, because each video uses the daily limit that all users share. The user ticks the ones they want, or uses the All box of the Playlists section (FR-PL-005).
+- Q: Must Pick show both sections when one kind has no items? → A: Yes. YouTube's Pick always shows both sections, "Channels" and "Playlists". An empty section shows its heading with a count of 0 and one short line, for example "This account has no playlists." This is a YouTube exception to spec 008, FR-GH-003, which hides empty sections (FR-PL-002).
 
 ## Feasibility
 
@@ -94,11 +95,12 @@ A user has playlists on the old account. After sign-in to the old account, Pick 
 
 1. **Given** the old account has channels and playlists, **When** Pick opens, **Then** it shows a "Channels" section and a "Playlists" section, each with its item count, and each playlist row shows a picture, name, and number of videos, for example "24 videos".
 2. **Given** Pick opens for the first time for this account pair, **When** the user looks at the rows, **Then** all channels are picked and no playlist is picked.
-3. **Given** the old account has playlists but follows no channels, **When** Pick opens, **Then** it shows only the playlists, as a plain list with no heading.
-4. **Given** 12 channels and 3 playlists are picked and both accounts are signed in, **When** the user looks at the Move button, **Then** it reads "Move 12 channels and 3 playlists".
-5. **Given** a move with playlists is running, **When** a playlist is being copied, **Then** its row shows "Moving… 8 of 24 videos" and the count goes up as videos are added.
-6. **Given** a playlist was copied, **When** the user opens it on the new account, **Then** it has the same name (or the name with a number, see User Story 5), description, and privacy (public, unlisted, or private) as the old one, and the same videos in the same order.
-7. **Given** a move has channels and playlists, **When** it runs, **Then** all picked channels are moved first, then the playlists in the order shown on Pick.
+3. **Given** the old account has playlists but follows no channels, **When** Pick opens, **Then** it still shows both sections: "Channels" with a count of 0 and the line "This account doesn't follow any channels.", then "Playlists" with its rows.
+4. **Given** the old account follows channels but has no playlists, **When** Pick opens, **Then** it still shows both sections: "Channels" with its rows, then "Playlists" with a count of 0 and the line "This account has no playlists."
+5. **Given** 12 channels and 3 playlists are picked and both accounts are signed in, **When** the user looks at the Move button, **Then** it reads "Move 12 channels and 3 playlists".
+6. **Given** a move with playlists is running, **When** a playlist is being copied, **Then** its row shows "Moving… 8 of 24 videos" and the count goes up as videos are added.
+7. **Given** a playlist was copied, **When** the user opens it on the new account, **Then** it has the same name (or the name with a number, see User Story 5), description, and privacy (public, unlisted, or private) as the old one, and the same videos in the same order.
+8. **Given** a move has channels and playlists, **When** it runs, **Then** all picked channels are moved first, then the playlists in the order shown on Pick.
 
 ---
 
@@ -172,7 +174,8 @@ The new account may already have a playlist with the same name as an old one, fo
 
 ### Edge Cases
 
-- The old account has no playlists: the Playlists section is not shown, and the flow is exactly as today.
+- The old account has no playlists: the Playlists section still shows, with a count of 0 and "This account has no playlists." Moving channels works exactly as today.
+- The old account has no channels and no playlists: both sections show with a count of 0 and their empty line, and Move is not offered.
 - The old account has a playlist with no videos: it is copied as an empty playlist with the same name, description, and privacy.
 - A video appears twice in the same old playlist: the copy also has it twice, in the same places.
 - A playlist has more videos than the new account's playlist can hold: the app adds as many as allowed, then shows the rest as couldn't be added on the row.
@@ -192,7 +195,8 @@ The new account may already have a playlist with the same name as an old one, fo
 **Pick**
 
 - **FR-PL-001**: The YouTube flow MUST move two kinds of items: channels (as today) and playlists the user made on the old account.
-- **FR-PL-002**: When the old account has both kinds, Pick MUST show two sections, "Channels" then "Playlists", following the section rules of spec 008 (FR-GH-003 headings and counts, FR-GH-023 collapse, FR-GH-024 section All). With only one kind, Pick MUST show a plain list with no heading.
+- **FR-PL-002**: Pick MUST always show two sections, "Channels" then "Playlists", following the section rules of spec 008 (FR-GH-003 headings and counts, FR-GH-023 collapse, FR-GH-024 section All), even when one or both kinds have no items. This is a YouTube exception to FR-GH-003, which hides a kind with no items; other platforms keep that rule.
+- **FR-PL-027**: A section with no items MUST show its heading with a count of 0 and one short line in place of rows: "This account doesn't follow any channels." for Channels and "This account has no playlists." for Playlists. It MUST NOT show the section's All checkbox (FR-GH-024). It MUST still collapse and open like other sections. While the search box has text, an empty section MUST stay as it is.
 - **FR-PL-003**: Each playlist row MUST show the playlist's picture, name, and number of videos, and a checkbox.
 - **FR-PL-004**: Search, the list's All checkbox, and the counter MUST work across both kinds.
 - **FR-PL-005**: Playlists MUST start unpicked when the list first loads for an account pair. Channels stay picked by default (spec 001, FR-017). The user picks playlists one by one or with the All box of the Playlists section.
