@@ -27,6 +27,7 @@ Playlists are much heavier on the daily limit than channels: each playlist and e
 - Q: On Continue, does the app read the half copy on the new account to find where to go on, or trust its saved count of added videos? → A: It trusts the saved count only, to save quota. If the app stops after YouTube added a video but before the app saved the count, that one video can appear twice in the copy. This is rare and accepted (FR-PL-018, SC-003).
 - Q: After copying of a playlist starts, which video list does Continue use if the old playlist changes later and Pick reloads? → A: The video list saved when copying started stays fixed. A reload refreshes only playlists that have not started (FR-PL-017).
 - Q: If the user unpicks a playlist that is half copied, what happens to the half copy on the new account? → A: The half copy stays as it is. Continue skips that playlist. If the user picks it again later, Continue goes on with the same copy (FR-PL-027).
+- Q: May the app load playlist pictures from a new host? → A: Yes. `i.ytimg.com` (playlist pictures) and `yt3.ggpht.com` (channel pictures, used before but never listed) are listed as picture-only hosts (FR-PL-022).
 
 ## Feasibility
 
@@ -228,7 +229,7 @@ The new account may already have a playlist with the same name as an old one, fo
 
 **Access, data, and look**
 
-- **FR-PL-022**: The feature MUST NOT ask for any access beyond what the YouTube flow already asks for, and MUST NOT talk to any host beyond the ones the YouTube flow already uses.
+- **FR-PL-022**: The feature MUST NOT ask for any access beyond what the YouTube flow already asks for, and MUST NOT call any API host beyond the ones the YouTube flow already uses. Pictures load only from the picture hosts listed in the YouTube section, and the app sends them no user data.
 - **FR-PL-023**: The app MUST keep on the device only what the move needs: playlist names, descriptions, privacy, pictures, the list of video IDs and their order, and progress. Deleting all app data MUST remove them.
 - **FR-PL-024**: All new text MUST use simple, everyday words and live with the other app text. Every new control MUST have an accessibility label.
 - **FR-PL-025**: The feature MUST behave the same on Android and iOS. Pick keeps the default single column in every size class and orientation (constitution Principle VI); no new layout is added.
@@ -284,7 +285,7 @@ stateDiagram-v2
 | --- | --- |
 | Access, old account | `https://www.googleapis.com/auth/youtube.readonly` (unchanged). Reads the user's own playlists, including private and unlisted, and their videos. |
 | Access, new account | `https://www.googleapis.com/auth/youtube` (unchanged). Makes playlists and adds videos. |
-| Hosts | `www.googleapis.com` (unchanged). No new host. |
+| Hosts | API: `www.googleapis.com` (unchanged). Pictures only: `yt3.ggpht.com` (channel pictures, already used but not listed before) and `i.ytimg.com` (playlist pictures). The app only loads images from them and sends no user data. |
 | Read cost | Listing playlists and listing videos cost 1 unit per page of up to 50. |
 | Write cost | Making a playlist costs 50 units. Adding one video costs 50 units. Same as following a channel. |
 | Daily quota | 10,000 units per day per Google Cloud project, shared by all users. About 200 writes per day in total (channels, playlists, and videos together). |

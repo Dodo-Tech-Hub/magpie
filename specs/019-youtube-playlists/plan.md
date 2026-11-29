@@ -56,7 +56,7 @@ Checked against `.specify/memory/constitution.md` v1.8.0.
 | III.1 Scopes | Unchanged: `youtube.readonly` old, `youtube` new. Both cover the playlist calls. | Pass |
 | III.2 Sign-in | Unchanged native Google sign-in. | Pass |
 | III.3, 4 Tokens, secrets | Unchanged. Tokens never enter `work` or `data`. | Pass |
-| III.5 Hosts | API calls go only to `www.googleapis.com`. Playlist pictures come from `i.ytimg.com`, see "Open item" below. | Pass with open item |
+| III.5 Hosts | API calls go only to `www.googleapis.com`. Pictures only from `yt3.ggpht.com` and `i.ytimg.com`, listed and approved (see "Picture hosts"). | Pass |
 | III.6 Data minimization | Keeps only names, descriptions, privacy, picture URLs, video IDs, and progress (FR-PL-023). No video titles. Delete all removes them (cascade). | Pass |
 | III.7 Logging | Nothing about playlists, videos, or `work` is logged. | Pass |
 | III.8 Untrusted input | Every API answer and every read of `data` and `work` is shape-checked. | Pass |
@@ -70,14 +70,9 @@ Checked against `.specify/memory/constitution.md` v1.8.0.
 
 **Post-design re-check**: the design in Phase 1 adds no screen, scope, dependency, or table. Same result as above.
 
-### Open item: picture host
+### Picture hosts
 
-Channel pictures already load from `yt3.ggpht.com`, and playlist pictures load from `i.ytimg.com`. Neither host is listed in any spec or plan today, and FR-PL-022 says "no host beyond the ones the YouTube flow already uses". Principle III.5 requires every host to be listed. Proposed fix, for the project owner to approve before `speckit-implement`:
-
-- List `yt3.ggpht.com` and `i.ytimg.com` in this plan and in the spec's YouTube section as picture hosts. The app only loads images from them and sends no user data.
-- Change FR-PL-022 to "no new API host and no new access".
-
-If the owner rejects this, playlist rows show the first-letter fallback that `ItemRow` already has, and no picture URL is saved.
+Approved by the project owner on 2026-11-29. API calls go only to `www.googleapis.com`. Pictures load only from `yt3.ggpht.com` (channel pictures, already used before this feature but never listed) and `i.ytimg.com` (playlist pictures). The app sends them no user data, token, or identifier. Listed in the spec's YouTube section and FR-PL-022.
 
 ## Project Structure
 
@@ -178,4 +173,4 @@ Steps 1 and 2 touch shared code. They can ship as their own commit inside the sa
 
 ## Complexity Tracking
 
-No constitution violation needs a justification. The picture host is an open item for the owner, not a violation in the plan.
+No constitution violation needs a justification.
