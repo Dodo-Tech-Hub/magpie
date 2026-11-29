@@ -230,3 +230,48 @@ describe('videos that cannot be added, and playlists that cannot be made', () =>
     expect(w.made.map((m) => m.title)).toEqual(['Music']);
   });
 });
+
+describe('picking fast', () => {
+  beforeEach(async () => {
+    w.oldChannels = [ch('a', 'Alpha'), ch('b', 'Beta')];
+    w.oldPlaylists = [
+      { id: 'PL1', title: 'Alpha Mix', videos: vids(3) },
+      { id: 'PL2', title: 'Jazz', videos: vids(3) },
+    ];
+    channels(w);
+    await signInOld();
+  });
+
+  it('search shows the channels and the playlists that match, each in its section', async () => {
+    await fireEvent.changeText(screen.getByLabelText('Search channels and playlists'), 'alpha');
+    expect(headings()).toEqual(['Channels, 1', 'Playlists, 1']);
+    expect(row('Alpha')).toBeTruthy();
+    expect(row('Alpha Mix')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /^Beta/ })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /^Jazz/ })).toBeNull();
+  });
+
+  it('the Playlists section All picks the playlists and leaves the channels as they are', async () => {
+    await fireEvent.press(row('Beta'));
+    await fireEvent.press(screen.getByLabelText('All Playlists'));
+    expect([isPicked('Alpha'), isPicked('Beta'), isPicked('Alpha Mix'), isPicked('Jazz')]).toEqual([true, false, true, true]);
+    await fireEvent.press(screen.getByLabelText('All Playlists'));
+    expect([isPicked('Alpha'), isPicked('Beta'), isPicked('Alpha Mix'), isPicked('Jazz')]).toEqual([true, false, false, false]);
+  });
+
+  it('the list All and the counter cover both kinds', async () => {
+    expect(screen.getByText('2 of 4 picked')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('All'));
+    expect(screen.getByText('4 of 4 picked')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('All'));
+    expect(screen.getByText('0 of 4 picked')).toBeTruthy();
+  });
+
+  it('a section heading closes and opens its section', async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Playlists, 2' }));
+    expect(screen.queryByRole('checkbox', { name: /^Jazz/ })).toBeNull();
+    expect(row('Alpha')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Playlists, 2' }));
+    expect(row('Jazz')).toBeTruthy();
+  });
+});

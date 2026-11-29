@@ -134,11 +134,11 @@ description: "Task list for YouTube playlists"
 
 ### Tests for User Story 4
 
-- [ ] T037 [P] [US4] Extend `tests/components/youtubePlaylists.test.tsx`: a search shows matching channels and playlists each under its heading; the Playlists section's All picks every shown pickable playlist and no channel; the list's All picks both kinds; the counter reads "15 of 60 picked" style text counting both kinds; tapping a heading collapses and opens its section. If all pass with no code change (spec 008 already does this), keep the tests and write "no code change" in the commit message.
+- [X] T037 [P] [US4] Extend `tests/components/youtubePlaylists.test.tsx`: a search shows matching channels and playlists each under its heading; the Playlists section's All picks every shown pickable playlist and no channel; the list's All picks both kinds; the counter reads "15 of 60 picked" style text counting both kinds; tapping a heading collapses and opens its section. If all pass with no code change (spec 008 already does this), keep the tests and write "no code change" in the commit message.
 
 ### Implementation for User Story 4
 
-- [ ] T038 [US4] Fix only what T037 shows failing, in `src/ui/PickStep.tsx`. Run `npm test`, `npm run typecheck`, `npm run lint`. Commit as `test(pick): cover playlists in search, All, and sections`.
+- [X] T038 [US4] Fix only what T037 shows failing, in `src/ui/PickStep.tsx`. Run `npm test`, `npm run typecheck`, `npm run lint`. Commit as `test(pick): cover playlists in search, All, and sections`.
 
 **Checkpoint**: Picking works for long lists of both kinds.
 
