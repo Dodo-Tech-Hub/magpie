@@ -1,5 +1,6 @@
+import { Alert } from 'react-native';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { ch } from './helpers';
+import { answerAlert, ch, listMock, nextSignIn } from './helpers';
 import { setWindow } from './window';
 import { channels, headings, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
 
@@ -120,5 +121,73 @@ describe('moving playlists', () => {
     expect(screen.getAllByText('Moving…')).toHaveLength(2);
     await act(async () => release());
     expect(await screen.findByText('3 moved')).toBeTruthy();
+  });
+});
+
+describe('the daily limit and Continue', () => {
+  beforeEach(() => {
+    // The first time the limit is hit, the app asks about reminders.
+    answerAlert(jest.spyOn(Alert, 'alert'), 'No');
+  });
+
+  const start = async (titles = ['Music'], videos = [30, 5]) => {
+    w.oldChannels = [];
+    w.oldPlaylists = titles.map((title, i) => ({ id: `PL${i}`, title, videos: vids(videos[i]) }));
+    channels(w);
+    w.limitAfterAdds = 10;
+    await signInOld();
+    for (const t of titles) await fireEvent.press(row(t));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText(`Move ${titles.length} playlist${titles.length === 1 ? '' : 's'}`));
+    await screen.findByText("YouTube lets Magpie move only some channels and videos each day. Today's limit is reached.");
+  };
+
+  it('shows Tomorrow with how far the playlist got, and Continue goes on in the same copy with every video once', async () => {
+    await start();
+    expect(screen.getByText('Tomorrow')).toBeTruthy();
+    expect(screen.getByText('10 of 30 videos')).toBeTruthy();
+    expect(w.made).toHaveLength(1);
+    w.limitAfterAdds = Infinity;
+    await fireEvent.press(screen.getByLabelText('Continue'));
+    expect(await screen.findByText('1 moved')).toBeTruthy();
+    expect(w.made).toHaveLength(1);
+    expect(w.made[0].videos).toEqual(vids(30));
+  });
+
+  it('keeps how far the playlist got when the flow is left and opened again from Home, and Continue goes on from there', async () => {
+    await start();
+    w.limitAfterAdds = Infinity;
+    await fireEvent.press(screen.getByLabelText('Home'));
+    await fireEvent.press(await screen.findByLabelText('Continue YouTube, 1 left'));
+    expect(await screen.findByText('Sign in to new.me@gmail.com to keep going.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Pick' }));
+    expect(await screen.findByText('10 of 30 videos')).toBeTruthy();
+    expect(screen.getByText('Tomorrow')).toBeTruthy();
+    listMock.mockResolvedValueOnce([]);
+    await fireEvent.press(screen.getByRole('tab', { name: 'To' }));
+    nextSignIn('new');
+    await fireEvent.press(screen.getByLabelText('Sign in with Google: New account'));
+    await fireEvent.press(await screen.findByLabelText('Move 1 playlist'));
+    expect(await screen.findByText('1 moved')).toBeTruthy();
+    expect(w.made).toHaveLength(1);
+    expect(w.made[0].videos).toEqual(vids(30));
+  });
+
+  it('skips a half-copied playlist that is unpicked, keeps its count, and goes on in the same copy when it is picked again', async () => {
+    // Jazz (30 videos) stops after 10. Music (5 videos) waits for tomorrow.
+    await start(['Jazz', 'Music']);
+    w.limitAfterAdds = Infinity;
+    await fireEvent.press(row('Jazz'));
+    expect(isPicked('Jazz')).toBe(false);
+    expect(screen.getByLabelText('Jazz, 10 of 30 videos')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Continue'));
+    expect(await screen.findByText('1 moved')).toBeTruthy();
+    // Only Music moved. The half copy of Jazz is untouched.
+    expect(w.made.map((m) => [m.title, m.videos.length])).toEqual([['Jazz', 10], ['Music', 5]]);
+    await fireEvent.press(row('Jazz'));
+    await fireEvent.press(screen.getByLabelText('Move 1 playlist'));
+    expect(await screen.findByText('2 moved')).toBeTruthy();
+    expect(w.made.map((m) => [m.title, m.videos.length])).toEqual([['Jazz', 30], ['Music', 5]]);
+    expect(w.made[0].videos).toEqual(vids(30));
   });
 });

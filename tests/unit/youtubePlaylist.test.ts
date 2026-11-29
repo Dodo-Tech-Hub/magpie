@@ -1,8 +1,11 @@
+import { ApiError } from '@/api/youtube';
 import { addVideo, listMyPlaylists, makePlaylist } from '@/api/youtubePlaylists';
+import { nextQuotaReset } from '@/move/quotaReset';
 import { getAccessToken } from '@/auth/google';
 import { copyPlaylist } from '@/platforms/youtubePlaylist';
 import type { StoredItem } from '@/store/progressStore';
 
+jest.mock('@/api/youtube', () => ({ ApiError: jest.requireActual('@/api/youtube').ApiError }));
 jest.mock('@/api/youtubePlaylists');
 jest.mock('@/auth/google', () => ({ getAccessToken: jest.fn() }));
 
@@ -97,5 +100,104 @@ describe('copyPlaylist: one pass', () => {
       reason: "YouTube didn't allow this playlist.",
     });
     expect(make).not.toHaveBeenCalled();
+  });
+});
+
+// What the last save left on the item, as the next Continue would read it.
+const resume = (videoIds: string[], extra: Record<string, unknown> = {}) => playlist(videoIds, extra, JSON.stringify(saved.at(-1)));
+
+describe('copyPlaylist: stops and Continue', () => {
+  it('turns the daily limit after 10 videos into later and saves where it stopped', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-15T12:00:00Z'));
+    let n = 0;
+    add.mockImplementation(async () => ({ kind: ++n > 10 ? 'tomorrow' : 'ok' }));
+    expect(await copyPlaylist(playlist(ids(30)), save)).toEqual({
+      kind: 'later',
+      resumeAt: nextQuotaReset(new Date()).getTime(),
+    });
+    jest.useRealTimers();
+    expect(saved.at(-1)).toEqual({ name: 'Music', copyId: 'NEW1', done: 10, skipped: 0 });
+  });
+
+  it('goes on in the same copy with the next video, makes no second playlist, and ends with every video once', async () => {
+    let n = 0;
+    add.mockImplementation(async (_t: string, _pl: string, v: string) => {
+      if (++n > 10 && n <= 11) return { kind: 'tomorrow' };
+      log.push(`add ${v}`);
+      return { kind: 'ok' };
+    });
+    await copyPlaylist(playlist(ids(30)), save);
+    const next = resume(ids(30));
+    make.mockClear();
+    log.length = 0;
+    expect(await copyPlaylist(next, save)).toEqual({ kind: 'moved' });
+    expect(make).not.toHaveBeenCalled();
+    expect(log.filter((l) => l.startsWith('add'))).toEqual(ids(30).slice(10).map((v) => `add ${v}`));
+    expect(saved.at(-1)).toMatchObject({ done: 30, skipped: 0 });
+  });
+
+  it.each([
+    ['retry', 1],
+    ['auth', 2],
+  ])('stops on %s and goes on from the saved count', async (kind, times) => {
+    // Three videos are added. The 4th answers `kind`, twice for auth (one fresh token is tried first).
+    let n = 0;
+    add.mockImplementation(async () => ({ kind: (n += 1) > 3 && n <= 3 + times ? kind : 'ok' }));
+    expect(await copyPlaylist(playlist(ids(8)), save)).toEqual({ kind });
+    expect(saved.at(-1)).toMatchObject({ copyId: 'NEW1', done: 3 });
+    const next = resume(ids(8));
+    add.mockReset();
+    make.mockClear();
+    add.mockResolvedValue({ kind: 'ok' });
+    expect(await copyPlaylist(next, save)).toEqual({ kind: 'moved' });
+    expect(make).not.toHaveBeenCalled();
+    expect(add.mock.calls.map((c) => c[2])).toEqual(ids(8).slice(3));
+  });
+
+  it('uses the playlist it finds on the new account by the saved name when the app stopped before saving the copy', async () => {
+    list.mockResolvedValue([{ id: 'OTHER', title: 'Jazz' }, { id: 'MADE', title: 'Music' }]);
+    expect(await copyPlaylist(playlist(ids(2), {}, JSON.stringify({ name: 'Music', done: 0, skipped: 0 })), save)).toEqual({ kind: 'moved' });
+    expect(make).not.toHaveBeenCalled();
+    expect(add.mock.calls.map((c) => [c[1], c[2]])).toEqual([['MADE', 'v1'], ['MADE', 'v2']]);
+    expect(saved[0]).toEqual({ name: 'Music', copyId: 'MADE', done: 0, skipped: 0 });
+  });
+
+  it('makes the copy when the saved name is not on the new account', async () => {
+    list.mockResolvedValue([{ id: 'OTHER', title: 'Jazz' }]);
+    await copyPlaylist(playlist(ids(1), {}, JSON.stringify({ name: 'Music', done: 0, skipped: 0 })), save);
+    expect(make).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops without a second copy when the names cannot be read', async () => {
+    list.mockRejectedValue(new ApiError('retry'));
+    expect(await copyPlaylist(playlist(ids(1), {}, JSON.stringify({ name: 'Music', done: 0, skipped: 0 })), save)).toEqual({ kind: 'retry' });
+    expect(make).not.toHaveBeenCalled();
+  });
+
+  it('makes a new copy and starts again from the first video when the copy was deleted, once', async () => {
+    let n = 0;
+    add.mockImplementation(async (_t: string, pl: string, v: string) => {
+      n += 1;
+      if (pl === 'NEW1' && n > 3) return { kind: 'not_found' };
+      log.push(`add ${pl} ${v}`);
+      return { kind: 'ok' };
+    });
+    let made = 0;
+    make.mockImplementation(async () => ({ kind: 'ok', id: `NEW${++made}` }));
+    // 3 videos go into NEW1, then it is gone.
+    expect(await copyPlaylist(playlist(ids(5)), save)).toEqual({ kind: 'moved' });
+    expect(make).toHaveBeenCalledTimes(2);
+    expect(log.filter((l) => l.startsWith('add NEW2'))).toEqual(ids(5).map((v) => `add NEW2 ${v}`));
+    expect(saved).toContainEqual({ name: 'Music', done: 0, skipped: 0 });
+    expect(saved.at(-1)).toEqual({ name: 'Music', copyId: 'NEW2', done: 5, skipped: 0 });
+  });
+
+  it('gives up on the playlist when the new copy is also gone', async () => {
+    add.mockResolvedValue({ kind: 'not_found' });
+    expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
+      kind: 'couldnt_move',
+      reason: "YouTube didn't allow this playlist.",
+    });
+    expect(make).toHaveBeenCalledTimes(2);
   });
 });
