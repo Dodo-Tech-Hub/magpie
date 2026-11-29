@@ -1,0 +1,295 @@
+# Feature Specification: YouTube Playlists
+
+**Feature Branch**: `feature/youtube-playlists`
+
+**Created**: 2026-11-29
+
+**Status**: Draft
+
+**Input**: User description: "YouTube playlist migration: let the user copy their playlists from the source account to the target account, in addition to channel subscriptions. Spec 001 (subscription-migration) left playlists out of scope as a candidate for a later feature."
+
+**Related**: [001 Subscription Migration](../001-subscription-migration/spec.md) defines the YouTube flow, the daily limit, saved progress, and the reminder, and left playlists out of scope. [008 GitHub Platform](../008-github-platform/spec.md) defines Pick sections per kind (FR-GH-003, FR-GH-023, FR-GH-024), which this feature reuses. [009 Limit Reasons](../009-limit-reasons/spec.md) defines the reason sentence shown when a move stops at a limit.
+
+## Summary
+
+Today the YouTube flow moves only channel subscriptions. This feature adds a second kind of item to the same flow: the playlists the user made on the old account. On Pick, YouTube shows two sections, "Channels" and "Playlists". When the user taps Move, the app makes a copy of each picked playlist on the new account, with the same name, description, privacy, and videos in the same order.
+
+No new screen and no new sign-in access is added. The old account keeps read-only access, and the new account keeps the access it already has.
+
+Playlists are much heavier on the daily limit than channels: each playlist and each video in it costs as much as one channel. So a move with playlists often runs over several days. The existing daily limit, saved progress, reminder, and Continue handle this. A playlist that is only partly copied when the limit is reached is finished on Continue, in the same copy, with no duplicates.
+
+## Feasibility
+
+| Question | Answer | Blocks the feature? |
+| --- | --- | --- |
+| Can the app read the old account's playlists? | Yes, with the read-only access the old account already gives. This includes private and unlisted playlists the user made. | No |
+| Can the app make a playlist and add videos on the new account? | Yes, with the access the new account already gives. | No |
+| Does it need new access? | No. | No |
+| Can the app read or copy playlists the user saved from other channels? | No. YouTube offers apps no way to list or save them. | Not offered. See Assumptions. |
+| Can the app read Watch Later? | No. YouTube returns it empty to apps. | Not offered. See Assumptions. |
+| Is the daily limit a problem? | Yes, the main risk. Making a playlist and adding one video each cost the same as following one channel (about 200 per day for all users together). A 100-video playlist uses about half of one day. | No, but large moves take several days. The existing pause and Continue handle it. |
+| Can the copy keep the video order? | Yes, if videos are added one by one in the old order. | No |
+
+## How the screens connect
+
+Nothing new on Home, From, or To. Pick gains a "Playlists" section.
+
+```mermaid
+flowchart TD
+    From["From: sign in to old account"] --> Pick
+    To["To: sign in to new account"] --> Pick
+    Pick["Pick: section Channels, section Playlists<br/>search, All, counter"] -->|"Move 12 channels and 3 playlists"| Moving["Rows update in place:<br/>channels first, then playlists"]
+    Moving -->|All done| Summary["Summary on Pick"]
+    Moving -->|Daily limit reached| Paused["Rows show Tomorrow.<br/>A half-copied playlist shows how far it got."]
+    Paused -->|Reminder, then Continue| Moving
+```
+
+## How a playlist is copied
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App
+    participant API as Platform API
+    User->>App: Tap Move
+    loop Each picked channel
+        App->>API: Follow channel
+    end
+    loop Each picked playlist
+        App->>API: Make playlist on new account (name, description, privacy)
+        API-->>App: New playlist
+        Note over App: Remember the new playlist for this progress
+        loop Each video, in old order
+            App->>API: Add video to the new playlist
+            API-->>App: Added, or cannot add (deleted or private)
+        end
+    end
+    alt Daily limit reached
+        API-->>App: Limit reached
+        App->>User: Rows show Tomorrow. Reminder later.
+        User->>App: Continue
+        Note over App: Go on with the next video of the same new playlist
+    end
+    App->>User: Summary
+```
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Copy my playlists to the new account (Priority: P1)
+
+A user has playlists on the old account. After sign-in to the old account, Pick shows their channels and, in a second section, their playlists, each with a picture, name, and number of videos. The user picks playlists, signs in to the new account, and taps Move. Each picked playlist row shows its progress in place, and when done the new account has a copy of each picked playlist with the same name, description, privacy, and videos in the same order.
+
+**Why this priority**: This is the feature. Without it nothing else in this spec has value.
+
+**Independent Test**: Use an old account with 2 playlists of 5 videos each and a new account with no playlists. Pick both, tap Move, and check that the new account has 2 playlists with the same names, privacy, and videos in the same order.
+
+**Acceptance Scenarios**:
+
+1. **Given** the old account has channels and playlists, **When** Pick opens, **Then** it shows a "Channels" section and a "Playlists" section, each with its item count, and each playlist row shows a picture, name, and number of videos, for example "24 videos".
+2. **Given** the old account has playlists but follows no channels, **When** Pick opens, **Then** it shows only the playlists, as a plain list with no heading.
+3. **Given** 12 channels and 3 playlists are picked and both accounts are signed in, **When** the user looks at the Move button, **Then** it reads "Move 12 channels and 3 playlists".
+4. **Given** a move with playlists is running, **When** a playlist is being copied, **Then** its row shows "Moving… 8 of 24 videos" and the count goes up as videos are added.
+5. **Given** a playlist was copied, **When** the user opens it on the new account, **Then** it has the same name, description, and privacy (public, unlisted, or private) as the old one, and the same videos in the same order.
+6. **Given** a move has channels and playlists, **When** it runs, **Then** all picked channels are moved first, then the playlists in the order shown on Pick.
+
+---
+
+### User Story 2 - Finish a big playlist over several days (Priority: P1)
+
+A user picks a playlist with 300 videos. The daily limit is reached part way. The row shows how far it got, the user gets the reminder when the limit resets, taps Continue, and the app goes on adding videos to the same copy on the new account, from where it stopped.
+
+**Why this priority**: Playlists use the daily limit fast, so many users hit it. Without a clean resume they would get half playlists or duplicate copies, which is worse than nothing.
+
+**Independent Test**: Simulate the daily limit after 10 videos of a 30-video playlist. Check the row, simulate the reset, tap Continue, and check the new account has one playlist with all 30 videos in order and no video twice.
+
+**Acceptance Scenarios**:
+
+1. **Given** a playlist is being copied, **When** the daily limit is reached, **Then** its row shows "Tomorrow · 10 of 30 videos" and the other waiting rows show "Tomorrow".
+2. **Given** a playlist stopped part way, **When** the user taps Continue, **Then** the app adds the remaining videos to the same copy on the new account, and does not make a second copy.
+3. **Given** a playlist stopped part way, **When** the user closes and reopens the app, **Then** the row still shows how many videos were added, and Continue goes on from there.
+4. **Given** the user deleted the half-made copy on the new account before Continue, **When** Continue reaches that playlist, **Then** the app makes a new copy and starts that playlist again from the first video.
+5. **Given** a playlist was fully copied, **When** the user taps Continue on the same progress, **Then** that playlist is not touched again.
+
+---
+
+### User Story 3 - Videos that cannot be added (Priority: P2)
+
+Some videos in an old playlist are deleted, private, or blocked. The app skips them, keeps going, and tells the user how many could not be added, on the playlist row.
+
+**Why this priority**: Long-lived playlists almost always contain a few dead videos. Without this, one dead video would make the whole playlist look failed.
+
+**Independent Test**: Use a playlist with 10 videos where 2 are deleted. Move it and check the copy has 8 videos in order and the row says 2 could not be added.
+
+**Acceptance Scenarios**:
+
+1. **Given** a playlist has deleted or private videos, **When** it is copied, **Then** those videos are skipped and the rest are added in order.
+2. **Given** some videos were skipped, **When** the playlist is done, **Then** its row shows "Moved" with a note such as "2 videos couldn't be added".
+3. **Given** the playlist itself cannot be made on the new account, **When** the move reaches it, **Then** its row shows "Couldn't move" and the move goes on with the next item.
+
+---
+
+### User Story 4 - Pick playlists fast (Priority: P2)
+
+Search, the All checkbox, the counter, and each section's own All checkbox work across channels and playlists, as they do for sections on other platforms.
+
+**Why this priority**: Users with many playlists need it, but a short list works without it.
+
+**Independent Test**: With 50 channels and 10 playlists, search for a word that matches one channel and one playlist, use the Playlists section's All, and check the counter.
+
+**Acceptance Scenarios**:
+
+1. **Given** Pick has both sections, **When** the user types in the search box, **Then** channels and playlists whose names match are shown, each in its section.
+2. **Given** both sections are shown, **When** the user taps the All checkbox of the Playlists section, **Then** all shown playlists that can be picked become picked, and channels do not change.
+3. **Given** any picks change, **When** the user looks at the counter, **Then** it counts channels and playlists together, for example "15 of 360 picked".
+4. **Given** both sections are shown, **When** the user taps a section heading, **Then** that section collapses or opens, as on other platforms.
+
+---
+
+### User Story 5 - Skip playlists already on the new account (Priority: P3)
+
+After the new account is signed in, playlists that are already there are marked so the user does not copy them twice.
+
+**Why this priority**: It saves the daily limit and avoids duplicate playlists, but the move works without it.
+
+**Independent Test**: Use a new account that already has a playlist with the same name as one old playlist, and check how that row is shown and what Move does with it.
+
+**Acceptance Scenarios**:
+
+1. **Given** the new account already has a playlist with the same name as an old playlist, **When** Pick shows, **Then** that row is handled as follows: [NEEDS CLARIFICATION: when the new account already has a playlist with the same name, should the app (A) mark it "Already there" and skip it, (B) add only the missing videos into that playlist, or (C) always make a new copy?]
+2. **Given** a playlist was copied by this progress, **When** the user signs in to the same accounts again, **Then** that playlist shows "Moved" and is not copied again.
+
+---
+
+### Edge Cases
+
+- The old account has no playlists: the Playlists section is not shown, and the flow is exactly as today.
+- The old account has a playlist with no videos: it is copied as an empty playlist with the same name, description, and privacy.
+- A video appears twice in the same old playlist: the copy also has it twice, in the same places.
+- A playlist has more videos than the new account's playlist can hold: the app adds as many as allowed, then shows the rest as couldn't be added on the row.
+- The user changes the old playlist after Pick loaded it: the app copies the videos it read when Pick loaded. Reloading Pick reads the playlist again.
+- The internet drops while a playlist is being copied: the move pauses, the row keeps how many videos were added, and Continue goes on from the next video. No video is added twice.
+- The new account's sign-in runs out mid-playlist: the move stops, the row keeps its count, and after a new sign-in Continue goes on from the next video.
+- The user switches the new account while a progress has a half-copied playlist: the half copy stays on the old new account; the new pair is a different progress (as in spec 001).
+- An old playlist name is very long: the row shortens it with an ellipsis and keeps the video count visible.
+- The daily limit is reached right after the copy is made but before any video is added: the row shows "Tomorrow · 0 of 30 videos", and Continue adds videos to that copy.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Pick**
+
+- **FR-PL-001**: The YouTube flow MUST move two kinds of items: channels (as today) and playlists the user made on the old account.
+- **FR-PL-002**: When the old account has both kinds, Pick MUST show two sections, "Channels" then "Playlists", following the section rules of spec 008 (FR-GH-003 headings and counts, FR-GH-023 collapse, FR-GH-024 section All). With only one kind, Pick MUST show a plain list with no heading.
+- **FR-PL-003**: Each playlist row MUST show the playlist's picture, name, and number of videos, and a checkbox.
+- **FR-PL-004**: Search, the list's All checkbox, and the counter MUST work across both kinds.
+- **FR-PL-005**: Playlists MUST be [NEEDS CLARIFICATION: should playlists be picked by default like channels, or start unpicked because each video uses the shared daily limit?] when the list first loads.
+- **FR-PL-006**: The app MUST NOT list or offer playlists the user only saved from other channels, Watch Later, Liked videos, or other lists YouTube makes on its own.
+
+**Moving**
+
+- **FR-PL-007**: The Move button MUST name the counts of both kinds that will be moved, for example "Move 12 channels and 3 playlists". With only one kind picked, it MUST name only that kind, for example "Move 3 playlists".
+- **FR-PL-008**: A move MUST move all picked channels first, then picked playlists in the order shown on Pick.
+- **FR-PL-009**: For each picked playlist, the app MUST make one new playlist on the new account with the same name, description, and privacy as the old one, then add its videos one by one in the old order.
+- **FR-PL-010**: While a playlist is being copied, its row MUST show "Moving…" with the count of videos added out of the total, for example "Moving… 8 of 24 videos".
+- **FR-PL-011**: A video that cannot be added (deleted, private, blocked, or over the playlist size limit) MUST be skipped without stopping the playlist. When the playlist is done, its row MUST show "Moved" with the number of skipped videos, for example "2 videos couldn't be added".
+- **FR-PL-012**: If the playlist itself cannot be made on the new account, its row MUST show "Couldn't move" and the move MUST go on with the next item.
+- **FR-PL-013**: The app MUST NOT change or remove anything on the old account, and MUST NOT change or remove any playlist on the new account that this app did not make, except as set by FR-PL-020.
+- **FR-PL-014**: The move summary MUST count playlists together with channels in the existing counts (moved, already there, waiting, couldn't move).
+
+**Daily limit and resume**
+
+- **FR-PL-015**: Making a playlist and adding each video MUST count against the same daily limit as following a channel.
+- **FR-PL-016**: When the daily limit is reached while a playlist is being copied, its row MUST show "Tomorrow" with the count of videos added so far, for example "Tomorrow · 10 of 30 videos".
+- **FR-PL-017**: The saved progress MUST remember, for each playlist, the copy it made on the new account and how many videos were added, so it survives closing the app.
+- **FR-PL-018**: Continue MUST add the remaining videos of a half-copied playlist to the same copy, from the next video. It MUST NOT make a second copy and MUST NOT add a video that was already added.
+- **FR-PL-019**: If the half-made copy no longer exists on the new account when Continue reaches it, the app MUST make a new copy and start that playlist again from the first video.
+- **FR-PL-020**: When the new account already has a playlist with the same name as an old playlist, the app MUST [NEEDS CLARIFICATION: (A) mark it "Already there" and not copy it, (B) add only the missing videos to that playlist, or (C) always make a new copy?].
+- **FR-PL-021**: The reason sentence of spec 009 for the YouTube daily limit, and the reminder text, MUST name playlists as well as channels when the progress has playlists, in simple words, for example "YouTube lets Magpie move only some channels and videos each day. Today's limit is reached."
+
+**Access, data, and look**
+
+- **FR-PL-022**: The feature MUST NOT ask for any access beyond what the YouTube flow already asks for, and MUST NOT talk to any host beyond the ones the YouTube flow already uses.
+- **FR-PL-023**: The app MUST keep on the device only what the move needs: playlist names, descriptions, privacy, pictures, the list of video IDs and their order, and progress. Deleting all app data MUST remove them.
+- **FR-PL-024**: All new text MUST use simple, everyday words and live with the other app text. Every new control MUST have an accessibility label.
+- **FR-PL-025**: The feature MUST behave the same on Android and iOS. Pick keeps the default single column in every size class and orientation (constitution Principle VI); no new layout is added.
+
+### Key Entities *(include if feature involves data)*
+
+- **Playlist**: A playlist the user made on the old account. Has a name, description, privacy, picture, and an ordered list of videos.
+- **Playlist video**: One entry in a playlist, in its place in the order. Points to a video, which may no longer be available.
+- **Playlist copy**: The playlist this app made on the new account for one old playlist, within one progress.
+- **Playlist progress**: For one playlist in one progress: its status (as for channels), the copy it made, how many videos were added, and how many were skipped.
+
+```mermaid
+erDiagram
+    PROGRESS ||--o{ CHANNEL : moves
+    PROGRESS ||--o{ PLAYLIST : moves
+    PLAYLIST ||--o{ PLAYLIST_VIDEO : "holds, in order"
+    PLAYLIST ||--o| PLAYLIST_COPY : "copied to"
+    PLAYLIST_COPY ||--o{ PLAYLIST_VIDEO : "has added"
+```
+
+### Playlist row states
+
+The states are the same as for channels (spec 001), with a video count added while a playlist is in progress.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Waiting
+    Waiting --> Moving: Move or Continue reaches it
+    Moving --> Moving: video added or skipped
+    Moving --> Tomorrow: daily limit reached
+    Tomorrow --> Moving: Continue
+    Moving --> Waiting: no internet or sign-in ran out
+    Moving --> Moved: last video done
+    Moving --> CouldntMove: copy cannot be made
+    Moved --> [*]
+    CouldntMove --> [*]
+```
+
+| State | Row text (example) |
+| --- | --- |
+| Waiting | (no text, checkbox shown) |
+| Moving | "Moving… 8 of 24 videos" |
+| Tomorrow, part done | "Tomorrow · 10 of 30 videos" |
+| Tomorrow, not started | "Tomorrow" |
+| Moved, all videos | "Moved" |
+| Moved, some skipped | "Moved · 2 videos couldn't be added" |
+| Couldn't move | "Couldn't move" |
+
+## YouTube section *(platform-specific)*
+
+| Item | Detail |
+| --- | --- |
+| Access, old account | `https://www.googleapis.com/auth/youtube.readonly` (unchanged). Reads the user's own playlists, including private and unlisted, and their videos. |
+| Access, new account | `https://www.googleapis.com/auth/youtube` (unchanged). Makes playlists and adds videos. |
+| Hosts | `www.googleapis.com` (unchanged). No new host. |
+| Read cost | Listing playlists and listing videos cost 1 unit per page of up to 50. |
+| Write cost | Making a playlist costs 50 units. Adding one video costs 50 units. Same as following a channel. |
+| Daily quota | 10,000 units per day per Google Cloud project, shared by all users. About 200 writes per day in total (channels, playlists, and videos together). |
+| Not available to apps | Playlists saved from other channels, Watch Later, and watch history. |
+| Playlist size limit | YouTube caps a playlist at 5,000 videos. |
+| Not copied | Custom playlist pictures, per-video notes, collaborators, and podcast settings. |
+
+Example cost: a playlist of 100 videos needs 1 + 100 = 101 writes, about half of one day's quota for the whole app.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A first-time user can copy 3 playlists of up to 20 videos each in under 3 minutes, sign-ins included, when the daily limit is not reached.
+- **SC-002**: After a finished move, each copied playlist has 100% of the old playlist's available videos, in the same order, with the same name, description, and privacy.
+- **SC-003**: Across any number of pauses, closes, and Continues, no playlist is copied twice and no video is added twice to a copy.
+- **SC-004**: After closing and reopening the app, 100% of playlist rows show the right state and video count.
+- **SC-005**: Users who see a playlist row with skipped videos understand that the rest moved (at least 4 of 5 test users).
+- **SC-006**: Moves that contain only channels behave exactly as before this feature.
+
+## Assumptions
+
+- Only playlists the user made on the old account are in scope. Playlists saved from other channels cannot be listed or saved by apps, and Watch Later is not readable, so they are not offered. Liked videos are not a playlist the user made and are out of scope; copying likes could be a later feature.
+- The user picks whole playlists. Picking single videos inside a playlist is out of scope.
+- Videos keep their order by being added one by one in the old order.
+- The daily limit is shared by all users of the app. Large playlists can use a big share of it; the existing pause, reminder, and Continue are enough for this release. A per-user share or a warning before a very large move can be added later if users run out often.
+- Spec 001's rule of at most one saved progress per old and new account pair stays. Playlists belong to the same progress as the channels.
+- Android ships first, but this spec applies to both Android and iOS. There is no platform-specific behavior.
