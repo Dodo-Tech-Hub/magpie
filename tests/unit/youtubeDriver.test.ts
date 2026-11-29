@@ -133,7 +133,6 @@ describe('playlists', () => {
     description: `D-${id}`,
     privacy: 'unlisted',
     thumbnailUrl: 'https://i.ytimg.com/x.jpg',
-    itemCount: 3,
     ...extra,
   });
 

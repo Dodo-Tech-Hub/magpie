@@ -125,6 +125,7 @@ export async function saveItems(progressId: string, items: (NewItem & { picked?:
       [progressId],
     );
     for (const r of waiting) {
+      // ponytail: a half-copied playlist (work set) whose old playlist is gone is dropped, keep rows that have work if users report it
       if (!keep.has(r.item_id)) {
         await db.runAsync('DELETE FROM progress_item WHERE progress_id = ? AND item_id = ?', [progressId, r.item_id]);
       }

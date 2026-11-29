@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import * as Notifications from 'expo-notifications';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { answerAlert, ch, listMock, nextSignIn } from './helpers';
 import { setWindow } from './window';
 import { channels, headings, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
@@ -141,6 +142,23 @@ describe('the daily limit and Continue', () => {
     await fireEvent.press(screen.getByLabelText(`Move ${titles.length} playlist${titles.length === 1 ? '' : 's'}`));
     await screen.findByText("YouTube lets Magpie move only some channels and videos each day. Today's limit is reached.");
   };
+
+  it('asks about reminders and schedules one in words that name the videos and the playlists', async () => {
+    answerAlert(jest.spyOn(Alert, 'alert'), 'Yes');
+    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false, canAskAgain: true });
+    (Notifications.requestPermissionsAsync as jest.Mock).mockImplementation(async () => {
+      (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: true, canAskAgain: true });
+      return { granted: true };
+    });
+    await start();
+    const question = (Alert.alert as jest.Mock).mock.calls[0][1] as string;
+    expect(question).toContain("YouTube lets Magpie move only some channels and videos each day. Today's limit is reached.");
+    const scheduled = Notifications.scheduleNotificationAsync as jest.Mock;
+    await waitFor(() => expect(scheduled).toHaveBeenCalledTimes(1));
+    expect(scheduled.mock.calls[0][0].content.body).toBe(
+      'You can move the rest of your channels and playlists now.',
+    );
+  });
 
   it('shows Tomorrow with how far the playlist got, and Continue goes on in the same copy with every video once', async () => {
     await start();

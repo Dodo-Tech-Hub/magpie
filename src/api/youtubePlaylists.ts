@@ -10,7 +10,6 @@ export type Playlist = {
   // As YouTube said it. The driver turns anything but public, unlisted, or private into private.
   privacy: string | null;
   thumbnailUrl: string | null;
-  itemCount: number;
 };
 
 type Fail = 'tomorrow' | 'auth' | 'retry' | 'refused';
@@ -50,20 +49,18 @@ function parsePlaylist(raw: unknown): Playlist | null {
   const { title, description, thumbnails } = raw.snippet;
   if (typeof title !== 'string') return null;
   const thumb = isRecord(thumbnails) && isRecord(thumbnails.default) ? thumbnails.default.url : null;
-  const count = isRecord(raw.contentDetails) ? raw.contentDetails.itemCount : 0;
   return {
     id: raw.id,
     title,
     description: typeof description === 'string' ? description : '',
     privacy: isRecord(raw.status) && typeof raw.status.privacyStatus === 'string' ? raw.status.privacyStatus : null,
     thumbnailUrl: typeof thumb === 'string' ? thumb : null,
-    itemCount: typeof count === 'number' && Number.isInteger(count) && count >= 0 ? count : 0,
   };
 }
 
 // 1 quota unit per page of 50. mine=true gives only playlists the user made (FR-PL-006).
 export async function listMyPlaylists(token: string): Promise<Playlist[]> {
-  const raw = await readAll(token, 'playlists?part=snippet,status,contentDetails&mine=true&maxResults=50');
+  const raw = await readAll(token, 'playlists?part=snippet,status&mine=true&maxResults=50');
   return raw.map(parsePlaylist).filter((p): p is Playlist => p !== null);
 }
 

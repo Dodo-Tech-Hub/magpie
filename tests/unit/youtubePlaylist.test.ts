@@ -5,7 +5,7 @@ import { getAccessToken } from '@/auth/google';
 import { copyPlaylist } from '@/platforms/youtubePlaylist';
 import type { StoredItem } from '@/store/progressStore';
 
-jest.mock('@/api/youtube', () => ({ ApiError: jest.requireActual('@/api/youtube').ApiError }));
+jest.mock('@/api/youtube', () => jest.requireActual('@/api/youtube'));
 jest.mock('@/api/youtubePlaylists');
 jest.mock('@/auth/google', () => ({ getAccessToken: jest.fn() }));
 

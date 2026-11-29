@@ -19,7 +19,6 @@ const playlist = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
   snippet: { title: `T-${id}`, description: `D-${id}`, thumbnails: { default: { url: `https://i.ytimg.com/${id}.jpg` } } },
   status: { privacyStatus: 'unlisted' },
-  contentDetails: { itemCount: 7 },
   ...extra,
 });
 
@@ -36,10 +35,9 @@ describe('listMyPlaylists', () => {
       description: 'D-a',
       privacy: 'unlisted',
       thumbnailUrl: 'https://i.ytimg.com/a.jpg',
-      itemCount: 7,
     });
     const [url, init] = fetchMock().mock.calls[0];
-    expect(url).toContain(`${BASE}/playlists?part=snippet,status,contentDetails`);
+    expect(url).toContain(`${BASE}/playlists?part=snippet,status`);
     expect(url).toContain('mine=true');
     expect(url).toContain('maxResults=50');
     expect(init.headers.Authorization).toBe('Bearer tok');
@@ -58,7 +56,7 @@ describe('listMyPlaylists', () => {
       }),
     );
     const out = await listMyPlaylists('t');
-    expect(out).toEqual([{ id: 'x', title: 'X', description: '', privacy: null, thumbnailUrl: null, itemCount: 0 }]);
+    expect(out).toEqual([{ id: 'x', title: 'X', description: '', privacy: null, thumbnailUrl: null }]);
   });
 
   it('throws an ApiError with a kind, and rejects an answer with no items list', async () => {

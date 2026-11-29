@@ -1,4 +1,4 @@
-import { ApiError } from '@/api/youtube';
+import { ApiError, isRecord } from '@/api/youtube';
 import { addVideo, listMyPlaylists, makePlaylist, type Playlist } from '@/api/youtubePlaylists';
 import { getAccessToken } from '@/auth/google';
 import { nextQuotaReset } from '@/move/quotaReset';
@@ -17,7 +17,6 @@ export type Snapshot = { description: string; privacy: Privacy; videoIds: string
 export type Work = { name: string; copyId?: string; done: number; skipped: number };
 
 const REFUSED: Outcome = { kind: 'couldnt_move', reason: playlistRefused };
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 function parse(json: string | null): Record<string, unknown> | null {

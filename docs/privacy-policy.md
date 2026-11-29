@@ -22,7 +22,7 @@ When you connect an account, Magpie asks for your permission first. The platform
 Magpie uses:
 
 - **Your account details:** the account ID, username, name, email address (YouTube only), and profile photo. Magpie shows them so you can tell your two accounts apart.
-- **Your lists:** what your old account follows or subscribes to, such as channels, people, starred projects, lists, blocks, mutes, or feeds. For each item: its ID, name, and picture.
+- **Your lists:** what your old account follows or subscribes to, such as channels, people, starred projects, lists, blocks, mutes, or feeds. For each item: its ID, name, and picture. For a playlist Magpie also keeps its description, its privacy setting, and the list of its video IDs, so it can copy it.
 - **Your progress:** which items you picked, and whether each one is waiting, moved, already there, or could not be moved.
 - **Sign-in keys (tokens):** the platform gives Magpie a key so it can act for you. Magpie never sees or asks for your password.
 
@@ -101,7 +101,7 @@ Questions or complaints about privacy: email kemdanhrang@gmail.com. For question
 ### YouTube (Google)
 
 - Magpie uses **YouTube API Services**. By using Magpie with YouTube, you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms). Google's handling of your information is covered by the [Google Privacy Policy](http://www.google.com/policies/privacy).
-- Permissions: read-only access to your YouTube account for the old account (`youtube.readonly`), and access to manage your YouTube account for the new account (`youtube`), which Magpie uses only to subscribe to the channels you pick.
+- Permissions: read-only access to your YouTube account for the old account (`youtube.readonly`), and access to manage your YouTube account for the new account (`youtube`), which Magpie uses only to subscribe to the channels you pick, and to make the playlists you pick and add their videos.
 - Magpie's use and transfer of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 - To remove Magpie's access to your Google account: https://security.google.com/settings/security/permissions. Magpie also cancels its Google access when you tap "Delete all my data".
 

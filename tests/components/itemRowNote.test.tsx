@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { ItemRow } from '@/ui/ItemRow';
 import type { StoredItem } from '@/store/progressStore';
 import { ThemeProvider } from '@/theme/theme';
@@ -27,5 +27,20 @@ describe('ItemRow note', () => {
     expect(await screen.findByText('8 of 24 videos')).toBeTruthy();
     expect(screen.queryByText('A reason')).toBeNull();
     expect(screen.getByLabelText('Music, 8 of 24 videos')).toBeTruthy();
+  });
+});
+
+describe('ItemRow picture', () => {
+  it('shows the first letter of the name when the picture cannot be loaded', async () => {
+    await show({ ...base, thumbnailUrl: 'https://i.ytimg.com/gone.jpg' });
+    expect(screen.queryByText('M')).toBeNull();
+    await fireEvent(await screen.findByTestId('row-picture'), 'error');
+    expect(screen.getByText('M')).toBeTruthy();
+    expect(screen.queryByTestId('row-picture')).toBeNull();
+  });
+
+  it('shows the first letter when there is no picture', async () => {
+    await show(base);
+    expect(await screen.findByText('M')).toBeTruthy();
   });
 });

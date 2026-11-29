@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Status, StoredItem } from '@/store/progressStore';
@@ -27,6 +27,8 @@ function Row({ item, laterLabel, height, note, greyed, onToggle }: Props) {
     item.status === 'later'
       ? { text: laterLabel, icon: 'pause-outline' as const, color: 'warning' as const }
       : TAGS[item.status];
+  // A picture that cannot be loaded gives the same first-letter circle as no picture.
+  const [pictureFailed, setPictureFailed] = useState(false);
   const line = note ?? item.reason;
   const locked = greyed || item.status === 'already_there' || item.status === 'moved';
   return (
@@ -43,8 +45,8 @@ function Row({ item, laterLabel, height, note, greyed, onToggle }: Props) {
         size={24}
         color={locked ? colors.disabled : colors.primary}
       />
-      {item.thumbnailUrl ? (
-        <Image source={{ uri: item.thumbnailUrl }} style={styles.avatar} />
+      {item.thumbnailUrl && !pictureFailed ? (
+        <Image testID="row-picture" source={{ uri: item.thumbnailUrl }} style={styles.avatar} onError={() => setPictureFailed(true)} />
       ) : (
         <View style={[styles.avatar, styles.fallback]}>
           <Text style={styles.name}>{item.title[0]?.toUpperCase()}</Text>

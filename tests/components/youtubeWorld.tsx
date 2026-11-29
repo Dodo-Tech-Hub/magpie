@@ -34,16 +34,15 @@ export function youtubeWorld() {
     description: p.description ?? `About ${p.title}`,
     privacy: p.privacy === undefined ? 'private' : p.privacy,
     thumbnailUrl: null,
-    itemCount: p.videos.length,
   });
-  const madeInfo = (m: Made) => ({ id: m.id, title: m.title, description: m.description, privacy: m.privacy, thumbnailUrl: null, itemCount: m.videos.length });
+  const madeInfo = (m: Made) => ({ id: m.id, title: m.title, description: m.description, privacy: m.privacy, thumbnailUrl: null });
 
   (listMyPlaylists as jest.Mock).mockReset();
   // The first read is the old account's. Every later read is the new account's names (before a copy is made).
   (listMyPlaylists as jest.Mock)
     .mockImplementationOnce(async () => w.oldPlaylists.map(info))
     .mockImplementation(async () => [
-      ...w.newNames.map((t, i) => ({ id: `E${i}`, title: t, description: '', privacy: 'private', thumbnailUrl: null, itemCount: 0 })),
+      ...w.newNames.map((t, i) => ({ id: `E${i}`, title: t, description: '', privacy: 'private', thumbnailUrl: null })),
       ...w.made.filter((m) => !w.deleted.has(m.id)).map(madeInfo),
     ]);
   (listPlaylistVideos as jest.Mock).mockReset().mockImplementation(async (_t: string, id: string) => {

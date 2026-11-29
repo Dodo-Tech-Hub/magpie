@@ -6,9 +6,9 @@ Adds to [001 youtube-api](../../001-subscription-migration/contracts/youtube-api
 
 Used for the old account's list (scope `youtube.readonly`) and for names on the new account (scope `youtube`, R6 and R7).
 
-- `GET playlists?part=snippet,status,contentDetails&mine=true&maxResults=50&pageToken=<token>`
+- `GET playlists?part=snippet,status&mine=true&maxResults=50&pageToken=<token>`
 - Cost: 1 unit per page.
-- Fields used: `id`, `snippet.title`, `snippet.description`, `snippet.thumbnails.default.url` (optional), `status.privacyStatus`, `contentDetails.itemCount`. `nextPageToken`.
+- Fields used: `id`, `snippet.title`, `snippet.description`, `snippet.thumbnails.default.url` (optional), `status.privacyStatus`. `nextPageToken`. The number of videos comes from the saved video list, not from the playlist.
 - Validation: response MUST have an `items` array. A kept item MUST have a string `id` and `title`. Other items are skipped.
 - `mine=true` returns only playlists the user made. Watch Later, Liked videos, and saved playlists of other channels are not in it (FR-PL-006). No filter is needed.
 
