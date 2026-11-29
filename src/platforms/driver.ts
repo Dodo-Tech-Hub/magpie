@@ -11,7 +11,7 @@ export type Outcome =
   | { kind: 'wait'; ms: number } // short wait, then try the same item again
   | { kind: 'auth' } // sign-in ran out
   | { kind: 'retry' } // network problem
-  | { kind: 'stop'; notice: string }; // the platform paused the account
+  | { kind: 'stop'; notice: string }; // the move cannot go on until the user or the platform fixes the account
 
 // Asked before each add. wait: sleep this long first (0 = go now). later: stop, go on at this time.
 // gapMs: least time between two adds. perHour and perDay: the most adds in that time (perDay is optional).

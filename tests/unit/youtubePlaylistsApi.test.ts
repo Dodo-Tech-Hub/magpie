@@ -69,6 +69,11 @@ describe('listMyPlaylists', () => {
     fetchMock().mockRejectedValueOnce(new Error('offline'));
     await expect(listMyPlaylists('t')).rejects.toMatchObject({ kind: 'retry' });
   });
+
+  it('says when the account has no channel', async () => {
+    fetchMock().mockResolvedValueOnce(json(404, errBody('channelNotFound')));
+    await expect(listMyPlaylists('t')).rejects.toMatchObject({ kind: 'no_channel' });
+  });
 });
 
 const entry = (videoId: unknown, privacy = 'public') => ({

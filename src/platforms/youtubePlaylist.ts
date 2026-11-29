@@ -5,7 +5,7 @@ import { nextQuotaReset } from '@/move/quotaReset';
 import type { Outcome } from '@/platforms/driver';
 import { pickName } from '@/platforms/playlistName';
 import type { StoredItem } from '@/store/progressStore';
-import { movedAs, playlistRefused, skippedNote } from '@/strings';
+import { movedAs, noChannel, playlistRefused, skippedNote } from '@/strings';
 
 // Copies one playlist inside one add call (spec 019, research R3 to R9).
 // The snapshot (item.data) is written once when the old account is read. The work (item.work) changes while copying.
@@ -47,7 +47,11 @@ type Stop = 'tomorrow' | 'auth' | 'retry';
 const stop = (kind: Stop): Outcome =>
   kind === 'tomorrow' ? { kind: 'later', resumeAt: nextQuotaReset(new Date()).getTime() } : { kind };
 const isStop = (kind: string): kind is Stop => kind === 'tomorrow' || kind === 'auth' || kind === 'retry';
-const stopFor = (kind: string): Outcome => (isStop(kind) ? stop(kind) : REFUSED);
+// No channel is not a no for this playlist: the move stops, the row waits, and Continue tries again (FR-PL-029).
+const stopFor = (kind: string): Outcome => {
+  if (kind === 'no_channel') return { kind: 'stop', notice: noChannel };
+  return isStop(kind) ? stop(kind) : REFUSED;
+};
 
 // One request. A 401 gets one fresh token and one more try, as for channels.
 async function withToken<T extends { kind: string }>(send: (token: string) => Promise<T>): Promise<T> {

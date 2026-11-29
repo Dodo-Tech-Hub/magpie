@@ -27,7 +27,10 @@ async function readPage(token: string, path: string): Promise<{ items: unknown[]
   } catch {
     throw new ApiError('retry');
   }
-  if (!res.ok) throw new ApiError(mapError(res.status, await errorReason(res)).kind);
+  if (!res.ok) {
+    const reason = await errorReason(res);
+    throw new ApiError(res.status === 404 && reason === 'channelNotFound' ? 'no_channel' : mapError(res.status, reason).kind);
+  }
   const body: unknown = await res.json();
   if (!isRecord(body) || !Array.isArray(body.items)) throw new ApiError('retry');
   return { items: body.items, next: typeof body.nextPageToken === 'string' ? body.nextPageToken : undefined };

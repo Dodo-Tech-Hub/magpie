@@ -293,3 +293,15 @@ describe('copyPlaylist: names on the new account', () => {
     expect(new Set(add.mock.calls.map((c) => c[1]))).toEqual(new Set(['NEW1']));
   });
 });
+
+describe('copyPlaylist: new account with no channel (FR-PL-029)', () => {
+  const stopped = { kind: 'stop', notice: 'Create a YouTube channel on the new account, then tap Continue.' };
+
+  it('stops the move and makes nothing, then copies on Continue once the channel exists', async () => {
+    list.mockRejectedValueOnce(new ApiError('no_channel'));
+    expect(await copyPlaylist(playlist(ids(2)), save)).toEqual(stopped);
+    expect(make).not.toHaveBeenCalled();
+    expect(saved).toEqual([]);
+    expect(await copyPlaylist(playlist(ids(2)), save)).toEqual({ kind: 'moved' });
+  });
+});

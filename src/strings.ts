@@ -109,6 +109,7 @@ export const videosDone = (done: number, total: number) => `${done} of ${plural(
 export const skippedNote = (n: number) => `${plural(n, 'video')} couldn't be added`;
 export const movedAs = (name: string) => `Moved as ${name}`;
 export const playlistRefused = "YouTube didn't allow this playlist.";
+export const noChannel = 'Create a YouTube channel on the new account, then tap Continue.';
 
 // Words of the platforms. YouTube's are the texts the app always had.
 export const youtubeWords: Words = {

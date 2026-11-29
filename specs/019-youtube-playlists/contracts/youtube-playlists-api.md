@@ -48,6 +48,7 @@ New account.
 | 200 | 4 | `done + 1`, save, next video |
 | 403 `quotaExceeded`, `dailyLimitExceeded` | 1, 3, 4 | `later` at `nextQuotaReset` |
 | 401 | any | Fresh token once, try again. Second 401: `auth` |
+| 404 `channelNotFound` | 1, new account | `stop`: the new account has no channel. The row stays waiting (FR-PL-029) |
 | 429, 5xx, network error | any | `retry` |
 | 404 `playlistNotFound` | 4 | Copy deleted: reset `work`, make a new copy (once per `add`), start from the first video (FR-PL-019) |
 | 403 `playlistContainsMaximumNumberOfVideos` | 4 | Skip all remaining videos, no more calls |

@@ -5,7 +5,8 @@ export type Outcome = { kind: 'moved' | 'tomorrow' | 'couldnt_move' | 'auth' | '
 export type SubChannel = { channelId: string; title: string; thumbnailUrl: string | null };
 
 export class ApiError extends Error {
-  constructor(public kind: Outcome['kind']) {
+  // no_channel: the account has no YouTube channel, so it cannot own playlists.
+  constructor(public kind: Outcome['kind'] | 'no_channel') {
     super(`YouTube request failed: ${kind}`);
   }
 }
