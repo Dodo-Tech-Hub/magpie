@@ -81,7 +81,7 @@ stateDiagram-v2
 
 ### Session 2026-11-29
 
-No clarifications yet. Run `speckit-clarify` to review the defaults chosen in Assumptions.
+- Q: When the read of one kind stops partway (for example page 3 of 10 fails), or one playlist's video list fails to load, what must Reload do with that kind or playlist? → A: Treat the kind as failed: keep all its saved rows unchanged and show "Some items couldn't load. The rest were reloaded." A playlist whose videos fail to load keeps its saved video list; its row details still update.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -192,6 +192,8 @@ Reload cannot run while a move is running, so the list cannot change under the m
 - The old-account sign-in has run out (for example a short-lived token): Reload treats it as "cannot read now" and opens the sign-in.
 - The fresh list is very long (thousands of items): the read shows "Reloading…" for as long as it takes, the list stays usable for reading, and the merge does not freeze the screen.
 - Reload while the move is paused at the daily limit: allowed. Tomorrow rows that are still on the old account stay Tomorrow. New items are Waiting and are moved by Continue if picked.
+- The read of one kind stops partway (for example page 3 of 10 fails): that whole kind counts as failed and keeps its saved rows (FR-RL-024). No row is removed because of pages that did not load.
+- One playlist's video list fails to load while its kind loads: the playlist keeps its saved video list, its name and picture update, and the screen says "Some items couldn't load. The rest were reloaded."
 - A Couldn't move row is still on the old account: it keeps its status and pick; Reload does not retry it.
 
 ## Requirements *(mandatory)*
@@ -232,7 +234,7 @@ Reload cannot run while a move is running, so the list cannot change under the m
 - **FR-RL-021**: For an item that carries its own saved contents (for example a YouTube playlist's video list), Reload MUST replace those contents only if moving has not started for that item. Once moving has started (half done, picked or not, or Moved), Reload MUST NOT change the saved contents, the count of parts already added, or the copy made on the new account (spec 019, FR-PL-017). An unpicked half-done item MUST stay unpicked (spec 019, FR-PL-027).
 - **FR-RL-022**: When the app can read the new account now, Reload MUST check the added items against it and mark the ones it already has "Already there". When it cannot, the check MUST run at the next new-account sign-in, as today.
 - **FR-RL-023**: The merge MUST be saved as one change. If the app is closed, the read fails, or the merge fails, the saved progress MUST stay exactly as it was before the reload.
-- **FR-RL-024**: When one kind fails to read and others succeed, the app MUST merge only the kinds that loaded, keep the saved rows of the failed kinds unchanged, and show "Some items couldn't load. The rest were reloaded."
+- **FR-RL-024**: When one kind fails to read and others succeed, the app MUST merge only the kinds that loaded, keep the saved rows of the failed kinds unchanged, and show "Some items couldn't load. The rest were reloaded." A kind counts as failed when any page of its read fails; the app MUST NOT remove or add rows from a partial read of a kind. For an item that carries its own contents, if reading its contents fails, the app MUST keep its saved contents unchanged, still update its name, picture, and other details from the item list, and show the same message.
 - **FR-RL-025**: Reload MUST NOT change the progress's old or new account, and MUST NOT make a new progress.
 
 **States and messages**
