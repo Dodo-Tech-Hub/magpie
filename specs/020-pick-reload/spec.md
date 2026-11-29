@@ -83,6 +83,7 @@ stateDiagram-v2
 
 - Q: When the read of one kind stops partway (for example page 3 of 10 fails), or one playlist's video list fails to load, what must Reload do with that kind or playlist? → A: Treat the kind as failed: keep all its saved rows unchanged and show "Some items couldn't load. The rest were reloaded." A playlist whose videos fail to load keeps its saved video list; its row details still update.
 - Q: Must Reload ask the user before it removes unmoved items that are gone from the old account? → A: No prompt. Remove the rows and show the count in the result line.
+- Q: On Bluesky, if mutes and feeds were read before, must each Reload open the "Allow" sign-in again to reload them? → A: No. Reload reads only the public kinds with no sign-in. Mutes and feeds keep their saved rows, and their sections show an "Allow" button that reloads them.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -223,7 +224,7 @@ Reload cannot run while a move is running, so the list cannot change under the m
 - **FR-RL-012**: A cancelled or failed sign-in MUST leave the list and saved progress unchanged. A cancel MUST NOT show an error.
 - **FR-RL-013**: After the read, the app MUST hold the old account's access exactly as that platform's spec allows after the first read (for example, drop it at once where the spec says so).
 - **FR-RL-014**: On a platform that holds one signed-in account at a time, if the new account is signed in, the app MUST say "You'll need to sign in to your new account again after this." before the old-account sign-in and offer Go on and Cancel. Cancel MUST change nothing. After the reload, To MUST show the new account signed out and ask for that exact new account again (spec 001, FR-033).
-- **FR-RL-015**: Reload MUST read every kind the progress holds, and only those kinds the app may read now. A kind that needs an extra old-account access the user has not granted in this sign-in (for example Bluesky mutes and feeds, FR-BS-020) MUST keep its saved rows.
+- **FR-RL-015**: Reload MUST read every kind the progress holds that the app can read with the old-account access Reload itself gets. A kind that needs an extra opt-in old-account sign-in (for example Bluesky mutes and feeds, FR-BS-020) MUST NOT be read by Reload and MUST NOT make Reload open that sign-in; it MUST keep its saved rows. Its section MUST keep its own "Allow" button, which opens that sign-in, reads only that kind again, and merges the result with the same rules (FR-RL-016 to FR-RL-024) and the same result line (FR-RL-027).
 
 **Merge**
 
@@ -298,7 +299,7 @@ erDiagram
 
 | Topic | Rule |
 | --- | --- |
-| Old-account access | Follows, blocks, and lists are public reads with no sign-in, so Reload reads them at once. Mutes and feeds need the "Allow" sign-in (FR-BS-020). If they were read before, Reload asks for that sign-in too; if the user cancels it, the public kinds are still reloaded and mutes and feeds keep their saved rows (FR-RL-015). |
+| Old-account access | Follows, blocks, and lists are public reads with no sign-in, so Reload reads them at once and never opens a sign-in. Mutes and feeds need the "Allow" sign-in (FR-BS-020), so Reload does not read them; they keep their saved rows. To reload them, the user taps "Allow" in the Mutes or Feeds section, which signs in, reads that kind, merges it with the Reload rules, and deletes the old token at once (FR-RL-015). |
 | Read cost | Public reads, no daily quota. Each request uses the 20-second no-answer rule of spec 013. |
 | Already there | The new account stays signed in, so added items are checked at once (FR-RL-022). |
 
