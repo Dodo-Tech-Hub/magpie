@@ -109,6 +109,11 @@ export async function copyPlaylist(item: StoredItem, save: (work: string) => Pro
       const added = await withToken((t) => addVideo(t, copyId, snap.videoIds[i]));
       if (added.kind === 'not_found') return 'gone';
       if (isStop(added.kind)) return stop(added.kind);
+      if (added.kind === 'full') {
+        // Each try would cost 50 units for nothing, so the rest are counted as skipped (research R8).
+        await persist({ ...work, done: snap.videoIds.length, skipped: work.skipped + snap.videoIds.length - i });
+        break;
+      }
       await persist({ ...work, done: i + 1, skipped: work.skipped + (added.kind === 'ok' ? 0 : 1) });
     }
     return work.skipped > 0 ? { kind: 'moved', reason: skippedNote(work.skipped) } : { kind: 'moved' };

@@ -113,14 +113,14 @@ description: "Task list for YouTube playlists"
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Extend `tests/unit/youtubePlaylist.test.ts`: `dead: 2` starts `skipped` at 2 and sends no add for them; `addVideo` answering `refused` for one video counts it skipped and goes on; `full` counts every remaining video skipped with no more `addVideo` calls (research R8); the outcome is `{ kind: 'moved', reason: '2 videos couldn't be added' }` (singular "1 video couldn't be added"); a refused `makePlaylist` returns `couldnt_move` with `playlistRefused` and the mover goes on with the next item.
-- [ ] T033 [P] [US3] Extend `tests/components/youtubePlaylists.test.tsx`: a playlist with 2 dead videos ends with the "Moved" tag and "2 videos couldn't be added"; the summary counts it as moved; a playlist whose make is refused shows "Couldn't move" and "YouTube didn't allow this playlist.", and the next playlist still moves.
+- [X] T032 [P] [US3] Extend `tests/unit/youtubePlaylist.test.ts`: `dead: 2` starts `skipped` at 2 and sends no add for them; `addVideo` answering `refused` for one video counts it skipped and goes on; `full` counts every remaining video skipped with no more `addVideo` calls (research R8); the outcome is `{ kind: 'moved', reason: '2 videos couldn't be added' }` (singular "1 video couldn't be added"); a refused `makePlaylist` returns `couldnt_move` with `playlistRefused` and the mover goes on with the next item.
+- [X] T033 [P] [US3] Extend `tests/components/youtubePlaylists.test.tsx`: a playlist with 2 dead videos ends with the "Moved" tag and "2 videos couldn't be added"; the summary counts it as moved; a playlist whose make is refused shows "Couldn't move" and "YouTube didn't allow this playlist.", and the next playlist still moves.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Update `src/platforms/youtubePlaylist.ts`: count `refused` video adds as skipped, skip the rest on `full`, and build the done `reason` with `skippedNote(n)` from `src/strings.ts`.
-- [ ] T035 [US3] Add `skippedNote(n)` ("2 videos couldn't be added", "1 video couldn't be added") to `src/strings.ts`.
-- [ ] T036 [US3] Run `npm test`, `npm run typecheck`, `npm run lint`. All pass. Commit as `feat(youtube): skip videos that cannot be added`.
+- [X] T034 [US3] Update `src/platforms/youtubePlaylist.ts`: count `refused` video adds as skipped, skip the rest on `full`, and build the done `reason` with `skippedNote(n)` from `src/strings.ts`.
+- [X] T035 [US3] Add `skippedNote(n)` ("2 videos couldn't be added", "1 video couldn't be added") to `src/strings.ts`.
+- [X] T036 [US3] Run `npm test`, `npm run typecheck`, `npm run lint`. All pass. Commit as `feat(youtube): skip videos that cannot be added`.
 
 **Checkpoint**: Old playlists with dead videos copy cleanly.
 

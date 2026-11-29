@@ -201,3 +201,44 @@ describe('copyPlaylist: stops and Continue', () => {
     expect(make).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('copyPlaylist: videos that cannot be added', () => {
+  it('counts the dead videos from the start, sends no add for them, and says how many at the end', async () => {
+    expect(await copyPlaylist(playlist(ids(8), { dead: 2 }), save)).toEqual({
+      kind: 'moved',
+      reason: "2 videos couldn't be added",
+    });
+    expect(add).toHaveBeenCalledTimes(8);
+    expect(saved[0]).toEqual({ name: 'Music', done: 0, skipped: 2 });
+    expect(saved.at(-1)).toMatchObject({ done: 8, skipped: 2 });
+  });
+
+  it('skips a video YouTube refuses, goes on with the rest in order, and counts it', async () => {
+    add.mockImplementation(async (_t: string, _pl: string, v: string) => ({ kind: v === 'v2' ? 'refused' : 'ok' }));
+    expect(await copyPlaylist(playlist(ids(4)), save)).toEqual({ kind: 'moved', reason: "1 video couldn't be added" });
+    expect(add.mock.calls.map((c) => c[2])).toEqual(ids(4));
+    expect(saved.at(-1)).toMatchObject({ done: 4, skipped: 1 });
+  });
+
+  it('counts every video left as skipped, with no more requests, when the playlist is full', async () => {
+    add.mockImplementation(async (_t: string, _pl: string, v: string) => ({ kind: v === 'v3' ? 'full' : 'ok' }));
+    expect(await copyPlaylist(playlist(ids(10)), save)).toEqual({ kind: 'moved', reason: "8 videos couldn't be added" });
+    expect(add.mock.calls.map((c) => c[2])).toEqual(['v1', 'v2', 'v3']);
+    expect(saved.at(-1)).toMatchObject({ done: 10, skipped: 8 });
+  });
+
+  it('moves a playlist where every video is dead', async () => {
+    expect(await copyPlaylist(playlist([], { dead: 3 }), save)).toEqual({ kind: 'moved', reason: "3 videos couldn't be added" });
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it('says it could not move the playlist when YouTube refuses to make it', async () => {
+    make.mockResolvedValue({ kind: 'refused' });
+    expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
+      kind: 'couldnt_move',
+      reason: "YouTube didn't allow this playlist.",
+    });
+    expect(add).not.toHaveBeenCalled();
+  });
+});

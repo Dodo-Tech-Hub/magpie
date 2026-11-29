@@ -191,3 +191,42 @@ describe('the daily limit and Continue', () => {
     expect(w.made[0].videos).toEqual(vids(30));
   });
 });
+
+describe('videos that cannot be added, and playlists that cannot be made', () => {
+  it('ends Moved and says how many videos could not be added, and counts the playlist as moved', async () => {
+    w.oldChannels = [];
+    w.oldPlaylists = [{ id: 'PL1', title: 'Music', videos: [...vids(8), { id: 'gone1', privacy: 'private' }, { id: 'gone2', privacy: 'private' }] }];
+    channels(w);
+    await signInOld();
+    expect(screen.getByLabelText('Music, 10 videos')).toBeTruthy();
+    await fireEvent.press(row('Music'));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText('Move 1 playlist'));
+    expect(await screen.findByText('1 moved')).toBeTruthy();
+    expect(screen.getByText('Moved')).toBeTruthy();
+    expect(screen.getByText("2 videos couldn't be added")).toBeTruthy();
+    expect(w.made[0].videos).toEqual(vids(8));
+  });
+
+  it('shows Couldn\'t move when a playlist cannot be made, and still moves the next one', async () => {
+    w.oldChannels = [];
+    w.oldPlaylists = [
+      { id: 'PL1', title: 'Jazz', videos: vids(2) },
+      { id: 'PL2', title: 'Music', videos: vids(2, 'm') },
+    ];
+    channels(w);
+    let makes = 0;
+    const { makePlaylist } = jest.requireMock('@/api/youtubePlaylists');
+    const original = makePlaylist.getMockImplementation();
+    makePlaylist.mockImplementation(async (t: string, input: { title: string }) => (++makes === 1 ? { kind: 'refused' } : original(t, input)));
+    await signInOld();
+    await fireEvent.press(row('Jazz'));
+    await fireEvent.press(row('Music'));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText('Move 2 playlists'));
+    expect(await screen.findByText("1 moved · 1 couldn't move")).toBeTruthy();
+    expect(screen.getByText("Couldn't move")).toBeTruthy();
+    expect(screen.getByText("YouTube didn't allow this playlist.")).toBeTruthy();
+    expect(w.made.map((m) => m.title)).toEqual(['Music']);
+  });
+});
