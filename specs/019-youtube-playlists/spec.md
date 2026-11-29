@@ -24,6 +24,8 @@ Playlists are much heavier on the daily limit than channels: each playlist and e
 
 - Q: The new account already has a playlist with the same name as an old one. What does the app do? → A: It always makes a new copy, and adds a number to the copy's name so the two are easy to tell apart, for example "Music (2)". The playlist that was already there is not touched (FR-PL-020).
 - Q: Are playlists picked by default, like channels? → A: No. Playlists start unpicked, because each video uses the daily limit that all users share. The user ticks the ones they want, or uses the All box of the Playlists section (FR-PL-005).
+- Q: On Continue, does the app read the half copy on the new account to find where to go on, or trust its saved count of added videos? → A: It trusts the saved count only, to save quota. If the app stops after YouTube added a video but before the app saved the count, that one video can appear twice in the copy. This is rare and accepted (FR-PL-018, SC-003).
+- Q: After copying of a playlist starts, which video list does Continue use if the old playlist changes later and Pick reloads? → A: The video list saved when copying started stays fixed. A reload refreshes only playlists that have not started (FR-PL-017).
 
 ## Feasibility
 
@@ -176,8 +178,9 @@ The new account may already have a playlist with the same name as an old one, fo
 - The old account has a playlist with no videos: it is copied as an empty playlist with the same name, description, and privacy.
 - A video appears twice in the same old playlist: the copy also has it twice, in the same places.
 - A playlist has more videos than the new account's playlist can hold: the app adds as many as allowed, then shows the rest as couldn't be added on the row.
-- The user changes the old playlist after Pick loaded it: the app copies the videos it read when Pick loaded. Reloading Pick reads the playlist again.
-- The internet drops while a playlist is being copied: the move pauses, the row keeps how many videos were added, and Continue goes on from the next video. No video is added twice.
+- The user changes the old playlist after Pick loaded it: the app copies the videos it read when Pick loaded. Reloading Pick reads the playlist again, but only for playlists whose copying has not started. A playlist that is half copied or done keeps the video list saved when its copying started.
+- The internet drops while a playlist is being copied: the move pauses, the row keeps how many videos were added, and Continue goes on from the next video after the saved count.
+- The app stops (closed by the system, battery dies, or the internet drops) after YouTube added a video but before the app saved the new count: Continue adds that video again, so it appears twice in the copy. This is rare and accepted. Changes the user made to the half copy on the new account are not detected either.
 - The new account's sign-in runs out mid-playlist: the move stops, the row keeps its count, and after a new sign-in Continue goes on from the next video.
 - The user switches the new account while a progress has a half-copied playlist: the half copy stays on the old new account; the new pair is a different progress (as in spec 001).
 - An old playlist name is very long: the row shortens it with an ellipsis and keeps the video count visible.
@@ -213,8 +216,8 @@ The new account may already have a playlist with the same name as an old one, fo
 
 - **FR-PL-015**: Making a playlist and adding each video MUST count against the same daily limit as following a channel.
 - **FR-PL-016**: When the daily limit is reached while a playlist is being copied, its row MUST show "Tomorrow" with the count of videos added so far, for example "Tomorrow · 10 of 30 videos".
-- **FR-PL-017**: The saved progress MUST remember, for each playlist, the copy it made on the new account and how many videos were added, so it survives closing the app.
-- **FR-PL-018**: Continue MUST add the remaining videos of a half-copied playlist to the same copy, from the next video. It MUST NOT make a second copy and MUST NOT add a video that was already added.
+- **FR-PL-017**: The saved progress MUST remember, for each playlist, the copy it made on the new account, the video list read when its copying started, and how many videos were added, so it survives closing the app. Once copying of a playlist starts, its saved video list MUST NOT change, even if Pick reloads.
+- **FR-PL-018**: Continue MUST add the remaining videos of a half-copied playlist to the same copy, from the next video after the saved count. It MUST NOT make a second copy. It MUST NOT read the copy back to check its contents; the saved count is the only source of where to go on.
 - **FR-PL-019**: If the half-made copy no longer exists on the new account when Continue reaches it, the app MUST make a new copy and start that playlist again from the first video.
 - **FR-PL-020**: When the new account already has a playlist with the same name as an old playlist, the app MUST still make a new copy and MUST name it with the lowest free number added, for example "Music (2)", then "Music (3)". The check MUST also count copies made earlier in the same move. If the name with the number is longer than the new account allows, the app MUST shorten the name and keep the number. Playlists are never marked "Already there".
 - **FR-PL-026**: When a copy got a number in its name, its row MUST show the new name when done, for example "Moved as Music (2)".
@@ -295,7 +298,7 @@ Example cost: a playlist of 100 videos needs 1 + 100 = 101 writes, about half of
 
 - **SC-001**: A first-time user can copy 3 playlists of up to 20 videos each in under 3 minutes, sign-ins included, when the daily limit is not reached.
 - **SC-002**: After a finished move, each copied playlist has 100% of the old playlist's available videos, in the same order, with the same description and privacy, and the same name or the name with a number when it was taken.
-- **SC-003**: Across any number of pauses, closes, and Continues, no playlist is copied twice and no video is added twice to a copy.
+- **SC-003**: Across any number of pauses, closes, and Continues, no playlist is copied twice. No video is added twice to a copy, except at most one video for each time the app stops between YouTube adding a video and the app saving its count.
 - **SC-004**: After closing and reopening the app, 100% of playlist rows show the right state and video count.
 - **SC-005**: Users who see a playlist row with skipped videos understand that the rest moved (at least 4 of 5 test users).
 - **SC-006**: Moves that contain only channels behave exactly as before this feature.
