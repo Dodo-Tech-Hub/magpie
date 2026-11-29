@@ -48,7 +48,8 @@ export type Words = {
   later: string; // row label for the later state
   limitReached: string;
   reminderBody: string;
-  moveButton: (n: number) => string;
+  // n: items that will move. byKind: the same, counted per kind ID.
+  moveButton: (n: number, byKind: Record<string, number>) => string;
   notAffiliated: string;
   accessNote?: string;
   // The button under accessNote that opens the page where the user ends the access (needs removeAccessUrl).
@@ -63,10 +64,13 @@ export type Words = {
   changeOld?: string;
   // Platform terms the user agrees to by signing in, linked under the sign-in button with the privacy policy.
   terms?: { name: string; url: string };
+  // Texts used instead of the ones above when the list has at least one item of that kind (see wordsFor).
+  withKind?: Record<string, Partial<Omit<Words, 'withKind'>>>;
 };
 
 // optional: never asked on the first new-account sign-in. needsOld: read only after an old-account sign-in ("Allow" on Pick).
-export type Kind = { id: string; heading: string; optional?: boolean; needsOld?: boolean };
+// startUnpicked: rows of this kind are saved unpicked the first time they are read.
+export type Kind = { id: string; heading: string; optional?: boolean; needsOld?: boolean; startUnpicked?: boolean };
 
 export type Driver = {
   id: string;
@@ -110,7 +114,10 @@ export type Driver = {
   listOld(): Promise<{ items: NewItem[]; missing: string[] }>;
   // Item IDs the new account already has.
   checkNew(items: StoredItem[], granted: string[]): Promise<string[]>;
-  add(item: StoredItem, items: StoredItem[], pacer?: Pacer): Promise<Outcome>;
+  // save: saves item.work at once and redraws the row, so an item with many steps can go on where it stopped.
+  add(item: StoredItem, items: StoredItem[], pacer?: Pacer, save?: (work: string) => Promise<void>): Promise<Outcome>;
+  // The second line of the row. null: show the reason of the outcome, if any.
+  rowNote?(item: StoredItem): string | null;
   // A move finished with nothing left to move.
   endMove?(): Promise<void | false>;
 };

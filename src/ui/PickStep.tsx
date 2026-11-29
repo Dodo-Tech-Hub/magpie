@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { driverFor, PLATFORMS } from '@/platforms/platforms';
+import { wordsFor } from '@/platforms/wordsFor';
 import { useApp } from '@/state/AppState';
 import type { StoredItem } from '@/store/progressStore';
 import { allowKind, allowOld, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
@@ -22,7 +23,8 @@ const LOCKED_HEIGHT = 130;
 export function PickStep() {
   const { state, dispatch } = useApp();
   const { items, moveState } = state;
-  const words = driverFor(state.platform!).words;
+  const driver = driverFor(state.platform!);
+  const words = wordsFor(driver, items);
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // Known heights that grow with the system text size (spec 010, FR-010).
@@ -41,7 +43,6 @@ export function PickStep() {
       return next;
     });
 
-  const driver = driverFor(state.platform!);
   const platformName = PLATFORMS.find((p) => p.id === state.platform)?.name ?? '';
   const learnMore = (url: string) =>
     void openLimits(url).then((ok) => {
@@ -63,7 +64,9 @@ export function PickStep() {
     waiting: items.filter(isMovable).length,
   };
   const showSummary = moveState === 'done' || resume;
-  const moveLabel = state.signingIn ? strings.signingIn : moving ? strings.moving : resume ? strings.continueMove : words.moveButton(movable);
+  // Movable items per kind, so a platform can name each kind on the button (spec 019, FR-PL-007).
+  const byKind = items.filter(isMovable).reduce<Record<string, number>>((n, c) => ({ ...n, [c.kind]: (n[c.kind] ?? 0) + 1 }), {});
+  const moveLabel = state.signingIn ? strings.signingIn : moving ? strings.moving : resume ? strings.continueMove : words.moveButton(movable, byKind);
   const pickable = items.filter((c) => c.status !== 'already_there');
   const shown = query
     ? items.filter((c) => c.title.toLowerCase().includes(query.toLowerCase()))
@@ -154,7 +157,7 @@ export function PickStep() {
         getItemLayout={(_, i) => ({ length: rows[i] ? heightOf(rows[i]) : rowH, offset: offsets[i] ?? 0, index: i })}
         renderItem={({ item: r }) =>
           'item' in r ? (
-            <ItemRow item={r.item} laterLabel={words.later} height={rowH} greyed={noAccess(r.item.kind)} onToggle={onToggle} />
+            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} onToggle={onToggle} />
           ) : (
             <View style={[r.locked ? styles.lockedSection : styles.sectionBox, { height: heightOf(r) }]}>
               <View style={styles.sectionLine}>
@@ -206,7 +209,7 @@ export function PickStep() {
           <Text style={styles.timeLeft}>{timeLeftText(timeLeft(adds, driver.pace), adds, driver.pace.perHour)}</Text>
         )}
         {showSummary && <Text style={styles.summary}>{summary(counts)}</Text>}
-        {moveState === 'limit' && <LimitNote driver={driver} name={platformName} onLearnMore={learnMore} />}
+        {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
         {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
         {state.notice && state.step === 'pick' && <Text style={styles.error}>{state.notice}</Text>}
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (

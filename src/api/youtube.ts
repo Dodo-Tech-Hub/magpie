@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null;
 
 // Error table from contracts/youtube-api.md
@@ -23,7 +23,7 @@ export function mapError(status: number, reason?: string): Outcome {
   return { kind: 'couldnt_move' };
 }
 
-async function errorReason(res: Response): Promise<string | undefined> {
+export async function errorReason(res: Response): Promise<string | undefined> {
   try {
     const body: unknown = await res.json();
     if (!isRecord(body) || !isRecord(body.error) || !Array.isArray(body.error.errors)) return;

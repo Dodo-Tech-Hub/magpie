@@ -31,6 +31,7 @@ const item: StoredItem = {
   picked: true,
   status: 'waiting',
   reason: null,
+  work: null,
 };
 
 beforeEach(() => {
