@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,5 +32,5 @@
 ## Notes
 
 - Scopes, hosts, and quota costs appear only in the "YouTube section (platform-specific)", as the constitution (Principle III) requires them in the spec.
-- Open: 2 questions (3 markers): same-name playlist on the new account (User Story 5, FR-PL-020) and default pick state of playlists (FR-PL-005).
+- Resolved 2026-11-29: same-name playlist gets a new copy with a number (FR-PL-020); playlists start unpicked (FR-PL-005).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
