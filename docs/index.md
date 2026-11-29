@@ -56,3 +56,7 @@ Read the [privacy policy](https://dodo-tech-hub.github.io/magpie/privacy-policy)
 Found a problem or have a question? [Open an issue](https://github.com/Dodo-Tech-Hub/magpie/issues).
 
 Magpie is not made by or linked with YouTube, Google, GitHub, or Bluesky. YouTube is a trademark of Google LLC. GitHub is a trademark of GitHub, Inc. Bluesky and the butterfly logo belong to Bluesky Social PBC.
+
+## License
+
+Magpie is open source under the [Apache License 2.0](https://github.com/Dodo-Tech-Hub/magpie/blob/main/LICENSE). You may copy, change, and publish it, also for money. You must keep the copyright notice and include the [NOTICE](https://github.com/Dodo-Tech-Hub/magpie/blob/main/NOTICE) file, which credits this repository. To contribute, read [CONTRIBUTING.md](https://github.com/Dodo-Tech-Hub/magpie/blob/main/CONTRIBUTING.md).
