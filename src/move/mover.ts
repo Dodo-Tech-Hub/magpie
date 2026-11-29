@@ -4,6 +4,7 @@ import {
   markWaitingAsLater,
   setLimitHit,
   setStatus,
+  setWork,
   type Status,
   type StoredItem,
 } from '@/store/progressStore';
@@ -11,7 +12,7 @@ import {
 export type MoveResult = 'done' | 'limit' | 'auth' | 'offline' | 'stopped';
 
 export type MoveOptions = {
-  add: (item: StoredItem, items: StoredItem[], pacer?: Pacer) => Promise<Outcome>;
+  add: (item: StoredItem, items: StoredItem[], pacer?: Pacer, save?: (work: string) => Promise<void>) => Promise<Outcome>;
   pacer?: Pacer;
   // The order items move in (kind IDs). Default: the order they are stored in.
   kindOrder?: string[];
@@ -84,9 +85,15 @@ export async function runMove(progressId: string, opts: MoveOptions): Promise<Mo
       if (pace.wait > 0) await sleep(pace.wait);
     }
 
+    // The driver saves the progress of an item with many steps here, so a stop does not lose it.
+    const save = async (work: string) => {
+      await setWork(progressId, item.itemId, work);
+      item.work = work;
+      notify();
+    };
     let retries = 0;
     let waited = false;
-    let outcome = await opts.add(item, all, opts.pacer);
+    let outcome = await opts.add(item, all, opts.pacer, save);
 
     for (;;) {
       if (outcome.kind === 'wait') {
@@ -100,7 +107,7 @@ export async function runMove(progressId: string, opts: MoveOptions): Promise<Mo
       } else {
         break;
       }
-      outcome = await opts.add(item, all, opts.pacer);
+      outcome = await opts.add(item, all, opts.pacer, save);
     }
 
     switch (outcome.kind) {

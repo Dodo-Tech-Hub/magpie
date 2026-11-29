@@ -15,7 +15,8 @@ export type NewItem = {
   // JSON that only the platform driver reads.
   data: string | null;
 };
-export type StoredItem = NewItem & { picked: boolean; status: Status; reason: string | null };
+// work: JSON that only the platform driver reads. It changes while the item moves (for example a half-copied list).
+export type StoredItem = NewItem & { picked: boolean; status: Status; reason: string | null; work: string | null };
 export type UnfinishedProgress = {
   id: string;
   platform: string;
@@ -112,9 +113,9 @@ export async function attachNew(progressId: string, newA: AccountInfo): Promise<
   return progressId;
 }
 
-// Existing rows keep their pick and status; only new items are added. A waiting row the old account
+// Existing rows keep their pick, status, data, and work; only new items are added. A new item is picked unless it says picked: false. A waiting row the old account
 // no longer has is dropped (FR-GH-021).
-export async function saveItems(progressId: string, items: NewItem[]): Promise<void> {
+export async function saveItems(progressId: string, items: (NewItem & { picked?: boolean })[]): Promise<void> {
   const db = await initStore();
   const t = now();
   const keep = new Set(items.map((c) => c.itemId));
@@ -124,6 +125,7 @@ export async function saveItems(progressId: string, items: NewItem[]): Promise<v
       [progressId],
     );
     for (const r of waiting) {
+      // ponytail: a half-copied playlist (work set) whose old playlist is gone is dropped, keep rows that have work if users report it
       if (!keep.has(r.item_id)) {
         await db.runAsync('DELETE FROM progress_item WHERE progress_id = ? AND item_id = ?', [progressId, r.item_id]);
       }
@@ -132,8 +134,8 @@ export async function saveItems(progressId: string, items: NewItem[]): Promise<v
       await db.runAsync(
         `INSERT OR IGNORE INTO progress_item
            (progress_id, item_id, kind, title, thumbnail_url, data, picked, status, updated_at)
-         VALUES (?,?,?,?,?,?,1,'waiting',?)`,
-        [progressId, c.itemId, c.kind, c.title, c.thumbnailUrl, c.data, t],
+         VALUES (?,?,?,?,?,?,?,'waiting',?)`,
+        [progressId, c.itemId, c.kind, c.title, c.thumbnailUrl, c.data, c.picked === false ? 0 : 1, t],
       );
     }
   });
@@ -148,13 +150,14 @@ type ItemRow = {
   picked: number;
   status: string;
   reason: string | null;
+  work: string | null;
 };
 
 // Sorted by the position of the kind in kindOrder, then by title ignoring case.
 export async function getItems(progressId: string, kindOrder: string[] = []): Promise<StoredItem[]> {
   const db = await initStore();
   const rows = await db.getAllAsync<ItemRow>(
-    `SELECT item_id, kind, title, thumbnail_url, data, picked, status, reason FROM progress_item
+    `SELECT item_id, kind, title, thumbnail_url, data, picked, status, reason, work FROM progress_item
      WHERE progress_id = ? ORDER BY title COLLATE NOCASE, item_id`,
     [progressId],
   );
@@ -173,6 +176,7 @@ export async function getItems(progressId: string, kindOrder: string[] = []): Pr
       // ponytail: a downgraded app cannot read newer states, waiting is the safe state
       status: (STATUSES as readonly string[]).includes(r.status) ? (r.status as Status) : 'waiting',
       reason: r.reason,
+      work: r.work,
     }))
     .sort((a, b) => rank(a.kind) - rank(b.kind));
 }
@@ -188,6 +192,17 @@ export async function setPicked(progressId: string, itemIds: string[], picked: b
       );
     }
   });
+}
+
+// Progress inside one item, saved by the driver while it moves (for example videos added to a copied list).
+export async function setWork(progressId: string, itemId: string, work: string) {
+  const db = await initStore();
+  await db.runAsync('UPDATE progress_item SET work = ?, updated_at = ? WHERE progress_id = ? AND item_id = ?', [
+    work,
+    now(),
+    progressId,
+    itemId,
+  ]);
 }
 
 export async function setStatus(progressId: string, itemId: string, status: Status, reason?: string) {

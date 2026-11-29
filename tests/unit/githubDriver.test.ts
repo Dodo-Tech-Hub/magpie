@@ -25,6 +25,7 @@ const stored = (itemId: string, kind: string, data: unknown = null, status: Stor
   picked: true,
   status,
   reason: null,
+  work: null,
 });
 const acct = (id: string) => ({ id, handle: `u${id}`, name: `u${id}`, photoUrl: null });
 const signedIn = (id: string, scopes: string[], token = 'tok') => ({

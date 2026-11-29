@@ -101,6 +101,16 @@ export function summary(s: {
   return parts.join(' · ');
 }
 
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+// Row texts of a YouTube playlist (spec 019, FR-PL-003, FR-PL-010, FR-PL-011).
+export const videoCount = (n: number) => plural(n, 'video');
+export const videosDone = (done: number, total: number) => `${done} of ${plural(total, 'video')}`;
+export const skippedNote = (n: number) => `${plural(n, 'video')} couldn't be added`;
+export const movedAs = (name: string) => `Moved as ${name}`;
+export const playlistRefused = "YouTube didn't allow this playlist.";
+export const noChannel = 'Create a YouTube channel on the new account, then tap Continue.';
+
 // Words of the platforms. YouTube's are the texts the app always had.
 export const youtubeWords: Words = {
   signIn: 'Sign in with Google',
@@ -113,9 +123,24 @@ export const youtubeWords: Words = {
   later: 'Tomorrow',
   limitReached: "YouTube lets Magpie move only some channels each day. Today's limit is reached.",
   reminderBody: 'You can move the rest of your channels now.',
-  moveButton: (n) => `Move ${n} channel${n === 1 ? '' : 's'}`,
+  moveButton: (_n, byKind) => {
+    const parts = [
+      byKind.channel ? plural(byKind.channel, 'channel') : '',
+      byKind.playlist ? plural(byKind.playlist, 'playlist') : '',
+    ].filter(Boolean);
+    return `Move ${parts.length ? parts.join(' and ') : plural(0, 'channel')}`;
+  },
   notAffiliated: 'Magpie is not made by or linked with YouTube or Google. YouTube is a trademark of Google LLC.',
   terms: { name: 'YouTube Terms of Service', url: 'https://www.youtube.com/t/terms' },
+  // Used when the list has at least one playlist (spec 019, FR-PL-004, FR-PL-007, FR-PL-021).
+  withKind: {
+    playlist: {
+      searchPlaceholder: 'Search channels and playlists',
+      needPick: 'Pick at least 1 channel or playlist',
+      limitReached: "YouTube lets Magpie move only some channels and videos each day. Today's limit is reached.",
+      reminderBody: 'You can move the rest of your channels and playlists now.',
+    },
+  },
 };
 
 export const githubWords: Words = {

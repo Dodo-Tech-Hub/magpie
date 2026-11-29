@@ -155,6 +155,7 @@ const row = (kind: string, id: string, data: unknown = { did: did(100), handle: 
   picked: true,
   status: 'waiting',
   reason: null,
+  work: null,
 });
 const asOld = async () => {
   signIn.mockResolvedValue({ ok: true, account: { id: OLDER, handle: 'older.bsky.social', name: 'o', photoUrl: null }, server: SERVER });
