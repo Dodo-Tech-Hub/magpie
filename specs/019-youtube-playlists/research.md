@@ -83,9 +83,9 @@ Each entry gives the decision, why, and what else was looked at. Code paths are 
 
 - **Decision**:
   - `moveButton(n, byKind)`: the second argument counts the picked items per kind. YouTube builds "Move 12 channels and 3 playlists", "Move 3 playlists", or "Move 12 channels". Other platforms ignore it.
-  - `withKind?: Record<string, Partial<Words>>` on `Words`: texts that replace the default ones when the progress has items of that kind. A small function `wordsFor(driver, items)` in `src/platforms/wordsFor.ts` merges them. `flows.ts` and `LimitNote` call it for `limitReached`, `reminderBody`, `needPick`, and `searchPlaceholder`.
+  - `withKind?: Record<string, Partial<Words>>` on `Words`: texts that replace the default ones when the list has at least one item of that kind. A small function `wordsFor(driver, items)` in `src/platforms/wordsFor.ts` merges them. `flows.ts` and `LimitNote` call it for `limitReached`, `reminderBody`, `needPick`, and `searchPlaceholder`.
 - **Rationale**: SC-006 needs channel-only moves to keep today's texts. FR-PL-021 needs other texts when playlists are there. One generic merge serves both, with no YouTube branch in the flow.
-- **Alternatives**: change the YouTube texts for everyone. Rejected: FR-PL-021 says "when the progress has playlists". A `hasPlaylists` flag in the flow. Rejected: a platform branch in shared code.
+- **Alternatives**: change the YouTube texts for everyone. Rejected: FR-PL-021 says "when the list has at least one playlist". A `hasPlaylists` flag in the flow. Rejected: a platform branch in shared code.
 
 ## R13. Development test switch
 

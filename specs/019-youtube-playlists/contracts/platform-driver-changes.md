@@ -40,7 +40,7 @@ type Driver = {
 
 | Function | File | Job |
 | --- | --- | --- |
-| `wordsFor(driver, items)` | `src/platforms/wordsFor.ts` | `driver.words` merged with `withKind[k]` for each kind `k` that has a picked item in `items`, in `kinds` order. |
+| `wordsFor(driver, items)` | `src/platforms/wordsFor.ts` | `driver.words` merged with `withKind[k]` for each kind `k` that has at least one item in `items` (FR-PL-004, FR-PL-007, FR-PL-021), in `kinds` order. |
 | `setWork(progressId, itemId, work)` | `src/store/progressStore.ts` | Writes `progress_item.work`. |
 | `pickName(name, taken, max)` | `src/platforms/playlistName.ts` | Lowest free name (R7). Pure. |
 
