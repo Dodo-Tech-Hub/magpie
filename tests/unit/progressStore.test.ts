@@ -280,4 +280,14 @@ describe('work and default picks', () => {
     await deleteAll();
     expect(await getItems(pid)).toEqual([]);
   });
+
+  it('keeps a copied playlist as moved with its work when the same list is read again', async () => {
+    const pid = await getOrCreateProgress('youtube', acct('o1'), acct('n1'));
+    const playlist = { itemId: 'playlist:PL1', kind: 'playlist', title: 'Music', thumbnailUrl: null, data: '{"videoIds":[]}', picked: false };
+    await saveItems(pid, [playlist]);
+    await setPicked(pid, ['playlist:PL1'], true);
+    await setStatus(pid, 'playlist:PL1', 'moved', 'Moved as Music (2)');
+    await saveItems(pid, [playlist]);
+    expect((await getItems(pid))[0]).toMatchObject({ status: 'moved', picked: true, reason: 'Moved as Music (2)' });
+  });
 });

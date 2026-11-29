@@ -275,3 +275,20 @@ describe('picking fast', () => {
     expect(row('Jazz')).toBeTruthy();
   });
 });
+
+describe('names on the new account', () => {
+  it('numbers a copy whose name is taken, says so on the row, and leaves the playlist that was there alone', async () => {
+    w.oldChannels = [];
+    w.oldPlaylists = [{ id: 'PL1', title: 'Music', videos: vids(2) }];
+    w.newNames = ['Music'];
+    channels(w);
+    await signInOld();
+    await fireEvent.press(row('Music'));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText('Move 1 playlist'));
+    expect(await screen.findByText('1 moved')).toBeTruthy();
+    expect(screen.getByText('Moved as Music (2)')).toBeTruthy();
+    expect(w.made.map((m) => m.title)).toEqual(['Music (2)']);
+    expect(w.made[0].videos).toEqual(vids(2));
+  });
+});

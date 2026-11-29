@@ -242,3 +242,54 @@ describe('copyPlaylist: videos that cannot be added', () => {
     expect(add).not.toHaveBeenCalled();
   });
 });
+
+describe('copyPlaylist: names on the new account', () => {
+  const titles = (...t: string[]) => list.mockResolvedValue(t.map((title, i) => ({ id: `E${i}`, title })));
+
+  it('reads the names right before making the copy and gives a taken name the lowest free number', async () => {
+    titles('Music', 'Music (2)', 'Jazz');
+    expect(await copyPlaylist(playlist(ids(1)), save)).toEqual({ kind: 'moved', reason: 'Moved as Music (3)' });
+    expect(make).toHaveBeenCalledWith('tok1', expect.objectContaining({ title: 'Music (3)' }));
+    expect(saved[0]).toEqual({ name: 'Music (3)', done: 0, skipped: 0 });
+    expect(log.indexOf('make')).toBeGreaterThan(-1);
+  });
+
+  it('keeps the old name when it is free, with no note', async () => {
+    titles('Jazz');
+    expect(await copyPlaylist(playlist(ids(1)), save)).toEqual({ kind: 'moved' });
+    expect(make).toHaveBeenCalledWith('tok1', expect.objectContaining({ title: 'Music' }));
+  });
+
+  it('shows the new name and the skipped videos together', async () => {
+    titles('Music');
+    expect(await copyPlaylist(playlist(ids(2), { dead: 2 }), save)).toEqual({
+      kind: 'moved',
+      reason: "Moved as Music (2) · 2 videos couldn't be added",
+    });
+  });
+
+  it('numbers the second of two old playlists with the same name, because the first copy is already on the new account', async () => {
+    const onNew: { id: string; title: string }[] = [];
+    list.mockImplementation(async () => onNew);
+    make.mockImplementation(async (_t: string, input: { title: string }) => {
+      onNew.push({ id: `N${onNew.length + 1}`, title: input.title });
+      return { kind: 'ok', id: `N${onNew.length}` };
+    });
+    await copyPlaylist({ ...playlist(ids(1)), itemId: 'playlist:PL1' }, save);
+    await copyPlaylist({ ...playlist(ids(1)), itemId: 'playlist:PL2' }, save);
+    expect(onNew.map((p) => p.title)).toEqual(['Music', 'Music (2)']);
+  });
+
+  it('stops without making a copy when the names cannot be read', async () => {
+    list.mockRejectedValue(new ApiError('retry'));
+    expect(await copyPlaylist(playlist(ids(1)), save)).toEqual({ kind: 'retry' });
+    expect(make).not.toHaveBeenCalled();
+  });
+
+  it('never changes a playlist that was already there: the only writes are one make and the adds', async () => {
+    titles('Music');
+    await copyPlaylist(playlist(ids(2)), save);
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(new Set(add.mock.calls.map((c) => c[1]))).toEqual(new Set(['NEW1']));
+  });
+});

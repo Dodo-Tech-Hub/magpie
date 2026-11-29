@@ -152,16 +152,16 @@ description: "Task list for YouTube playlists"
 
 ### Tests for User Story 5
 
-- [ ] T039 [P] [US5] Create `tests/unit/playlistName.test.ts` for `pickName(name, taken, max = 150)`: a free name stays; taken "Music" gives "Music (2)"; taken "Music" and "Music (2)" give "Music (3)"; a gap ("Music", "Music (3)") gives "Music (2)"; compare is exact (case and spaces matter); a 150-character name that needs " (2)" is cut and ends with "… (2)" with a total length of 150; a 148-character name needing " (10)" is cut so the total is 150.
-- [ ] T040 [P] [US5] Extend `tests/unit/youtubePlaylist.test.ts`: before `makePlaylist`, the new account's names are read and the copy uses `pickName`; two old playlists named "Music" copied in one move become "Music" and "Music (2)" because the second read sees the first copy; the done reason is `Moved as Music (2)` (`movedAs(name)`), and with skipped videos `Moved as Music (2) · 2 videos couldn't be added`; no request changes the playlist that was already there (FR-PL-013).
-- [ ] T041 [P] [US5] Extend `tests/components/youtubePlaylists.test.tsx`: with "Music" on the new account, the copy row ends "Moved" with "Moved as Music (2)"; after signing in to the same accounts again, the row still shows "Moved" and Move sends no request for it.
+- [X] T039 [P] [US5] Create `tests/unit/playlistName.test.ts` for `pickName(name, taken, max = 150)`: a free name stays; taken "Music" gives "Music (2)"; taken "Music" and "Music (2)" give "Music (3)"; a gap ("Music", "Music (3)") gives "Music (2)"; compare is exact (case and spaces matter); a 150-character name that needs " (2)" is cut and ends with "… (2)" with a total length of 150; a 148-character name needing " (10)" is cut so the total is 150.
+- [X] T040 [P] [US5] Extend `tests/unit/youtubePlaylist.test.ts`: before `makePlaylist`, the new account's names are read and the copy uses `pickName`; two old playlists named "Music" copied in one move become "Music" and "Music (2)" because the second read sees the first copy; the done reason is `Moved as Music (2)` (`movedAs(name)`), and with skipped videos `Moved as Music (2) · 2 videos couldn't be added`; no request changes the playlist that was already there (FR-PL-013).
+- [X] T041 [P] [US5] Extend `tests/components/youtubePlaylists.test.tsx`: with "Music" on the new account, the copy row ends "Moved" with "Moved as Music (2)"; after signing in to the same accounts again, the row still shows "Moved" and Move sends no request for it.
 
 ### Implementation for User Story 5
 
-- [ ] T042 [P] [US5] Create `src/platforms/playlistName.ts` with `export function pickName(name: string, taken: Set<string>, max = 150): string` per research R7. Pure, no imports from the app.
-- [ ] T043 [US5] Update `src/platforms/youtubePlaylist.ts`: before saving `{ name }` and making the copy, read `listMyPlaylists` on the new account (the same read R6 uses, one read per copy) and set the name with `pickName(item.title, takenTitles)`; build the done `reason` from `movedAs(name)` when `name !== item.title`, joined with `skippedNote` by ` · ` when both apply.
-- [ ] T044 [US5] Add `movedAs(name)` ("Moved as Music (2)") to `src/strings.ts`.
-- [ ] T045 [US5] Run `npm test`, `npm run typecheck`, `npm run lint`. All pass. Commit as `feat(youtube): number playlist names that are taken`.
+- [X] T042 [P] [US5] Create `src/platforms/playlistName.ts` with `export function pickName(name: string, taken: Set<string>, max = 150): string` per research R7. Pure, no imports from the app.
+- [X] T043 [US5] Update `src/platforms/youtubePlaylist.ts`: before saving `{ name }` and making the copy, read `listMyPlaylists` on the new account (the same read R6 uses, one read per copy) and set the name with `pickName(item.title, takenTitles)`; build the done `reason` from `movedAs(name)` when `name !== item.title`, joined with `skippedNote` by ` · ` when both apply.
+- [X] T044 [US5] Add `movedAs(name)` ("Moved as Music (2)") to `src/strings.ts`.
+- [X] T045 [US5] Run `npm test`, `npm run typecheck`, `npm run lint`. All pass. Commit as `feat(youtube): number playlist names that are taken`.
 
 **Checkpoint**: All stories done.
 

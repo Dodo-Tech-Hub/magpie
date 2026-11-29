@@ -3,8 +3,9 @@ import { addVideo, listMyPlaylists, makePlaylist, type Playlist } from '@/api/yo
 import { getAccessToken } from '@/auth/google';
 import { nextQuotaReset } from '@/move/quotaReset';
 import type { Outcome } from '@/platforms/driver';
+import { pickName } from '@/platforms/playlistName';
 import type { StoredItem } from '@/store/progressStore';
-import { playlistRefused, skippedNote } from '@/strings';
+import { movedAs, playlistRefused, skippedNote } from '@/strings';
 
 // Copies one playlist inside one add call (spec 019, research R3 to R9).
 // The snapshot (item.data) is written once when the old account is read. The work (item.work) changes while copying.
@@ -84,18 +85,18 @@ export async function copyPlaylist(item: StoredItem, save: (work: string) => Pro
   // Finds or makes the copy. Returns an outcome to stop with, or null when work.copyId is set.
   const ensureCopy = async (lookFirst: boolean): Promise<Outcome | null> => {
     if (work.copyId) return null;
-    if (lookFirst) {
-      // The name was saved but no copy: the app may have stopped right after YouTube made it (research R6).
-      const names = await readNames();
-      if (names.kind !== 'ok') return stopFor(names.kind);
-      const found = (names as { list: Playlist[] }).list.find((p) => p.title === work.name);
-      if (found) {
-        await persist({ ...work, copyId: found.id });
-        return null;
-      }
+    // The names on the new account: to find a copy the app made but did not save, and to pick a free name (FR-PL-020).
+    const read = await readNames();
+    if (read.kind !== 'ok') return stopFor(read.kind);
+    const names = (read as { list: Playlist[] }).list;
+    // The name was saved but no copy: the app may have stopped right after YouTube made it (research R6).
+    const found = lookFirst ? names.find((p) => p.title === work.name) : undefined;
+    if (found) {
+      await persist({ ...work, copyId: found.id });
+      return null;
     }
     // The name is saved first, so a stop between making the copy and saving it cannot make a second copy.
-    await persist(work);
+    await persist(lookFirst ? work : { ...work, name: pickName(item.title, new Set(names.map((p) => p.title))) });
     const made = await withToken((t) => makePlaylist(t, { title: work.name, description: snap.description, privacy: snap.privacy }));
     if (made.kind !== 'ok') return stopFor(made.kind);
     await persist({ ...work, copyId: made.id });
@@ -116,7 +117,9 @@ export async function copyPlaylist(item: StoredItem, save: (work: string) => Pro
       }
       await persist({ ...work, done: i + 1, skipped: work.skipped + (added.kind === 'ok' ? 0 : 1) });
     }
-    return work.skipped > 0 ? { kind: 'moved', reason: skippedNote(work.skipped) } : { kind: 'moved' };
+    // The row says the new name when it got a number, and how many videos were left out (FR-PL-011, FR-PL-026).
+    const notes = [work.name !== item.title ? movedAs(work.name) : '', work.skipped > 0 ? skippedNote(work.skipped) : ''].filter(Boolean);
+    return notes.length ? { kind: 'moved', reason: notes.join(' · ') } : { kind: 'moved' };
   };
 
   // A copy the user deleted is made again, once, and the playlist starts from its first video (FR-PL-019).

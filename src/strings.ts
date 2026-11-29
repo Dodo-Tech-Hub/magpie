@@ -107,6 +107,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export const videoCount = (n: number) => plural(n, 'video');
 export const videosDone = (done: number, total: number) => `${done} of ${plural(total, 'video')}`;
 export const skippedNote = (n: number) => `${plural(n, 'video')} couldn't be added`;
+export const movedAs = (name: string) => `Moved as ${name}`;
 export const playlistRefused = "YouTube didn't allow this playlist.";
 
 // Words of the platforms. YouTube's are the texts the app always had.
