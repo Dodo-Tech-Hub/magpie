@@ -1,4 +1,4 @@
-const BASE = 'https://www.googleapis.com/youtube/v3';
+export const BASE = 'https://www.googleapis.com/youtube/v3';
 
 export type Outcome = { kind: 'moved' | 'tomorrow' | 'couldnt_move' | 'auth' | 'retry' };
 

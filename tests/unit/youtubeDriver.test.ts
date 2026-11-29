@@ -1,6 +1,7 @@
 import { youtubeDriver } from '@/platforms/youtubeDriver';
 import { nextQuotaReset } from '@/move/quotaReset';
 import { ApiError, subscribe, listMySubscriptions } from '@/api/youtube';
+import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
 import { DriverError } from '@/platforms/driver';
 import { getAccessToken, signIn, signedInAccountId, signOut } from '@/auth/google';
 import { youtubeWords } from '@/strings';
@@ -21,6 +22,8 @@ jest.mock('@/auth/google', () => ({
 const sub = subscribe as jest.Mock;
 const list = listMySubscriptions as jest.Mock;
 const token = getAccessToken as jest.Mock;
+const lists = listMyPlaylists as jest.Mock;
+const videos = listPlaylistVideos as jest.Mock;
 
 const item: StoredItem = {
   itemId: 'UC1',
@@ -123,10 +126,89 @@ describe('reading and signing in', () => {
   });
 });
 
+describe('playlists', () => {
+  const info = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    title: `T-${id}`,
+    description: `D-${id}`,
+    privacy: 'unlisted',
+    thumbnailUrl: 'https://i.ytimg.com/x.jpg',
+    itemCount: 3,
+    ...extra,
+  });
+
+  beforeEach(() => {
+    list.mockResolvedValue([{ channelId: 'UC1', title: 'One', thumbnailUrl: 'u' }]);
+    lists.mockResolvedValue([]);
+    videos.mockResolvedValue({ videoIds: ['v1', 'v2'], dead: 1 });
+  });
+
+  it('lists the old playlists after the channels, with the snapshot of the videos in data', async () => {
+    lists.mockResolvedValue([info('PL1')]);
+    const { items, missing } = await youtubeDriver.listOld();
+    expect(missing).toEqual([]);
+    expect(items.map((i) => [i.itemId, i.kind, i.title, i.thumbnailUrl])).toEqual([
+      ['UC1', 'channel', 'One', 'u'],
+      ['playlist:PL1', 'playlist', 'T-PL1', 'https://i.ytimg.com/x.jpg'],
+    ]);
+    expect(JSON.parse(items[1].data!)).toEqual({ description: 'D-PL1', privacy: 'unlisted', videoIds: ['v1', 'v2'], dead: 1 });
+    expect(videos).toHaveBeenCalledWith('tok1', 'PL1');
+  });
+
+  it.each([[null], ['weird'], ['public']])('saves privacy %s as private unless it is public, unlisted, or private', async (privacy) => {
+    lists.mockResolvedValue([info('PL1', { privacy })]);
+    const { items } = await youtubeDriver.listOld();
+    expect(JSON.parse(items[1].data!).privacy).toBe(privacy === 'public' ? 'public' : 'private');
+  });
+
+  it('leaves out a playlist whose videos cannot be read and says so, and still returns the rest', async () => {
+    lists.mockResolvedValue([info('PL1'), info('PL2')]);
+    videos.mockRejectedValueOnce(new ApiError('retry')).mockResolvedValueOnce({ videoIds: ['v9'], dead: 0 });
+    const { items, missing } = await youtubeDriver.listOld();
+    expect(items.map((i) => i.itemId)).toEqual(['UC1', 'playlist:PL2']);
+    expect(missing).toEqual(['playlist']);
+  });
+
+  it('leaves out every playlist and says so when the playlist list cannot be read, and still returns the channels', async () => {
+    lists.mockRejectedValue(new ApiError('retry'));
+    const { items, missing } = await youtubeDriver.listOld();
+    expect(items.map((i) => i.itemId)).toEqual(['UC1']);
+    expect(missing).toEqual(['playlist']);
+  });
+
+  it('still fails when the channels cannot be read', async () => {
+    list.mockRejectedValue(new ApiError('retry'));
+    await expect(youtubeDriver.listOld()).rejects.toEqual(new DriverError('retry'));
+  });
+
+  it('never calls a playlist "already there"', async () => {
+    list.mockResolvedValue([]);
+    lists.mockResolvedValue([info('PL1')]);
+    expect(await youtubeDriver.checkNew([], ['channel', 'playlist'])).toEqual([]);
+  });
+
+  it('shows the number of videos on a playlist row, and nothing on a channel row', () => {
+    const pl = (data: object, extra: Partial<StoredItem> = {}): StoredItem => ({
+      ...item,
+      itemId: 'playlist:PL1',
+      kind: 'playlist',
+      data: JSON.stringify({ description: '', privacy: 'private', videoIds: ['a', 'b', 'c'], dead: 1, ...data }),
+      ...extra,
+    });
+    expect(youtubeDriver.rowNote!(item)).toBeNull();
+    expect(youtubeDriver.rowNote!(pl({}))).toBe('4 videos');
+    expect(youtubeDriver.rowNote!(pl({ videoIds: [], dead: 1 }))).toBe('1 video');
+    expect(youtubeDriver.rowNote!(pl({}, { data: 'broken' }))).toBeNull();
+  });
+});
+
 describe('shape', () => {
-  it('has one kind with no heading, full access, and today\'s words', async () => {
-    expect(youtubeDriver.kinds).toEqual([{ id: 'channel', heading: '' }]);
-    expect(await youtubeDriver.granted()).toEqual(['channel']);
+  it('has channels and playlists, full access, and today\'s words', async () => {
+    expect(youtubeDriver.kinds).toEqual([
+      { id: 'channel', heading: 'Channels' },
+      { id: 'playlist', heading: 'Playlists', startUnpicked: true },
+    ]);
+    expect(await youtubeDriver.granted()).toEqual(['channel', 'playlist']);
     expect(youtubeDriver.words).toBe(youtubeWords);
     expect(youtubeWords.later).toBe('Tomorrow');
     expect(youtubeWords.signIn).toBe('Sign in with Google');

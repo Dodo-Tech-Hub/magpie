@@ -1,8 +1,11 @@
 import { ApiError, listMySubscriptions, subscribe } from '@/api/youtube';
+import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
 import { getAccessToken, signedInAccountId, signIn, signOut } from '@/auth/google';
 import { nextQuotaReset } from '@/move/quotaReset';
 import { DriverError, type Driver, type Outcome } from '@/platforms/driver';
-import { youtubeWords } from '@/strings';
+import { copyPlaylist, parseSnapshot, parseWork } from '@/platforms/youtubePlaylist';
+import type { NewItem } from '@/store/progressStore';
+import { videoCount, videosDone, youtubeWords } from '@/strings';
 
 // Wraps today's Google sign-in and YouTube calls. No behavior change (spec 008, Part A).
 async function add(channelId: string): Promise<Outcome> {
@@ -34,10 +37,42 @@ async function readAll() {
   }
 }
 
+// Every playlist the old account made, with its videos saved as a snapshot (spec 019, research R1).
+// A playlist that cannot be read is left out and counted as failed, so the channels still move.
+async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean }> {
+  const items: NewItem[] = [];
+  let failed = false;
+  try {
+    const token = await getAccessToken();
+    // ponytail: one playlist at a time, read 3 at a time if Pick loads slowly for users with many big playlists
+    for (const p of await listMyPlaylists(token)) {
+      try {
+        const { videoIds, dead } = await listPlaylistVideos(token, p.id);
+        const privacy = p.privacy === 'public' || p.privacy === 'unlisted' ? p.privacy : 'private';
+        items.push({
+          itemId: `playlist:${p.id}`,
+          kind: 'playlist',
+          title: p.title,
+          thumbnailUrl: p.thumbnailUrl,
+          data: JSON.stringify({ description: p.description, privacy, videoIds, dead }),
+        });
+      } catch {
+        failed = true;
+      }
+    }
+  } catch {
+    failed = true;
+  }
+  return { items, failed };
+}
+
 export const youtubeDriver: Driver = {
   id: 'youtube',
   words: youtubeWords,
-  kinds: [{ id: 'channel', heading: '' }],
+  kinds: [
+    { id: 'channel', heading: 'Channels' },
+    { id: 'playlist', heading: 'Playlists', startUnpicked: true },
+  ],
   // ponytail: the address holds the repository name, a rename needs an app release; a custom domain removes that
   limitsUrl: 'https://dodo-tech-hub.github.io/magpie/limits/youtube',
 
@@ -48,23 +83,37 @@ export const youtubeDriver: Driver = {
     return { ok: true, account: { id, handle: email, name, photoUrl } };
   },
   signOut: () => signOut(),
-  granted: async () => ['channel'],
+  granted: async () => ['channel', 'playlist'],
   canAct: async (_role, accountId) => signedInAccountId() === accountId,
   async listOld() {
     const list = await readAll();
+    const playlists = await readPlaylists();
     return {
-      items: list.map((c) => ({
-        itemId: c.channelId,
-        kind: 'channel',
-        title: c.title,
-        thumbnailUrl: c.thumbnailUrl,
-        data: null,
-      })),
-      missing: [],
+      items: [
+        ...list.map((c) => ({
+          itemId: c.channelId,
+          kind: 'channel',
+          title: c.title,
+          thumbnailUrl: c.thumbnailUrl,
+          data: null,
+        })),
+        ...playlists.items,
+      ],
+      missing: playlists.failed ? ['playlist'] : [],
     };
   },
   async checkNew() {
     return (await readAll()).map((c) => c.channelId);
   },
-  add: (item) => add(item.itemId),
+  add: (item, _items, _pacer, save) =>
+    item.kind === 'playlist' ? copyPlaylist(item, save ?? (async () => undefined)) : add(item.itemId),
+  // "24 videos" before copying starts, "8 of 24 videos" after. A finished playlist shows its reason instead.
+  rowNote(item) {
+    if (item.kind !== 'playlist' || item.status === 'moved' || item.status === 'couldnt_move') return null;
+    const snap = parseSnapshot(item.data);
+    if (!snap) return null;
+    const total = snap.videoIds.length + snap.dead;
+    const work = parseWork(item.work);
+    return work ? videosDone(work.done + snap.dead, total) : videoCount(total);
+  },
 };
