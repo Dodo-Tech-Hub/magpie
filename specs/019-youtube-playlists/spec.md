@@ -26,6 +26,7 @@ Playlists are much heavier on the daily limit than channels: each playlist and e
 - Q: Are playlists picked by default, like channels? → A: No. Playlists start unpicked, because each video uses the daily limit that all users share. The user ticks the ones they want, or uses the All box of the Playlists section (FR-PL-005).
 - Q: On Continue, does the app read the half copy on the new account to find where to go on, or trust its saved count of added videos? → A: It trusts the saved count only, to save quota. If the app stops after YouTube added a video but before the app saved the count, that one video can appear twice in the copy. This is rare and accepted (FR-PL-018, SC-003).
 - Q: After copying of a playlist starts, which video list does Continue use if the old playlist changes later and Pick reloads? → A: The video list saved when copying started stays fixed. A reload refreshes only playlists that have not started (FR-PL-017).
+- Q: If the user unpicks a playlist that is half copied, what happens to the half copy on the new account? → A: The half copy stays as it is. Continue skips that playlist. If the user picks it again later, Continue goes on with the same copy (FR-PL-027).
 
 ## Feasibility
 
@@ -181,6 +182,7 @@ The new account may already have a playlist with the same name as an old one, fo
 - The user changes the old playlist after Pick loaded it: the app copies the videos it read when Pick loaded. Reloading Pick reads the playlist again, but only for playlists whose copying has not started. A playlist that is half copied or done keeps the video list saved when its copying started.
 - The internet drops while a playlist is being copied: the move pauses, the row keeps how many videos were added, and Continue goes on from the next video after the saved count.
 - The app stops (closed by the system, battery dies, or the internet drops) after YouTube added a video but before the app saved the new count: Continue adds that video again, so it appears twice in the copy. This is rare and accepted. Changes the user made to the half copy on the new account are not detected either.
+- The user unpicks a half-copied playlist: the half copy stays on the new account, unchanged, and Continue skips it. The row keeps its count, for example "10 of 30 videos". Picking it again later makes Continue go on with the same copy.
 - The new account's sign-in runs out mid-playlist: the move stops, the row keeps its count, and after a new sign-in Continue goes on from the next video.
 - The user switches the new account while a progress has a half-copied playlist: the half copy stays on the old new account; the new pair is a different progress (as in spec 001).
 - An old playlist name is very long: the row shortens it with an ellipsis and keeps the video count visible.
@@ -220,6 +222,7 @@ The new account may already have a playlist with the same name as an old one, fo
 - **FR-PL-018**: Continue MUST add the remaining videos of a half-copied playlist to the same copy, from the next video after the saved count. It MUST NOT make a second copy. It MUST NOT read the copy back to check its contents; the saved count is the only source of where to go on.
 - **FR-PL-019**: If the half-made copy no longer exists on the new account when Continue reaches it, the app MUST make a new copy and start that playlist again from the first video.
 - **FR-PL-020**: When the new account already has a playlist with the same name as an old playlist, the app MUST still make a new copy and MUST name it with the lowest free number added, for example "Music (2)", then "Music (3)". The check MUST also count copies made earlier in the same move. If the name with the number is longer than the new account allows, the app MUST shorten the name and keep the number. Playlists are never marked "Already there".
+- **FR-PL-027**: When the user unpicks a half-copied playlist, the app MUST leave its copy on the new account unchanged, MUST skip it on Continue, and MUST keep its saved progress. If the user picks it again, Continue MUST go on with the same copy, as in FR-PL-018.
 - **FR-PL-026**: When a copy got a number in its name, its row MUST show the new name when done, for example "Moved as Music (2)".
 - **FR-PL-021**: The reason sentence of spec 009 for the YouTube daily limit, and the reminder text, MUST name playlists as well as channels when the progress has playlists, in simple words, for example "YouTube lets Magpie move only some channels and videos each day. Today's limit is reached."
 
