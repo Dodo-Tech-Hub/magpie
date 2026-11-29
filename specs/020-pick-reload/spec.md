@@ -82,6 +82,7 @@ stateDiagram-v2
 ### Session 2026-11-29
 
 - Q: When the read of one kind stops partway (for example page 3 of 10 fails), or one playlist's video list fails to load, what must Reload do with that kind or playlist? → A: Treat the kind as failed: keep all its saved rows unchanged and show "Some items couldn't load. The rest were reloaded." A playlist whose videos fail to load keeps its saved video list; its row details still update.
+- Q: Must Reload ask the user before it removes unmoved items that are gone from the old account? → A: No prompt. Remove the rows and show the count in the result line.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -229,7 +230,7 @@ Reload cannot run while a move is running, so the list cannot change under the m
 - **FR-RL-016**: The app MUST match items by the platform's item ID, not by name.
 - **FR-RL-017**: For an item in both the saved progress and the fresh list, the app MUST keep its pick and status and MUST update its name, picture, and shown details.
 - **FR-RL-018**: An item in the fresh list but not in the saved progress MUST be added as Waiting and picked by the kind's default when it first appears in a progress (spec 001, FR-017; spec 019, FR-PL-005). It MUST appear in the list's normal order and section.
-- **FR-RL-019**: An item in the saved progress but not in the fresh list MUST be removed from the list and the saved progress when its status is Waiting, Tomorrow, Couldn't move, or half done. For a half-done item, the part already made on the new account MUST stay there unchanged (spec 019).
+- **FR-RL-019**: An item in the saved progress but not in the fresh list MUST be removed from the list and the saved progress when its status is Waiting, Tomorrow, Couldn't move, or half done. The app MUST NOT ask for a confirmation before this removal; the result line gives the count (FR-RL-027). For a half-done item, the part already made on the new account MUST stay there unchanged (spec 019).
 - **FR-RL-020**: An item gone from the fresh list MUST be kept, with its status, when it is Moved or Already there.
 - **FR-RL-021**: For an item that carries its own saved contents (for example a YouTube playlist's video list), Reload MUST replace those contents only if moving has not started for that item. Once moving has started (half done, picked or not, or Moved), Reload MUST NOT change the saved contents, the count of parts already added, or the copy made on the new account (spec 019, FR-PL-017). An unpicked half-done item MUST stay unpicked (spec 019, FR-PL-027).
 - **FR-RL-022**: When the app can read the new account now, Reload MUST check the added items against it and mark the ones it already has "Already there". When it cannot, the check MUST run at the next new-account sign-in, as today.
@@ -317,7 +318,7 @@ erDiagram
 
 - Reload is for Automatic platforms only. Guided platforms have their own import step and are out of scope.
 - New items follow the kind's default pick for a first load, because the user has not seen them yet and the defaults were chosen per kind for cost (for example playlists unpicked on YouTube).
-- Unmoved items that are gone from the old account are removed without asking. The result line tells the user how many. A confirmation is not needed, because nothing on either account changes (Principle I).
+- Unmoved items that are gone from the old account are removed without asking (confirmed in Clarifications). The result line tells the user how many. A confirmation is not needed, because nothing on either account changes and a second reload brings back items that still exist (Principle IV).
 - Couldn't move rows keep their status after a reload. Retrying them stays the job of the existing move flow.
 - New items are not marked with a badge. The result line gives the count, and search finds them. A badge can be added later if users ask.
 - Reload does not need a new screen. It works in place on Pick.
