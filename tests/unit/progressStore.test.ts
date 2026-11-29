@@ -17,6 +17,7 @@ import {
   setLimitHit,
   setPicked,
   setStatus,
+  setWork,
 } from '@/store/progressStore';
 
 const acct = (id: string) => ({ id, handle: `${id}@x.com`, name: id, photoUrl: null });
@@ -245,5 +246,48 @@ describe('progress with no new account (FR-GH-021)', () => {
       ['c', 'already_there'],
       ['e', 'waiting'],
     ]);
+  });
+});
+
+describe('work and default picks', () => {
+  it('has no work until the driver saves some, and reads it back', async () => {
+    const pid = await seed();
+    expect((await getItems(pid)).every((r) => r.work === null)).toBe(true);
+    await setWork(pid, 'a', '{"done":3}');
+    const rows = Object.fromEntries((await getItems(pid)).map((r) => [r.itemId, r.work]));
+    expect(rows).toEqual({ a: '{"done":3}', b: null, c: null });
+  });
+
+  it('saves a new item unpicked when asked, and picked when not', async () => {
+    const pid = await getOrCreateProgress('youtube', acct('o1'), acct('n1'));
+    await saveItems(pid, [ch('a'), { ...ch('b'), picked: false }]);
+    const rows = Object.fromEntries((await getItems(pid)).map((r) => [r.itemId, r.picked]));
+    expect(rows).toEqual({ a: true, b: false });
+  });
+
+  it('keeps pick, data, and work of an existing item when it is saved again', async () => {
+    const pid = await getOrCreateProgress('youtube', acct('o1'), acct('n1'));
+    await saveItems(pid, [{ ...ch('a'), data: '{"v":1}', picked: false }]);
+    await setWork(pid, 'a', '{"done":2}');
+    await saveItems(pid, [{ ...ch('a'), data: '{"v":2}', picked: true }]);
+    const a = (await getItems(pid))[0];
+    expect(a).toMatchObject({ picked: false, data: '{"v":1}', work: '{"done":2}' });
+  });
+
+  it('removes work with the progress', async () => {
+    const pid = await seed();
+    await setWork(pid, 'a', 'x');
+    await deleteAll();
+    expect(await getItems(pid)).toEqual([]);
+  });
+
+  it('keeps a copied playlist as moved with its work when the same list is read again', async () => {
+    const pid = await getOrCreateProgress('youtube', acct('o1'), acct('n1'));
+    const playlist = { itemId: 'playlist:PL1', kind: 'playlist', title: 'Music', thumbnailUrl: null, data: '{"videoIds":[]}', picked: false };
+    await saveItems(pid, [playlist]);
+    await setPicked(pid, ['playlist:PL1'], true);
+    await setStatus(pid, 'playlist:PL1', 'moved', 'Moved as Music (2)');
+    await saveItems(pid, [playlist]);
+    expect((await getItems(pid))[0]).toMatchObject({ status: 'moved', picked: true, reason: 'Moved as Music (2)' });
   });
 });

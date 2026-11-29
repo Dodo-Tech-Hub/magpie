@@ -3,7 +3,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 // Tables and rules: specs/008-github-platform/data-model.md
 // Version 0 is the YouTube-only schema. Version 1 holds any platform. Version 2 lets a progress
 // have no new account yet (FR-GH-021). Version 3 gives each add a keep time, so one platform keeps adds
-// for an hour and another for a day (specs/013-bluesky-platform/data-model.md).
+// for an hour and another for a day (specs/013-bluesky-platform/data-model.md). Version 4 adds work: progress inside one
+// item that changes while it moves (specs/019-youtube-playlists/data-model.md).
 const progressTable = (name: string) => `
 CREATE TABLE ${name} (
   id TEXT PRIMARY KEY NOT NULL,
@@ -77,18 +78,24 @@ ALTER TABLE add_log ADD COLUMN keep_until INTEGER NOT NULL DEFAULT 0;
 UPDATE add_log SET keep_until = at + 3600000;
 PRAGMA user_version = 3;`;
 
+// Every path ends at version 3 first, then takes this step.
+const V3_TO_V4 = `
+ALTER TABLE progress_item ADD COLUMN work TEXT;
+PRAGMA user_version = 4;`;
+
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   const v = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version ?? 0;
   // Foreign keys cannot change inside a transaction, so this comes first.
   await db.execAsync(`PRAGMA foreign_keys = ${v >= 2 ? 'ON' : 'OFF'};`);
-  if (v >= 3) return;
+  if (v >= 4) return;
   try {
     const old = await db.getFirstAsync("SELECT name FROM sqlite_master WHERE name = 'progress_channel'");
     // One transaction: a failed copy leaves the old version untouched.
     await db.withTransactionAsync(async () => {
-      if (v === 2) await db.execAsync(V2_TO_V3);
-      else if (v === 1) await db.execAsync(`${V1_TO_V2}\n${V2_TO_V3}`);
-      else await db.execAsync(old ? V0_TO_V3 : `${SCHEMA}\nPRAGMA user_version = 3;`);
+      if (v === 3) await db.execAsync(V3_TO_V4);
+      else if (v === 2) await db.execAsync(`${V2_TO_V3}\n${V3_TO_V4}`);
+      else if (v === 1) await db.execAsync(`${V1_TO_V2}\n${V2_TO_V3}\n${V3_TO_V4}`);
+      else await db.execAsync(`${old ? V0_TO_V3 : SCHEMA}\n${V3_TO_V4}`);
     });
   } finally {
     await db.execAsync('PRAGMA foreign_keys = ON;');

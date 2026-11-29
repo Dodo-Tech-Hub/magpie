@@ -54,11 +54,11 @@ async function seedV0(db: Db) {
 }
 
 describe('migrate', () => {
-  it('moves a version 0 database to version 3 with the same data', async () => {
+  it('moves a version 0 database to version 4 with the same data', async () => {
     const db = await open();
     await seedV0(db);
     await migrate(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
 
     const p = await db.getFirstAsync<Record<string, unknown>>('SELECT * FROM progress');
     expect(p).toMatchObject({
@@ -96,10 +96,10 @@ describe('migrate', () => {
     expect((await db.getAllAsync('SELECT * FROM progress_item')).length).toBe(4);
   });
 
-  it('goes straight to version 3 on an empty database', async () => {
+  it('goes straight to version 4 on an empty database', async () => {
     const db = await open();
     await migrate(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
     expect(await db.getAllAsync('SELECT * FROM progress')).toEqual([]);
   });
 
@@ -122,7 +122,7 @@ describe('migrate', () => {
     expect(await db.getAllAsync('SELECT * FROM progress_item')).toEqual([]);
   });
 
-  it('moves a version 1 database to version 3 and keeps every row and its items', async () => {
+  it('moves a version 1 database to version 4 and keeps every row and its items', async () => {
     const db = await open();
     await db.execAsync(`
       PRAGMA foreign_keys = ON;
@@ -143,7 +143,7 @@ describe('migrate', () => {
       INSERT INTO progress_item VALUES ('p1','repo:1','repo','R',NULL,'{}',1,'moved',NULL,5);
       PRAGMA user_version = 1;`);
     await migrate(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
     expect(await db.getFirstAsync('SELECT id, new_account_id, resume_at FROM progress')).toEqual({
       id: 'p1',
       new_account_id: 'n',
@@ -157,14 +157,17 @@ describe('migrate', () => {
     expect(await db.getAllAsync('SELECT * FROM progress_item')).toEqual([]);
   });
 
-  it('moves a version 2 database to version 3 and keeps each add for 1 hour', async () => {
+  it('moves a version 2 database to version 4 and keeps each add for 1 hour', async () => {
     const db = await open();
     await db.execAsync(`
+      CREATE TABLE progress_item (progress_id TEXT NOT NULL, item_id TEXT NOT NULL, kind TEXT NOT NULL,
+        title TEXT NOT NULL, thumbnail_url TEXT, data TEXT, picked INTEGER NOT NULL DEFAULT 1,
+        status TEXT NOT NULL DEFAULT 'waiting', reason TEXT, updated_at INTEGER NOT NULL, PRIMARY KEY (progress_id, item_id));
       CREATE TABLE add_log (account_key TEXT NOT NULL, at INTEGER NOT NULL);
       INSERT INTO add_log VALUES ('github:1', 1000), ('github:1', 5000), ('github:2', 9000);
       PRAGMA user_version = 2;`);
     await migrate(db);
-    expect(await version(db)).toBe(3);
+    expect(await version(db)).toBe(4);
     expect(await db.getAllAsync('SELECT at, keep_until FROM add_log ORDER BY at')).toEqual([
       { at: 1000, keep_until: 3_601_000 },
       { at: 5000, keep_until: 3_605_000 },
@@ -192,5 +195,44 @@ describe('migrate', () => {
     await expect(add('p2', 'github', 'o')).rejects.toThrow();
     await add('p3', 'github', 'o2');
     await add('p4', 'youtube', 'o');
+  });
+
+  it('moves a version 3 database to version 4: every row is kept and work is empty', async () => {
+    const db = await open();
+    await db.execAsync(`
+      PRAGMA foreign_keys = ON;
+      CREATE TABLE progress (
+        id TEXT PRIMARY KEY NOT NULL, platform TEXT NOT NULL, old_account_id TEXT NOT NULL,
+        old_handle TEXT NOT NULL, old_name TEXT NOT NULL, old_photo_url TEXT,
+        new_account_id TEXT, new_handle TEXT, new_name TEXT, new_photo_url TEXT,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, limit_hit_at INTEGER, resume_at INTEGER,
+        UNIQUE (platform, old_account_id, new_account_id));
+      CREATE TABLE progress_item (
+        progress_id TEXT NOT NULL REFERENCES progress(id) ON DELETE CASCADE, item_id TEXT NOT NULL,
+        kind TEXT NOT NULL, title TEXT NOT NULL, thumbnail_url TEXT, data TEXT,
+        picked INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'waiting', reason TEXT,
+        updated_at INTEGER NOT NULL, PRIMARY KEY (progress_id, item_id));
+      CREATE TABLE setting (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
+      CREATE TABLE add_log (account_key TEXT NOT NULL, at INTEGER NOT NULL, keep_until INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO progress VALUES ('p1','youtube','o','oh','On',NULL,'n','nh','Nn',NULL,1,2,3,4);
+      INSERT INTO progress_item VALUES ('p1','a','channel','A',NULL,NULL,1,'moved',NULL,5);
+      INSERT INTO progress_item VALUES ('p1','b','channel','B',NULL,'{}',0,'waiting','r',6);
+      PRAGMA user_version = 3;`);
+    await migrate(db);
+    expect(await version(db)).toBe(4);
+    expect(await db.getAllAsync('SELECT item_id, status, picked, data, reason, work FROM progress_item ORDER BY item_id')).toEqual([
+      { item_id: 'a', status: 'moved', picked: 1, data: null, reason: null, work: null },
+      { item_id: 'b', status: 'waiting', picked: 0, data: '{}', reason: 'r', work: null },
+    ]);
+    // The items still follow their progress.
+    await db.runAsync("DELETE FROM progress WHERE id = 'p1'");
+    expect(await db.getAllAsync('SELECT * FROM progress_item')).toEqual([]);
+  });
+
+  it('gives a new install a work column on items', async () => {
+    const db = await open();
+    await migrate(db);
+    const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(progress_item)');
+    expect(cols.map((c) => c.name)).toContain('work');
   });
 });

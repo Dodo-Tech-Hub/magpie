@@ -5,16 +5,16 @@ import type { Driver } from '@/platforms/driver';
 import { learnMoreLabel, strings } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 
-type Props = { driver: Driver; name: string; onLearnMore: (url: string) => void };
+type Props = { driver: Driver; reason: string; name: string; onLearnMore: (url: string) => void };
 
 // Why the move stopped, on Pick: the platform's one reason sentence and, if it has one, a link to its limits page (spec 009, FR-004, FR-014).
-export function LimitNote({ driver, name, onLearnMore }: Props) {
+export function LimitNote({ driver, reason, name, onLearnMore }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const url = driver.limitsUrl;
   return (
     <View style={styles.box}>
-      <Text style={styles.text}>{driver.words.limitReached}</Text>
+      <Text style={styles.text}>{reason}</Text>
       {url && (
         <Pressable
           style={styles.button}

@@ -7,7 +7,7 @@ const busy: State = {
   progressId: 'p1',
   moveState: 'moving',
   notice: 'hi',
-  items: [{ itemId: 'a', kind: 'channel', title: 'A', thumbnailUrl: null, data: null, picked: true, status: 'waiting', reason: null }],
+  items: [{ itemId: 'a', kind: 'channel', title: 'A', thumbnailUrl: null, data: null, picked: true, status: 'waiting', reason: null, work: null }],
 };
 
 describe('platform field', () => {

@@ -2,6 +2,7 @@ import type { Dispatch } from 'react';
 import { Alert, Linking } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { DriverError, type Driver, type Role, type SignInResult } from '@/platforms/driver';
+import { wordsFor } from '@/platforms/wordsFor';
 import { driverFor, PLATFORMS, type PlatformId } from '@/platforms/platforms';
 import { recoverInterrupted, runMove } from '@/move/mover';
 import { createPacer } from '@/move/pacer';
@@ -17,6 +18,7 @@ import {
   releaseLater,
   saveItems,
   setPicked,
+  type NewItem,
   type StoredItem,
 } from '@/store/progressStore';
 import { dontSave, signInCodeHint, signInTo, strings, wrongAccount } from '@/strings';
@@ -35,13 +37,19 @@ export const hasAccess = (state: State, c: StoredItem) =>
 const driverOf = (state: State): Driver => driverFor(state.platform!);
 const pickOrder = (driver: Driver) => driver.kinds.map((k) => k.id);
 
-function noticeFor(e: unknown, driver: Driver): string {
+function noticeFor(e: unknown, driver: Driver, items: StoredItem[] = []): string {
   if (e instanceof DriverError) {
     if (e.kind === 'retry') return strings.offline;
-    if (e.kind === 'later') return driver.words.limitReached;
+    if (e.kind === 'later') return wordsFor(driver, items).limitReached;
   }
   return strings.signInFailed;
 }
+
+// A kind that starts unpicked (Kind.startUnpicked) is saved unpicked the first time its rows are read.
+const withDefaultPick = (driver: Driver, items: NewItem[]) => {
+  const off = new Set(driver.kinds.filter((k) => k.startUnpicked).map((k) => k.id));
+  return items.map((c) => ({ ...c, picked: !off.has(c.kind) }));
+};
 
 async function reload(progressId: string, driver: Driver, dispatch: D) {
   dispatch({ type: 'setItems', items: await getItems(progressId, pickOrder(driver)) });
@@ -122,7 +130,7 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
   dispatch({ type: 'setLoading', loading: true });
   try {
     const { items, missing } = await driver.listOld();
-    const stored: StoredItem[] = items.map((c) => ({ ...c, picked: true, status: 'waiting', reason: null }));
+    const stored: StoredItem[] = withDefaultPick(driver, items).map((c) => ({ ...c, status: 'waiting', reason: null, work: null }));
     // A platform may hold only one account at a time. Then the new account signs in again.
     const keepNew = state.newAccount && (await driver.canAct('new', state.newAccount.id)) ? state.newAccount : null;
     // The progress starts here, with or without a new account (FR-GH-021). Old picks stay, new items are picked.
@@ -195,7 +203,7 @@ async function runSignInNew(state: State, dispatch: D, handle?: string): Promise
     await openPair(driver, dispatch, progressId);
     dispatch({ type: 'setStep', step: 'pick' });
   } catch (e) {
-    dispatch({ type: 'setNotice', notice: noticeFor(e, driver) });
+    dispatch({ type: 'setNotice', notice: noticeFor(e, driver, state.items) });
   }
 }
 
@@ -263,13 +271,13 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
   try {
     const { items, missing } = await driver.listOld();
     // Saving the rows on the list too keeps the rows of kinds this read did not return.
-    await saveItems(progressId, [...state.items, ...items]);
+    await saveItems(progressId, [...state.items, ...withDefaultPick(driver, items)]);
     dispatch({ type: 'setOldRead', kinds: [...state.oldRead, ...kinds.filter((k) => !missing.includes(k))] });
     if (state.newAccount) await openPair(driver, dispatch, progressId);
     else await reload(progressId, driver, dispatch);
     if (missing.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
   } catch (e) {
-    dispatch({ type: 'setNotice', notice: noticeFor(e, driver) });
+    dispatch({ type: 'setNotice', notice: noticeFor(e, driver, state.items) });
   } finally {
     dispatch({ type: 'setLoading', loading: false });
   }
@@ -305,7 +313,7 @@ async function runAllowKind(state: State, dispatch: D, kind: string): Promise<vo
     await setPicked(progressId, fresh.filter((c) => c.kind === kind && granted.includes(kind)).map((c) => c.itemId), true);
     await reload(progressId, driver, dispatch);
   } catch (e) {
-    dispatch({ type: 'setNotice', notice: noticeFor(e, driver) });
+    dispatch({ type: 'setNotice', notice: noticeFor(e, driver, state.items) });
   }
 }
 
@@ -340,7 +348,7 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
       await endMove(driver, dispatch);
       dispatch({ type: 'setMoveState', moveState: 'done' });
     } else {
-      dispatch({ type: 'setNotice', notice: driver.words.needPick });
+      dispatch({ type: 'setNotice', notice: wordsFor(driver, state.items).needPick });
     }
     return;
   }
@@ -358,7 +366,7 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
   await releaseLater(progressId);
   let stopNotice: string | null = null;
   const done = runMove(progressId, {
-    add: (item, all, pacer) => driver.add(item, all, pacer),
+    add: (item, all, pacer, save) => driver.add(item, all, pacer, save),
     pacer: driver.pace ? createPacer(`${driver.id}:${newAccount.id}`, driver.pace) : undefined,
     kindOrder: driver.moveOrder ?? pickOrder(driver),
     itemOrder: driver.itemOrder,
@@ -382,9 +390,10 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
   if (result === 'offline') d({ type: 'setNotice', notice: strings.offline });
   if (result === 'stopped') d({ type: 'setNotice', notice: stopNotice });
   if (result === 'limit') {
-    if (await askOnce(driver.words.limitReached)) {
+    const words = wordsFor(driver, state.items);
+    if (await askOnce(words.limitReached)) {
       const resumeAt = (await getProgress(progressId))?.resumeAt ?? Date.now() + 3_600_000;
-      await scheduleReminder(progressId, new Date(resumeAt), driver.words.reminderBody);
+      await scheduleReminder(progressId, new Date(resumeAt), words.reminderBody);
     }
   } else if (result === 'done') {
     await cancelReminder(progressId);

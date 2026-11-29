@@ -18,7 +18,7 @@ const item = (id: string, kind = 'channel') => ({ itemId: id, kind, title: id, t
 let pid: string;
 const statuses = async () => Object.fromEntries((await getItems(pid)).map((c) => [c.itemId, c.status]));
 const sleep = jest.fn(async () => undefined);
-const add = jest.fn<Promise<Outcome>, [StoredItem, StoredItem[], Pacer | undefined]>();
+const add = jest.fn<Promise<Outcome>, [StoredItem, StoredItem[], Pacer | undefined, ((work: string) => Promise<void>) | undefined]>();
 const run = (extra = {}) => runMove(pid, { add, sleep, ...extra });
 const ids = () => add.mock.calls.map((c) => c[0].itemId);
 
@@ -229,3 +229,34 @@ describe('recoverInterrupted', () => {
     expect(await statuses()).toEqual({ a: 'moved', b: 'waiting', c: 'waiting' });
   });
 });
+
+describe('work saved inside one item', () => {
+  const works = async () => Object.fromEntries((await getItems(pid)).map((c) => [c.itemId, c.work]));
+
+  it('gives the driver a save that writes the work, updates the list, and reports it', async () => {
+    const onUpdate = jest.fn();
+    add.mockImplementation(async (it, _all, _pacer, save) => {
+      await save!(`{"done":${it.itemId === 'a' ? 1 : 2}}`);
+      expect(it.work).toBe(`{"done":${it.itemId === 'a' ? 1 : 2}}`);
+      return { kind: 'moved' };
+    });
+    await run({ onUpdate });
+    expect(await works()).toEqual({ a: '{"done":1}', b: '{"done":2}', c: '{"done":2}' });
+    // 2 status updates for each of 3 items, plus 1 for each save.
+    expect(onUpdate).toHaveBeenCalledTimes(9);
+  });
+
+  it.each([
+    ['later', { kind: 'later', resumeAt: 5000 } as Outcome, 'later'],
+    ['retry', { kind: 'retry' } as Outcome, 'waiting'],
+    ['auth', { kind: 'auth' } as Outcome, 'waiting'],
+  ])('keeps the saved work when the item stops on %s', async (_n, outcome, status) => {
+    add.mockImplementation(async (_it, _all, _pacer, save) => {
+      await save!('{"done":4}');
+      return outcome;
+    });
+    await run();
+    expect((await getItems(pid)).find((c) => c.itemId === 'a')).toMatchObject({ work: '{"done":4}', status });
+  });
+});
+

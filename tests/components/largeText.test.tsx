@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { ch, listMock, nextSignIn, renderApp, resetWorld } from './helpers';
 import { setWindow } from './window';
+import { channels, signInOld, vids, youtubeWorld } from './youtubeWorld';
 
 jest.mock('@/api/youtube', () => ({
   ...jest.requireActual('@/api/youtube'),
@@ -84,5 +85,20 @@ describe('a 320-point window with the largest text', () => {
     tall(screen.getByLabelText('Search channels').parent!);
     await fireEvent.press(screen.getByRole('tab', { name: 'From' }));
     tall(screen.getByLabelText('Switch Old account'));
+  });
+});
+
+describe('playlists in a 320-point window with the largest text', () => {
+  it('keeps a long playlist name and its video count on one line each, and the Move button outside the list', async () => {
+    const w = youtubeWorld();
+    w.oldChannels = [];
+    w.oldPlaylists = [{ id: 'PL1', title: LONG, videos: vids(24) }];
+    channels(w);
+    await signInOld();
+    expect(screen.getByText(LONG).props.numberOfLines).toBe(1);
+    expect(screen.getByText('24 videos').props.numberOfLines).toBe(1);
+    expect(screen.getByRole('checkbox', { name: `${LONG}, 24 videos` })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('checkbox', { name: `${LONG}, 24 videos` }));
+    expect(scrolls(screen.getByLabelText('Move 1 playlist'))).toBe(false);
   });
 });

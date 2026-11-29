@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Status, StoredItem } from '@/store/progressStore';
@@ -17,21 +17,25 @@ const TAGS: Partial<Record<Status, { text: string; icon: keyof typeof Ionicons.g
 };
 
 // The text of the later row comes from the platform: "Tomorrow" for YouTube.
-type Props = { item: StoredItem; laterLabel: string; height: number; greyed?: boolean; onToggle: (id: string, picked: boolean) => void };
+// note: the second line of the row, from the platform. Without it the line shows the reason of the outcome.
+type Props = { item: StoredItem; laterLabel: string; height: number; note?: string | null; greyed?: boolean; onToggle: (id: string, picked: boolean) => void };
 
-function Row({ item, laterLabel, height, greyed, onToggle }: Props) {
+function Row({ item, laterLabel, height, note, greyed, onToggle }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const tag =
     item.status === 'later'
       ? { text: laterLabel, icon: 'pause-outline' as const, color: 'warning' as const }
       : TAGS[item.status];
+  // A picture that cannot be loaded gives the same first-letter circle as no picture.
+  const [pictureFailed, setPictureFailed] = useState(false);
+  const line = note ?? item.reason;
   const locked = greyed || item.status === 'already_there' || item.status === 'moved';
   return (
     <Pressable
       style={[styles.row, { height }, greyed && styles.greyed]}
       accessibilityRole="checkbox"
-      accessibilityLabel={item.title}
+      accessibilityLabel={note ? `${item.title}, ${note}` : item.title}
       accessibilityState={{ checked: item.picked, disabled: locked }}
       disabled={locked}
       onPress={() => onToggle(item.itemId, !item.picked)}
@@ -41,8 +45,8 @@ function Row({ item, laterLabel, height, greyed, onToggle }: Props) {
         size={24}
         color={locked ? colors.disabled : colors.primary}
       />
-      {item.thumbnailUrl ? (
-        <Image source={{ uri: item.thumbnailUrl }} style={styles.avatar} />
+      {item.thumbnailUrl && !pictureFailed ? (
+        <Image testID="row-picture" source={{ uri: item.thumbnailUrl }} style={styles.avatar} onError={() => setPictureFailed(true)} />
       ) : (
         <View style={[styles.avatar, styles.fallback]}>
           <Text style={styles.name}>{item.title[0]?.toUpperCase()}</Text>
@@ -52,9 +56,9 @@ function Row({ item, laterLabel, height, greyed, onToggle }: Props) {
         <Text style={styles.name} numberOfLines={1}>
           {item.title}
         </Text>
-        {!!item.reason && (
+        {!!line && (
           <Text style={styles.reason} numberOfLines={1}>
-            {item.reason}
+            {line}
           </Text>
         )}
       </View>

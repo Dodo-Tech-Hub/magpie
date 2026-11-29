@@ -1,16 +1,17 @@
-const BASE = 'https://www.googleapis.com/youtube/v3';
+export const BASE = 'https://www.googleapis.com/youtube/v3';
 
 export type Outcome = { kind: 'moved' | 'tomorrow' | 'couldnt_move' | 'auth' | 'retry' };
 
 export type SubChannel = { channelId: string; title: string; thumbnailUrl: string | null };
 
 export class ApiError extends Error {
-  constructor(public kind: Outcome['kind']) {
+  // no_channel: the account has no YouTube channel, so it cannot own playlists.
+  constructor(public kind: Outcome['kind'] | 'no_channel') {
     super(`YouTube request failed: ${kind}`);
   }
 }
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null;
 
 // Error table from contracts/youtube-api.md
@@ -23,7 +24,7 @@ export function mapError(status: number, reason?: string): Outcome {
   return { kind: 'couldnt_move' };
 }
 
-async function errorReason(res: Response): Promise<string | undefined> {
+export async function errorReason(res: Response): Promise<string | undefined> {
   try {
     const body: unknown = await res.json();
     if (!isRecord(body) || !isRecord(body.error) || !Array.isArray(body.error.errors)) return;

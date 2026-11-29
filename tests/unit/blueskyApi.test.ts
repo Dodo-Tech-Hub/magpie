@@ -286,6 +286,7 @@ describe('adding a list', () => {
     picked: true,
     status: 'waiting',
     reason: null,
+    work: null,
   });
   const members = [did(101), did(102), did(103)];
   const pacer = (answers: ({ wait: number } | { later: number })[] = []): Pacer & { calls: number } => {
@@ -478,6 +479,7 @@ describe('adding a saved feed', () => {
     picked: true,
     status: 'waiting',
     reason: null,
+    work: null,
   });
   const other = [{ $type: 'app.bsky.actor.defs#adultContentPref', enabled: false }, { $type: 'app.bsky.actor.defs#mutedWordsPref', items: [{ value: 'x', targets: ['content'] }] }];
 
