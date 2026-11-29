@@ -33,4 +33,4 @@
 
 - Platform API names, scopes, and quota units appear only in the clearly marked platform-specific sections (YouTube, GitHub, Bluesky), as AGENTS.md asks.
 - Defaults chosen without asking are listed in Assumptions. Good candidates for `speckit-clarify`: removing gone items without a prompt, no badge on new items, and the YouTube need to sign in to the new account again after a reload.
-- Depends on 019-youtube-playlists (not merged yet) for the half-copied playlist rules. If 019 changes, recheck FR-RL-021.
+- Aligned with 019-youtube-playlists (merged, Implemented): a reload never changes a started playlist's video list (FR-PL-017), and a half-copied playlist gone from the old account is dropped from the list while its half copy stays (019 Edge Cases).

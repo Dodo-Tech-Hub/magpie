@@ -8,13 +8,13 @@
 
 **Input**: User description: "Add a Reload button on the Pick screen that reads the list of items (channels, playlists, repos, and other kinds) again from the old account's platform. It applies to all platforms Magpie supports, not only YouTube, so write it in platform-neutral terms and put platform-specific notes (for example read-quota cost on YouTube) in clearly marked sections. Cover: where the button sits and its accessibility label; loading, error and empty states; what happens to the user's current picks and to saved progress (items already Moved, Tomorrow, or half done) after a reload; items that disappeared or were added on the old account since the last load; whether reload is allowed while a move is running; and behavior on Android and iOS."
 
-**Related**: [001 Subscription Migration](../001-subscription-migration/spec.md) defines Pick, row states, and saved progress (FR-026, FR-033). [008 GitHub Platform](../008-github-platform/spec.md) defines Pick sections per kind (FR-GH-003, FR-GH-023, FR-GH-024) and drops the old account's token after the read. [013 Bluesky Platform](../013-bluesky-platform/spec.md) reads most kinds with no sign-in and reads mutes and feeds through a short "Allow" sign-in (FR-BS-020). [019 YouTube Playlists](../019-youtube-playlists/spec.md) (branch `feature/youtube-playlists`, not merged yet) adds half-copied playlists whose video list is saved when copying starts. [010 Adaptive Layout](../010-adaptive-layout/spec.md) defines size classes and two panes.
+**Related**: [001 Subscription Migration](../001-subscription-migration/spec.md) defines Pick, row states, and saved progress (FR-026, FR-033). [008 GitHub Platform](../008-github-platform/spec.md) defines Pick sections per kind (FR-GH-003, FR-GH-023, FR-GH-024) and drops the old account's token after the read. [013 Bluesky Platform](../013-bluesky-platform/spec.md) reads most kinds with no sign-in and reads mutes and feeds through a short "Allow" sign-in (FR-BS-020). [019 YouTube Playlists](../019-youtube-playlists/spec.md) adds half-copied playlists whose video list is saved when copying starts (FR-PL-017), and drops the saved progress of a half-copied playlist that is gone from the old account (019 Edge Cases). [010 Adaptive Layout](../010-adaptive-layout/spec.md) defines size classes and two panes.
 
 ## Summary
 
 Today Pick reads the old account's list once, when the old account signs in (or when a saved progress is first made). After that, the list is frozen. If the user follows a new channel, stars a new repository, or deletes a playlist on the old account, Pick does not show it. The only way to see the change is to switch the old account, which loses the picks of that progress.
 
-This feature adds one **Reload** button to Pick. It reads the old account's list again from the platform and merges the result into the current progress. Picks, row states, and saved progress are kept. Items that are new on the old account are added. Items that are gone from the old account are removed, unless the app has already moved them or started moving them. A move that is running blocks Reload.
+This feature adds one **Reload** button to Pick. It reads the old account's list again from the platform and merges the result into the current progress. Picks, row states, and saved progress are kept. Items that are new on the old account are added. Items that are gone from the old account are removed, unless the app has already moved them. A move that is running blocks Reload.
 
 Reload works on every Automatic platform (a platform where the app reads the old account through the platform's API): today YouTube, GitHub, and Bluesky. Guided platforms (spec 005), where the list comes from the user's own export or a paste, do not show Reload; they load a new list by importing again.
 
@@ -54,14 +54,14 @@ The merge compares each item in the saved progress with the fresh list from the 
 | No (gone item) | Couldn't move | Remove the row from the list and from the saved progress. |
 | No (gone item) | Moved | Keep the row as Moved. The item is already on the new account. |
 | No (gone item) | Already there | Keep the row as Already there. |
-| No (gone item) | Half done (part of the item was moved, for example a half-copied playlist) | Keep the row, its status, and its saved details. Continue finishes it from what was saved. Mark the row "Gone from old account". |
+| No (gone item) | Half done (part of the item was moved, for example a half-copied playlist), picked or not | Remove the row from the list and drop its saved progress. The part already made on the new account (for example the half copy) stays there, unchanged. Same as spec 019. |
 
 Extra rules for items that carry their own saved contents (today: a YouTube playlist and its video list):
 
 | Moving started for this item? | What Reload does to its saved contents |
 | --- | --- |
 | No (Waiting or Tomorrow, nothing added yet) | Replace the saved contents with the fresh read. |
-| Yes (half done, or Moved) | Do not change the saved contents, the count of parts already added, or the copy it made on the new account. Update only the shown name and picture of the old item. |
+| Yes (half done, picked or not, or Moved) | Do not change the saved contents, the count of parts already added, or the copy it made on the new account. Update only the shown name and picture of the old item. |
 
 ## States of the Reload button
 
@@ -117,7 +117,7 @@ A user's move stopped at the daily limit. Some items are Moved, some are Tomorro
 1. **Given** some rows are Moved, **When** Reload succeeds, **Then** those rows stay Moved, even if the item is gone from the old account.
 2. **Given** some rows are Tomorrow and still on the old account, **When** Reload succeeds, **Then** they stay Tomorrow and picked, and Continue moves them.
 3. **Given** a row is half done, **When** Reload succeeds and the old item changed, **Then** the saved contents and the count already added do not change, and Continue finishes the item from its saved contents.
-4. **Given** a row is half done and the old item is gone, **When** Reload succeeds, **Then** the row stays, shows "Gone from old account", and Continue still finishes it.
+4. **Given** a row is half done and the old item is gone, **When** Reload succeeds, **Then** the row leaves the list, its saved progress is dropped, the part already made on the new account stays unchanged, and the result line counts it as gone.
 5. **Given** an item has its own contents and moving has not started for it, **When** Reload succeeds, **Then** its saved contents are replaced with the fresh read, and the shown details (for example "24 videos") update.
 6. **Given** Reload succeeded, **When** the user closes and reopens the app, **Then** the reloaded list, picks, and statuses are shown.
 
@@ -138,7 +138,7 @@ The user always knows what Reload is doing. While it reads, the button shows it 
 3. **Given** the read stops at a platform limit, **When** it ends, **Then** the list is exactly as before and the screen shows the platform's limit message (spec 009).
 4. **Given** one kind fails to read and the others succeed, **When** Reload ends, **Then** the kinds that loaded are merged, the failed kind keeps its saved rows, and the screen says "Some items couldn't load. The rest were reloaded."
 5. **Given** the old account now has no items and no row holds moved work, **When** Reload succeeds, **Then** Pick shows the platform's empty message (for example "This account doesn't follow any channels yet") and Move is not offered.
-6. **Given** the old account now has no items but some rows are Moved, Already there, or half done, **When** Reload succeeds, **Then** those rows stay, and every other row is removed.
+6. **Given** the old account now has no items but some rows are Moved or Already there, **When** Reload succeeds, **Then** those rows stay, and every other row is removed.
 
 ---
 
@@ -226,10 +226,10 @@ Reload cannot run while a move is running, so the list cannot change under the m
 
 - **FR-RL-016**: The app MUST match items by the platform's item ID, not by name.
 - **FR-RL-017**: For an item in both the saved progress and the fresh list, the app MUST keep its pick and status and MUST update its name, picture, and shown details.
-- **FR-RL-018**: An item in the fresh list but not in the saved progress MUST be added as Waiting and picked by the kind's default for a first load (spec 001, FR-017; spec 019, FR-PL-005). It MUST appear in the list's normal order and section.
-- **FR-RL-019**: An item in the saved progress but not in the fresh list MUST be removed from the list and the saved progress when its status is Waiting, Tomorrow with nothing moved yet, or Couldn't move.
-- **FR-RL-020**: An item gone from the fresh list MUST be kept, with its status, when it is Moved, Already there, or half done. A half-done row that is gone MUST show "Gone from old account" and MUST still be finished by Continue.
-- **FR-RL-021**: For an item that carries its own saved contents (for example a YouTube playlist's video list), Reload MUST replace those contents only if moving has not started for that item. Once moving has started (half done or Moved), Reload MUST NOT change the saved contents, the count of parts already added, or the copy made on the new account.
+- **FR-RL-018**: An item in the fresh list but not in the saved progress MUST be added as Waiting and picked by the kind's default when it first appears in a progress (spec 001, FR-017; spec 019, FR-PL-005). It MUST appear in the list's normal order and section.
+- **FR-RL-019**: An item in the saved progress but not in the fresh list MUST be removed from the list and the saved progress when its status is Waiting, Tomorrow, Couldn't move, or half done. For a half-done item, the part already made on the new account MUST stay there unchanged (spec 019).
+- **FR-RL-020**: An item gone from the fresh list MUST be kept, with its status, when it is Moved or Already there.
+- **FR-RL-021**: For an item that carries its own saved contents (for example a YouTube playlist's video list), Reload MUST replace those contents only if moving has not started for that item. Once moving has started (half done, picked or not, or Moved), Reload MUST NOT change the saved contents, the count of parts already added, or the copy made on the new account (spec 019, FR-PL-017). An unpicked half-done item MUST stay unpicked (spec 019, FR-PL-027).
 - **FR-RL-022**: When the app can read the new account now, Reload MUST check the added items against it and mark the ones it already has "Already there". When it cannot, the check MUST run at the next new-account sign-in, as today.
 - **FR-RL-023**: The merge MUST be saved as one change. If the app is closed, the read fails, or the merge fails, the saved progress MUST stay exactly as it was before the reload.
 - **FR-RL-024**: When one kind fails to read and others succeed, the app MUST merge only the kinds that loaded, keep the saved rows of the failed kinds unchanged, and show "Some items couldn't load. The rest were reloaded."
@@ -240,7 +240,7 @@ Reload cannot run while a move is running, so the list cannot change under the m
 - **FR-RL-026**: While reading, Reload MUST show a spinner and the label "Reloading…" in place of the icon and "Reload", and the list MUST stay visible.
 - **FR-RL-027**: When a reload ends, the screen MUST show one result line: "Reloaded. N new, M gone." (leaving out a zero part, for example "Reloaded. 3 new.") or "Reloaded. Nothing changed." The line MUST be announced by screen readers and MUST go away at the next action on Pick.
 - **FR-RL-028**: On failure, the list MUST stay unchanged and the screen MUST show the matching existing message: no internet ("No internet. Try again when you're online."), the platform's limit message (spec 009), or the general sign-in or read failure message.
-- **FR-RL-029**: When the merged list has no rows, Pick MUST show the platform's existing empty message and MUST NOT offer Move. When only Moved, Already there, or half-done rows are left, Pick MUST show them with the summary, and Move or Continue follows the existing rules.
+- **FR-RL-029**: When the merged list has no rows, Pick MUST show the platform's existing empty message and MUST NOT offer Move. When only Moved or Already there rows are left, Pick MUST show them with the summary, and Move or Continue follows the existing rules.
 - **FR-RL-030**: All new text MUST use simple words, live with the other app text, and use each platform's item words (for example "channels" on YouTube, "items" on GitHub) where a count names the items.
 
 **Layout and devices**
@@ -280,7 +280,7 @@ erDiagram
 | Old-account access | The native Google sign-in holds one account at a time. If the new account is signed in, Reload needs the old account again, so FR-RL-014 applies: the user signs in to the old account (read-only scope `https://www.googleapis.com/auth/youtube.readonly`), then must sign in to the new account again before the next Move. |
 | Read cost | Reading costs 1 unit per page of up to 50 items (subscriptions, playlists, and each playlist's videos). A reload of 500 channels and 10 playlists of 100 videos costs about 10 + 1 + 20 = 31 units, far less than one write (50 units). It still counts against the shared 10,000-unit daily quota. |
 | Limit during read | If the read hits `quotaExceeded`, the list stays unchanged and the daily limit message shows (FR-RL-028). |
-| Playlists | Rules of spec 019 apply: a half-copied playlist keeps the video list saved when copying started (FR-RL-021). A playlist that has not started gets the fresh video list. |
+| Playlists | Rules of spec 019 apply: a half-copied playlist keeps the video list saved when copying started (FR-PL-017, FR-RL-021). A playlist that has not started gets the fresh video list. A half-copied playlist deleted on the old account leaves the list and its half copy stays on the new account (019 Edge Cases). |
 | Already there | The new account is signed out after the reload, so new channels are checked at the next new-account sign-in (FR-RL-022). |
 
 ## GitHub *(platform-specific)*
@@ -305,8 +305,8 @@ erDiagram
 
 - **SC-001**: After a reload, 100% of items on the old account are shown on Pick, and 0 rows remain for unmoved items that are gone from the old account.
 - **SC-002**: After a reload, 100% of picks of items still on the old account are unchanged.
-- **SC-003**: No item is ever moved twice and no Moved, Already there, or half-done row is lost because of a reload (keeps spec 001, SC-004).
-- **SC-004**: A half-copied item finishes with exactly the contents saved when moving started, whatever changed on the old account.
+- **SC-003**: No item is ever moved twice and no Moved or Already there row is lost because of a reload (keeps spec 001, SC-004).
+- **SC-004**: A half-copied item that is still on the old account finishes with exactly the contents saved when moving started, whatever changed in it on the old account.
 - **SC-005**: A failed or cancelled reload leaves the list and saved progress byte-for-byte as they were in 100% of test cases.
 - **SC-006**: A user can reload a list of 500 items in under 10 seconds on a normal connection when no sign-in is needed.
 - **SC-007**: In usability tests, 9 of 10 users find Reload and say correctly what it did from the result line, without help.
