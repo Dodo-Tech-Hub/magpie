@@ -320,6 +320,23 @@ export async function deleteProgress(id: string) {
   await db.runAsync('DELETE FROM progress WHERE id = ?', [id]);
 }
 
+// Saved platform data may be kept at most 30 days (YouTube API Developer Policies III.E.4.c).
+export const MAX_AGE_MS = 30 * 24 * 3_600_000;
+
+// Deletes every progress started before cutoff, except the ids in keep. Returns what went, and whether it was unfinished.
+// ponytail: counts from created_at, so reading the old account again does not extend a move; add a per-item read time
+// with an upsert in saveItems if long moves need it.
+export async function deleteOlderThan(cutoff: number, keep: string[]): Promise<{ id: string; unfinished: boolean }[]> {
+  const db = await initStore();
+  const rows = await db.getAllAsync<{ id: string; left: number }>(
+    `SELECT id, "left" FROM (${WITH_LEFT}) WHERE created_at < ?`,
+    [cutoff],
+  );
+  const gone = rows.filter((r) => !keep.includes(r.id));
+  for (const r of gone) await db.runAsync('DELETE FROM progress WHERE id = ?', [r.id]);
+  return gone.map((r) => ({ id: r.id, unfinished: r.left > 0 }));
+}
+
 export async function deleteAll() {
   const db = await initStore();
   await db.runAsync('DELETE FROM progress');

@@ -9,12 +9,14 @@ import { createPacer } from '@/move/pacer';
 import { askOnce, cancelReminder, scheduleReminder } from '@/reminders/reminder';
 import {
   attachNew,
+  deleteOlderThan,
   deleteProgress,
   findProgressForPair,
   getItems,
   getOrCreateProgress,
   getProgress,
   markAlreadyThere,
+  MAX_AGE_MS,
   releaseLater,
   saveItems,
   setPicked,
@@ -481,6 +483,15 @@ async function discardFlow(state: State, platform: PlatformId) {
   const driver = driverFor(platform);
   await driver.signOut('old');
   await driver.signOut('new');
+}
+
+// Deletes saved moves older than 30 days, except a running move and the open one (keep); they go next time.
+// true = an unfinished move was deleted, so Home tells the user.
+export async function purgeExpired(keep: string | null): Promise<boolean> {
+  const skip = [running?.progressId, keep].filter((id): id is string => !!id);
+  const gone = await deleteOlderThan(Date.now() - MAX_AGE_MS, skip);
+  for (const g of gone) await cancelReminder(g.id);
+  return gone.some((g) => g.unfinished);
 }
 
 // Opens a platform's limits page in the system browser. false = it could not open; the screen says so (research R3, R6).

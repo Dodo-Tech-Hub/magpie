@@ -67,6 +67,7 @@ export const strings = {
   auto: 'Auto',
   learnMore: 'Learn more',
   couldntOpenPage: "Couldn't open the page.",
+  moveExpired: 'A move older than 30 days was deleted. Start it again. Items already moved show as already there.',
 } as const;
 
 export const continueLeft = (n: number) => `Continue: ${n} left`;

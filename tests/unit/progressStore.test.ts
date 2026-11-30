@@ -4,6 +4,7 @@ import {
   recordAdd,
   closeStore,
   deleteAll,
+  deleteOlderThan,
   deleteProgress,
   findProgressForPair,
   getItems,
@@ -173,6 +174,40 @@ describe('deleting', () => {
     await seed('o2', 'n2');
     await deleteAll();
     expect(await listUnfinished()).toEqual([]);
+  });
+});
+
+describe('30-day limit (YouTube API Developer Policies III.E.4.c)', () => {
+  const DAY = 24 * 3_600_000;
+  // A progress started this many days ago.
+  async function seedAgo(days: number, oldId: string, newId: string) {
+    const spy = jest.spyOn(Date, 'now').mockReturnValue(Date.now() - days * DAY);
+    try {
+      return await seed(oldId, newId);
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it('deletes moves started before the cutoff with their items, and keeps newer ones', async () => {
+    const old = await seedAgo(31, 'o1', 'n1');
+    const fresh = await seedAgo(29, 'o2', 'n2');
+    const gone = await deleteOlderThan(Date.now() - 30 * DAY, []);
+    expect(gone).toEqual([{ id: old, unfinished: true }]);
+    expect(await getItems(old)).toEqual([]);
+    expect((await listUnfinished()).map((p) => p.id)).toEqual([fresh]);
+  });
+
+  it('keeps an old move it is told to keep', async () => {
+    const old = await seedAgo(31, 'o1', 'n1');
+    expect(await deleteOlderThan(Date.now() - 30 * DAY, [old])).toEqual([]);
+    expect(await getItems(old)).toHaveLength(3);
+  });
+
+  it('reports a finished move as not unfinished', async () => {
+    const old = await seedAgo(31, 'o1', 'n1');
+    for (const id of ['a', 'b', 'c']) await setStatus(old, id, 'moved');
+    expect(await deleteOlderThan(Date.now() - 30 * DAY, [])).toEqual([{ id: old, unfinished: false }]);
   });
 });
 
