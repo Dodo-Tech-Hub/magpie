@@ -325,7 +325,7 @@ describe('mergeItems (spec 020)', () => {
     expect(rows.moved).toMatchObject({ title: 'New moved', status: 'moved' });
     expect(rows.couldnt).toMatchObject({ status: 'couldnt_move', reason: 'no' });
     expect(rows.halfdone).toMatchObject({ title: 'New halfdone', status: 'later', work: '{"name":"x","done":10,"skipped":0}' });
-    expect(res.added).toBe(0);
+    expect(res!.added).toBe(0);
   });
 
   it('replaces data only before moving starts', async () => {
@@ -356,7 +356,7 @@ describe('mergeItems (spec 020)', () => {
     expect(rows.n1).toMatchObject({ status: 'waiting', picked: true });
     expect(rows.n2).toMatchObject({ status: 'waiting', picked: false });
     expect(rows.n3).toBeUndefined();
-    expect(res.added).toBe(2);
+    expect(res!.added).toBe(2);
   });
 
   it('removes gone Waiting, Tomorrow, and Couldn\'t move rows, with or without work, and keeps the rest', async () => {
@@ -374,7 +374,7 @@ describe('mergeItems (spec 020)', () => {
     expect(rows['fresh-pl']).toBeDefined();
     expect(rows.halfdone).toBeDefined();
     expect(rows['other-new']).toBeUndefined();
-    expect(res.added).toBe(0);
+    expect(res!.added).toBe(0);
   });
 
   it('saves nothing when one statement fails (all or nothing)', async () => {
@@ -388,7 +388,7 @@ describe('mergeItems (spec 020)', () => {
   it('writes nothing when the progress is gone', async () => {
     const pid = await seedAll();
     await deleteProgress(pid);
-    expect(await mergeItems(pid, [fresh(ch('x'))], ['channel'], [])).toEqual({ added: 0, removed: 0 });
+    expect(await mergeItems(pid, [fresh(ch('x'))], ['channel'], [])).toBeNull();
     expect(await getItems(pid)).toEqual([]);
   });
 });

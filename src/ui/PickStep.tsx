@@ -65,7 +65,7 @@ export function PickStep() {
   const adds = driver.pace?.adds(items.filter(isMovable)) ?? 0;
   const moving = moveState === 'moving';
   // No Reload or Allow while a move runs, a reload runs, or a sign-in waits (spec 020, FR-RL-006).
-  const busyAny = moving || state.reloading || !!state.signingIn;
+  const busyAny = moving || state.reloading || state.loading || !!state.signingIn;
   const resume = moveState === 'limit' || moveState === 'offline' || moveState === 'auth' || moveState === 'stopped';
   const counts = {
     moved: items.filter((c) => c.status === 'moved').length,
@@ -107,7 +107,7 @@ export function PickStep() {
               kind: k.id,
               locked: noAccess(k.id) || oldLocked(k.id),
               // A kind that needs the old account and already has rows can be read again with its own Allow (spec 020, FR-RL-015).
-              again: !!k.needsOld && inKind.length > 0 && !noAccess(k.id),
+              again: !!k.needsOld && items.some((c) => c.kind === k.id) && !noAccess(k.id),
               count: inKind.length,
               pickable: canPick.map((c) => c.itemId),
               allPicked: canPick.length > 0 && canPick.every((c) => c.picked),
@@ -150,7 +150,7 @@ export function PickStep() {
           {reloadable && (
             <ReloadButton
               busy={state.reloading}
-              disabled={moving || !!state.signingIn}
+              disabled={moving || state.loading || !!state.signingIn}
               hint={moving ? strings.reloadWaitHint : strings.reloadHint}
               onPress={() => {
                 dispatch({ type: 'setReloadNote', note: null });
@@ -278,7 +278,11 @@ export function PickStep() {
             {state.reloadNote}
           </Text>
         )}
-        {state.notice && state.step === 'pick' && <Text style={styles.error}>{state.notice}</Text>}
+        {state.notice && state.step === 'pick' && (
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {state.notice}
+          </Text>
+        )}
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (
           <Pressable
             style={[styles.move, (moving || !!state.signingIn || state.reloading) && styles.off]}

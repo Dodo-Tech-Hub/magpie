@@ -144,27 +144,32 @@ export async function saveItems(progressId: string, items: (NewItem & { picked?:
 // Merges one fresh read of the old account into a progress (spec 020, Merge rules). One transaction: all or nothing.
 // kinds: the kinds this read covered. partial: IDs whose own contents failed to read, so their saved contents stay.
 // A row whose move started (work set, or any status past waiting and later) keeps its data. Picks and statuses never change.
+// null: the progress is gone, nothing was saved.
 export async function mergeItems(
   progressId: string,
   fresh: (NewItem & { picked: boolean })[],
   kinds: string[],
   partial: string[],
-): Promise<{ added: number; removed: number }> {
+): Promise<{ added: number; removed: number } | null> {
   const db = await initStore();
   const t = now();
   const covered = new Set(kinds);
   const failed = new Set(partial);
   let added = 0;
   let removed = 0;
+  let found = true;
   await db.withTransactionAsync(async () => {
-    if (!(await db.getFirstAsync('SELECT 1 FROM progress WHERE id = ?', [progressId]))) return;
+    if (!(await db.getFirstAsync('SELECT 1 FROM progress WHERE id = ?', [progressId]))) {
+      found = false;
+      return;
+    }
     const have = new Map(
       (await db.getAllAsync<{ item_id: string; kind: string; status: string }>(
         'SELECT item_id, kind, status FROM progress_item WHERE progress_id = ?',
         [progressId],
       ))
         .filter((r) => covered.has(r.kind))
-        .map((r) => [r.item_id, r.status]),
+        .map((r) => [r.item_id, r.status] as const),
     );
     const seen = new Set<string>();
     for (const c of fresh.filter((f) => covered.has(f.kind))) {
@@ -191,13 +196,14 @@ export async function mergeItems(
     }
     // A row that is gone from the old account goes too, unless it is Moved, Already there, or left in moving by a crash.
     // ponytail: one statement per row inside one transaction; batch into multi-row statements if a merge of many thousand items is slow on low-end phones
+    // A half-copied playlist (work set) that is gone from the old account goes too. Its half copy stays on the new account (spec 020, Merge rules; spec 019).
     for (const [id, status] of have) {
       if (seen.has(id) || !['waiting', 'later', 'couldnt_move'].includes(status)) continue;
       await db.runAsync('DELETE FROM progress_item WHERE progress_id = ? AND item_id = ?', [progressId, id]);
       removed += 1;
     }
   });
-  return { added, removed };
+  return found ? { added, removed } : null;
 }
 
 type ItemRow = {
