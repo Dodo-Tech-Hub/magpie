@@ -44,7 +44,7 @@ No pull-to-refresh on the `FlatList` (no `refreshControl`, no `onRefresh`). No a
 | One-account platform, new account signed in | System alert before the sign-in | Title "You'll need to sign in to your new account again after this." Buttons "Go on", "Cancel" (cancel style). Android back or tap outside = Cancel. | Native alert |
 | Device code sign-in waiting | Above the list, `SignInCodeBox` | The code, the platform's hint, Copy and Cancel (same as on From) | Code read digit by digit (existing `codeLabel`) |
 
-The result line and the notice clear on the next Pick action: pick, All, Move, Reload, Allow, or a search edit.
+The result line and the notice clear on the next Pick action: pick, All, Move, Reload, Allow, or a search edit. Collapsing or opening a section does not clear them.
 
 ## Bluesky "Allow" on a section that has rows (FR-RL-015)
 

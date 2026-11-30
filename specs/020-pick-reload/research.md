@@ -16,7 +16,7 @@ Decisions for [plan.md](plan.md). Each one names the spec requirement it serves.
 | --- | --- | --- |
 | YouTube | The signed-in Google account is the old one. | Native Google sign-in with `youtube.readonly` (FR-RL-014 warning first when the new account is signed in, R5). |
 | GitHub | An old token is held. Always false after the first read (dropped at once). | Device code sign-in with no scope, code shown on Pick (R7). Token dropped again after the read. |
-| Bluesky | A private old-account session is held. Almost always false. | Public look-up by handle, no browser, no session (`signIn` with no kinds). Mutes and feeds are not read (R6). |
+| Bluesky | A private old-account session is held and the old account was looked up in this app run (fix in the driver, see contracts). Almost always false. | Public look-up by handle, no browser, no session (`signIn` with no kinds). Mutes and feeds are not read (R6). |
 
 - **Rationale**: no new driver member is needed to decide or to sign in. The rules each platform spec set for the old account stay exactly as they are (Principle III.1).
 - **Alternatives considered**: a new `driver.reloadOld()`: rejected, it would duplicate `signIn` plus `listOld` in every driver.

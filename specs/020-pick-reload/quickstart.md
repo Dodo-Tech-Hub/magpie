@@ -39,4 +39,5 @@ Run each on Android. Repeat on iOS when an iOS build is made; the only differenc
 3. **States** (User Story 3): tap Reload with airplane mode on: "No internet. Try again when you're online." and the list is unchanged. With the network back, a reload shows "Reloading…" with a spinner and locked checkboxes while it runs.
 4. **Sign-in only when needed** (User Story 4): on GitHub, at the code step sign in to a different account: "This is not your old account. Sign in to it to reload." and the list is unchanged. On Bluesky, Reload opens no browser; mute rows stay; "Allow" on Mutes opens the sign-in and reloads only mutes.
 5. **No reload during a move** (User Story 5): start a move. Reload is dimmed and TalkBack reads "Wait until the move ends."
-6. **Layout**: rotate the phone and set the largest font during a reload; the reload finishes once and the button label wraps instead of being cut.
+6. **Speed** (SC-006): with an old account of about 500 items and no sign-in needed (YouTube with the old account signed in), time from tap to result line on Wi-Fi. Under 10 seconds.
+7. **Layout**: rotate the phone and set the largest font during a reload; the reload finishes once and the button label wraps instead of being cut.

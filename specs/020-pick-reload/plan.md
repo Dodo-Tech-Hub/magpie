@@ -54,7 +54,7 @@ Checked against `.specify/memory/constitution.md` v1.8.0.
 | --- | --- | --- |
 | I. No new screen | Reload works in place on Pick. The device code shows on Pick, not on a new screen (R7). | Pass |
 | I. Icon and label | Reload has the `refresh` icon and the "Reload" label. The per-section "Allow" keeps its key icon and label. | Pass |
-| I. Confirmations | One confirmation only, and the spec requires it (FR-RL-014): on YouTube, Go on signs the new account out, so the user must sign in to it again. No prompt before removing gone rows (Clarification Q2). | Pass (R5) |
+| I. Confirmations | One confirmation only, and the spec requires it (FR-RL-014): on YouTube, Go on signs the new account out, so the user must sign in to it again. No prompt before removing gone rows (Clarification Q2). The owner approved this confirmation on 2026-11-30 (Governance: exception written in the plan). | Pass (R5) |
 | I. Simple words, accessibility labels | Texts come from the spec, are in `src/strings.ts`, and every control has a label and hint ([contracts/reload-ui.md](contracts/reload-ui.md)). | Pass |
 | II. Tests | Unit tests for `mergeItems` (every Merge rules row, rollback), `reloadFlow` (sign-in paths, refusals, warnings, single run), the YouTube `partial` read, and state. Component tests at Compact and Medium widths and at large font. Mocks only at the boundary. | Pass |
 | III.1 Scopes | Unchanged. The old account uses only the read access its platform spec lists: `youtube.readonly`, no GitHub scope, Bluesky public reads. Reload never asks for Bluesky's private-kind access (Clarification Q3). | Pass |
@@ -101,7 +101,7 @@ src/
 │   ├── driver.ts              # edit: Driver.oneAccount, listOld result gets partial
 │   ├── youtubeDriver.ts       # edit: oneAccount true; a playlist whose videos fail goes in partial
 │   ├── githubDriver.ts        # no change
-│   └── blueskyDriver.ts       # no change
+│   └── blueskyDriver.ts       # edit: canAct('old') also needs the looked-up old account in memory (analyze C1)
 ├── store/progressStore.ts     # edit: new mergeItems (R3)
 ├── state/
 │   ├── AppState.tsx           # edit: reloading, reloadNote, setReloading, setReloadNote, cleared by setStep/startFlow/setOld/reset
@@ -181,4 +181,4 @@ sequenceDiagram
 
 ## Complexity Tracking
 
-No violations. The one confirmation dialog is required by the spec (FR-RL-014) and explained in Constitution Check, Principle I, and research R5.
+No violations. The FR-RL-014 confirmation is an owner-approved exception, recorded in Constitution Check, Principle I.

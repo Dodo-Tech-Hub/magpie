@@ -1,6 +1,6 @@
 # Contract: Platform Driver changes
 
-Adds to [008 platform-driver](../../008-github-platform/contracts/platform-driver.md) and [019 driver changes](../../019-youtube-playlists/contracts/platform-driver-changes.md). Both additions are optional. GitHub and Bluesky need no driver change.
+Adds to [008 platform-driver](../../008-github-platform/contracts/platform-driver.md) and [019 driver changes](../../019-youtube-playlists/contracts/platform-driver-changes.md). Both additions are optional. GitHub needs no driver change. Bluesky needs one fix so it meets the `canAct` rule below (see "Bluesky driver changes").
 
 ```ts
 type Driver = {
@@ -33,6 +33,12 @@ type Driver = {
 | --- | --- |
 | `oneAccount` | `true`. |
 | `listOld` → `readPlaylists` | A playlist whose video read fails is returned with `data: null` and its ID in `partial`. `playlist` goes in `missing` only when the list of playlists itself fails. |
+
+## Bluesky driver changes
+
+| Member | Change |
+| --- | --- |
+| `canAct('old', id)` | True only when a private old-account session exists **and** the looked-up old account (`oldTarget`, memory only) is set for `id`. Today it checks only the session, so after an app restart `listOld` throws `auth` and Reload would never sign in. |
 
 ## Flow callers of `listOld`
 
