@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: In progress
 
 **Input**: User description: "Add a Reload button on the Pick screen that reads the list of items (channels, playlists, repos, and other kinds) again from the old account's platform. It applies to all platforms Magpie supports, not only YouTube, so write it in platform-neutral terms and put platform-specific notes (for example read-quota cost on YouTube) in clearly marked sections. Cover: where the button sits and its accessibility label; loading, error and empty states; what happens to the user's current picks and to saved progress (items already Moved, Tomorrow, or half done) after a reload; items that disappeared or were added on the old account since the last load; whether reload is allowed while a move is running; and behavior on Android and iOS."
 

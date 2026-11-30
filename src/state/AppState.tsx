@@ -30,6 +30,10 @@ export type State = {
   oldRead: string[];
   // The old list is being read.
   loading: boolean;
+  // A reload is running: sign-in, read, or merge (spec 020). Not saved.
+  reloading: boolean;
+  // The result line of the last reload (spec 020, FR-RL-027). Not saved.
+  reloadNote: string | null;
   // The new account's token was deleted from the phone (summary or Sign out), so the remove-access note shows.
   accessEnded: boolean;
   // The new account's sign-in is running. The browser may be closed already while the app finishes it.
@@ -58,6 +62,8 @@ export type Action =
   | { type: 'setGranted'; kinds: string[] }
   | { type: 'setOldRead'; kinds: string[] }
   | { type: 'setLoading'; loading: boolean }
+  | { type: 'setReloading'; reloading: boolean }
+  | { type: 'setReloadNote'; note: string | null }
   | { type: 'setAccessEnded'; ended: boolean }
   | { type: 'reset' };
 
@@ -77,6 +83,8 @@ export const initialState: State = {
   granted: [],
   oldRead: [],
   loading: false,
+  reloading: false,
+  reloadNote: null,
   accessEnded: false,
   signingIn: null,
 };
@@ -92,7 +100,7 @@ export function reducer(state: State, action: Action): State {
     case 'goHome':
       return { ...state, platform: null, settingsOpen: false };
     case 'setStep':
-      return { ...state, step: action.step, settingsOpen: false, notice: null };
+      return { ...state, step: action.step, settingsOpen: false, notice: null, reloadNote: null };
     case 'openSettings':
       return { ...state, settingsOpen: true };
     case 'closeSettings':
@@ -108,6 +116,7 @@ export function reducer(state: State, action: Action): State {
         oldRead: [],
         moveState: 'idle',
         notice: null,
+        reloadNote: null,
       };
     case 'setNew':
       return {
@@ -138,6 +147,10 @@ export function reducer(state: State, action: Action): State {
       return { ...state, oldRead: action.kinds };
     case 'setLoading':
       return { ...state, loading: action.loading };
+    case 'setReloading':
+      return { ...state, reloading: action.reloading };
+    case 'setReloadNote':
+      return { ...state, reloadNote: action.note };
     case 'reset':
       // Delete all keeps the user where they are (FR-010, research R1).
       return { ...initialState, platform: state.platform, flowPlatform: state.flowPlatform };

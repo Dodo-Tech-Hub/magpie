@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { ApiError } from '@/api/youtube';
+import { listPlaylistVideos } from '@/api/youtubePlaylists';
 import { answerAlert, ch, listMock, nextSignIn } from './helpers';
 import { setWindow } from './window';
 import { channels, headings, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
@@ -308,5 +310,16 @@ describe('names on the new account', () => {
     expect(screen.getByText('Moved as Music (2)')).toBeTruthy();
     expect(w.made.map((m) => m.title)).toEqual(['Music (2)']);
     expect(w.made[0].videos).toEqual(vids(2));
+  });
+});
+
+describe('first load when a playlist cannot be read (spec 020 keeps this as it was)', () => {
+  it('leaves that playlist out and says some items could not load', async () => {
+    fill();
+    (listPlaylistVideos as jest.Mock).mockRejectedValueOnce(new ApiError('retry'));
+    await signInOld();
+    expect(screen.queryByRole('checkbox', { name: /^Music(,|$)/ })).toBeNull();
+    expect(row('Jazz')).toBeTruthy();
+    expect(screen.getByText("Some items couldn't load. The rest can still move.")).toBeTruthy();
   });
 });

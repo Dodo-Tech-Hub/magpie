@@ -38,32 +38,36 @@ async function readAll() {
 }
 
 // Every playlist the old account made, with its videos saved as a snapshot (spec 019, research R1).
-// A playlist that cannot be read is left out and counted as failed, so the channels still move.
-async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean }> {
+// A playlist whose videos cannot be read is returned with no data and listed as partial, so Reload keeps what it saved (spec 020).
+// When the list of playlists cannot be read, the kind is counted as failed, so the channels still move.
+async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean; partial: string[] }> {
   const items: NewItem[] = [];
+  const partial: string[] = [];
   let failed = false;
   try {
     const token = await getAccessToken();
     // ponytail: one playlist at a time, read 3 at a time if Pick loads slowly for users with many big playlists
     for (const p of await listMyPlaylists(token)) {
+      const itemId = `playlist:${p.id}`;
       try {
         const { videoIds, dead } = await listPlaylistVideos(token, p.id);
         const privacy = p.privacy === 'public' || p.privacy === 'unlisted' ? p.privacy : 'private';
         items.push({
-          itemId: `playlist:${p.id}`,
+          itemId,
           kind: 'playlist',
           title: p.title,
           thumbnailUrl: p.thumbnailUrl,
           data: JSON.stringify({ description: p.description, privacy, videoIds, dead }),
         });
       } catch {
-        failed = true;
+        items.push({ itemId, kind: 'playlist', title: p.title, thumbnailUrl: p.thumbnailUrl, data: null });
+        partial.push(itemId);
       }
     }
   } catch {
     failed = true;
   }
-  return { items, failed };
+  return { items, failed, partial };
 }
 
 export const youtubeDriver: Driver = {
@@ -75,6 +79,7 @@ export const youtubeDriver: Driver = {
   ],
   // ponytail: the address holds the repository name, a rename needs an app release; a custom domain removes that
   limitsUrl: 'https://dodo-tech-hub.github.io/magpie/limits/youtube',
+  oneAccount: true,
 
   async signIn(role) {
     const res = await signIn(role);
@@ -100,6 +105,7 @@ export const youtubeDriver: Driver = {
         ...playlists.items,
       ],
       missing: playlists.failed ? ['playlist'] : [],
+      ...(playlists.partial.length > 0 ? { partial: playlists.partial } : {}),
     };
   },
   async checkNew() {
