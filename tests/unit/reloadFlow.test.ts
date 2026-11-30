@@ -1,3 +1,4 @@
+import { Alert, type AlertButton } from 'react-native';
 import { patchDriver } from '../components/patchDriver';
 import { blueskyDriver } from '@/platforms/blueskyDriver';
 import { youtubeDriver } from '@/platforms/youtubeDriver';
@@ -24,6 +25,7 @@ let listOld: jest.Mock;
 let signIn: jest.Mock;
 let canAct: jest.Mock;
 let checkNew: jest.Mock;
+let signOut: jest.Mock;
 
 // Runs reloadOld against a real store and a real reducer, and returns the state the screen would show.
 async function reload(seed: NewItem[], opts: { withNew?: boolean; state?: Partial<State> } = {}) {
@@ -56,7 +58,8 @@ beforeEach(async () => {
   signIn = jest.fn();
   canAct = jest.fn(async () => true);
   checkNew = jest.fn(async () => []);
-  youtube.apply({ listOld, signIn, canAct, checkNew, granted: async () => ['channel', 'playlist'], signOut: jest.fn(async () => undefined) });
+  signOut = jest.fn(async () => undefined);
+  youtube.apply({ listOld, signIn, canAct, checkNew, signOut, granted: async () => ['channel', 'playlist'] });
 });
 afterEach(() => youtube.restore());
 
@@ -127,6 +130,88 @@ describe('Reload when the app can read the old account now', () => {
     const { state } = await reload([channel('a')], { state: { moveState: 'moving' } });
     expect(listOld).not.toHaveBeenCalled();
     expect(state.items).toHaveLength(1);
+  });
+});
+
+// Make Alert.alert press the button with this text right away, or none.
+const answer = (text: string | null) =>
+  jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons?: AlertButton[]) => {
+    buttons?.find((b) => b.text === text)?.onPress?.();
+  });
+
+describe('Reload when the app cannot read the old account now', () => {
+  beforeEach(() => {
+    canAct.mockImplementation(async () => false);
+    listOld.mockResolvedValue({ items: [channel('a'), channel('n')], missing: [] });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('signs in to the old account for read access only, with its handle, then reads', async () => {
+    signIn.mockResolvedValue({ ok: true, account: OLD });
+    const { state } = await reload([channel('a')]);
+    expect(signIn).toHaveBeenCalledWith('old', [], expect.any(Function), expect.anything(), OLD.handle, undefined);
+    expect(listOld).toHaveBeenCalledTimes(1);
+    expect(state.reloadNote).toBe('Reloaded. 1 new.');
+    expect(state.signingIn).toBeNull();
+  });
+
+  it('refuses another account, signs it out, and leaves the list as it was', async () => {
+    signIn.mockResolvedValue({ ok: true, account: { ...OLD, id: 'someone-else' } });
+    const { state, progressId } = await reload([channel('a')]);
+    expect(signOut).toHaveBeenCalledWith('old');
+    expect(state.notice).toBe('This is not your old account. Sign in to it to reload.');
+    expect(listOld).not.toHaveBeenCalled();
+    expect((await getItems(progressId)).map((c) => c.itemId)).toEqual(['a']);
+  });
+
+  it('shows nothing when the sign-in is cancelled', async () => {
+    signIn.mockResolvedValue({ ok: false, reason: 'cancelled' });
+    const { state, progressId } = await reload([channel('a')]);
+    expect(state.notice).toBeNull();
+    expect(state.reloadNote).toBeNull();
+    expect(listOld).not.toHaveBeenCalled();
+    expect((await getItems(progressId)).map((c) => c.itemId)).toEqual(['a']);
+  });
+
+  it('shows the sign-in message when the sign-in fails', async () => {
+    signIn.mockResolvedValue({ ok: false, reason: 'failed' });
+    expect((await reload([channel('a')])).state.notice).toBe("Sign-in didn't finish. Try again.");
+  });
+
+  describe('on a platform that holds one account at a time, with the new account signed in', () => {
+    beforeEach(() => signIn.mockResolvedValue({ ok: true, account: OLD }));
+
+    it('warns first, and Cancel changes nothing', async () => {
+      const alert = answer('Cancel');
+      const { state, progressId } = await reload([channel('a')], { withNew: true });
+      expect(alert.mock.calls[0][0]).toBe("You'll need to sign in to your new account again after this.");
+      expect(signIn).not.toHaveBeenCalled();
+      expect(listOld).not.toHaveBeenCalled();
+      expect(state.newAccount).toEqual(NEW);
+      expect(state.reloadNote).toBeNull();
+      expect(state.reloading).toBe(false);
+      expect((await getItems(progressId)).map((c) => c.itemId)).toEqual(['a']);
+    });
+
+    it('goes on after Go on, then asks for the same new account again and keeps the progress tied to it', async () => {
+      answer('Go on');
+      // After the old sign-in, only the old account is signed in.
+      canAct.mockImplementation(async (role: string, id: string) => role === 'old' && signIn.mock.calls.length > 0 && id === OLD.id);
+      const { state, progressId } = await reload([channel('a')], { withNew: true });
+      expect(signIn).toHaveBeenCalledTimes(1);
+      expect(state.newAccount).toBeNull();
+      expect(state.expectedNew).toEqual(NEW);
+      expect(state.reloadNote).toBe('Reloaded. 1 new.');
+      expect(await findProgressForPair('youtube', OLD.id, NEW.id)).toBe(progressId);
+    });
+
+    it('does not warn when the platform can hold both accounts', async () => {
+      youtube.apply({ oneAccount: false });
+      const alert = answer('Go on');
+      await reload([channel('a')], { withNew: true });
+      expect(alert).not.toHaveBeenCalled();
+      expect(signIn).toHaveBeenCalledTimes(1);
+    });
   });
 });
 

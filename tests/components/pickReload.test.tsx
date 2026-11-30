@@ -1,10 +1,10 @@
-import { StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { act } from '@testing-library/react-native';
 import { ApiError } from '@/api/youtube';
 import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
 import { fireEvent, screen } from '@testing-library/react-native';
-import { GoogleSignin } from '../mocks/googleSignin';
-import { ch, listMock, OLD } from './helpers';
+import { GoogleSignin, mockUser, signInAs } from '../mocks/googleSignin';
+import { answerAlert, ch, listMock, nextSignIn, OLD } from './helpers';
 import { setWindow } from './window';
 import { channels, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
 
@@ -203,5 +203,59 @@ describe('when the old account has nothing left', () => {
     expect(await screen.findByText('Reloaded. 1 gone.')).toBeTruthy();
     expect(row('Alpha')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: /^Beta/ })).toBeNull();
+  });
+});
+
+describe('one account at a time (YouTube)', () => {
+  const WARNING = "You'll need to sign in to your new account again after this.";
+
+  // Both accounts have signed in, so the new account is the one Google holds.
+  const bothSignedIn = async () => {
+    w.oldChannels = [ch('a', 'Alpha')];
+    channels(w);
+    await signInOld();
+    await signInNew();
+    listMock.mockReset();
+    listMock.mockImplementation(async () => w.oldChannels);
+  };
+  // The next Google sign-in ends with the old account held, as the real one does.
+  const oldSignsIn = () =>
+    GoogleSignin.signIn.mockImplementationOnce(async () => {
+      GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: OLD.id } });
+      return { type: 'success' as const, data: { user: { ...OLD, familyName: null, givenName: null }, scopes: [], idToken: null, serverAuthCode: null } };
+    });
+
+  it('warns first, and Cancel changes nothing', async () => {
+    await bothSignedIn();
+    const alert = answerAlert(jest.spyOn(Alert, 'alert'), 'Cancel');
+    const signIns = GoogleSignin.signIn.mock.calls.length;
+    await fireEvent.press(screen.getByRole('button', { name: 'Reload' }));
+    expect(alert.mock.calls[0][0]).toBe(WARNING);
+    expect(GoogleSignin.signIn.mock.calls.length).toBe(signIns);
+    expect(listMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/^Reloaded/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reload' }).props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(screen.getByRole('tab', { name: 'To' }));
+    expect(screen.queryByLabelText('Sign in with Google: New account')).toBeNull();
+  });
+
+  it('goes on after Go on, reloads, then asks for the same new account again and refuses another one', async () => {
+    await bothSignedIn();
+    answerAlert(jest.spyOn(Alert, 'alert'), 'Go on');
+    oldSignsIn();
+    w.oldChannels = [ch('a', 'Alpha'), ch('b', 'Beta')];
+    await fireEvent.press(screen.getByRole('button', { name: 'Reload' }));
+    expect(await screen.findByText('Reloaded. 1 new.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('tab', { name: 'To' }));
+    signInAs(mockUser('other-id', 'other@gmail.com'));
+    await fireEvent.press(await screen.findByLabelText('Sign in with Google: New account'));
+    expect(await screen.findByText('This one needs new.me@gmail.com. Pick that account.')).toBeTruthy();
+    // The progress stays with its new account: signing in to it goes on where it was.
+    GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: 'new-id' } });
+    nextSignIn('new');
+    listMock.mockResolvedValue([]);
+    await fireEvent.press(screen.getByLabelText('Sign in with Google: New account'));
+    expect(await screen.findByRole('button', { name: /^Move/ })).toBeTruthy();
+    expect(row('Beta')).toBeTruthy();
   });
 });

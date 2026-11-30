@@ -259,7 +259,8 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
   if (!oldAccount || !progressId) return;
   const kinds = driver.kinds.filter((k) => k.needsOld && !state.oldRead.includes(k.id)).map((k) => k.id);
   dispatch({ type: 'setNotice', notice: null });
-  const res = await signInAs(state, dispatch, 'old', kinds, oldAccount.handle);
+  // While it signs in, Reload and Move are held back (spec 020, FR-RL-006).
+  const res = await whileSigningIn(dispatch, 'old', () => signInAs(state, dispatch, 'old', kinds, oldAccount.handle));
   if (!res.ok) {
     dispatch({ type: 'setNotice', notice: failNotice(res.reason) });
     return;

@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { getOld } from '@/auth/githubTokens';
 import { gist, githubWorld, gqlList, person, renderGithub, repo, resetGithub, seconds, signInBoth } from './githubWorld';
 
 let w: ReturnType<typeof githubWorld>;
@@ -213,5 +214,53 @@ describe('reading the old account', () => {
     expect(screen.queryByText('Loading your list…')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Search'), 'o/r249');
     expect(screen.getByLabelText('o/r249')).toBeTruthy();
+  });
+});
+
+describe('Reload (spec 020)', () => {
+  const reload = () => screen.getByRole('button', { name: 'Reload' });
+
+  it('shows the sign-in code on Pick with Copy and Cancel, and Cancel changes nothing', async () => {
+    fill();
+    await renderGithub();
+    await signInBoth(w);
+    w.signIn('old', { pending: 50 });
+    await fireEvent.press(reload());
+    await seconds(1);
+    expect(await screen.findByText('ABCD-1234')).toBeTruthy();
+    expect(screen.getByLabelText('Copy code')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Cancel'));
+    await seconds(10);
+    expect(screen.queryByText('ABCD-1234')).toBeNull();
+    expect(screen.getByText('5 of 5 picked')).toBeTruthy();
+    expect(screen.queryByText(/^Reloaded/)).toBeNull();
+    expect(screen.queryByText(/not your old account/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reload' }).props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('reloads after a sign-in as the old account, and drops the old token again', async () => {
+    fill();
+    await renderGithub();
+    await signInBoth(w);
+    expect(getOld()).toBeNull();
+    w.data.old.stars = [repo(1), repo(2), repo(3)];
+    w.signIn('old');
+    await fireEvent.press(reload());
+    await seconds(3);
+    expect(await screen.findByText('Reloaded. 1 new.')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'o/r3' })).toBeTruthy();
+    expect(getOld()).toBeNull();
+  });
+
+  it('refuses another account and leaves the list as it was', async () => {
+    fill();
+    await renderGithub();
+    await signInBoth(w);
+    w.data.old.stars = [repo(1)];
+    w.signIn('old', { as: { id: 99, login: 'stranger' }, tok: 'tok-stranger' });
+    await fireEvent.press(reload());
+    await seconds(3);
+    expect(await screen.findByText('This is not your old account. Sign in to it to reload.')).toBeTruthy();
+    expect(screen.getByText('5 of 5 picked')).toBeTruthy();
   });
 });

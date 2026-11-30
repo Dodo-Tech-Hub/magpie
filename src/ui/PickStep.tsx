@@ -5,8 +5,8 @@ import { driverFor, PLATFORMS } from '@/platforms/platforms';
 import { wordsFor } from '@/platforms/wordsFor';
 import { useApp } from '@/state/AppState';
 import type { StoredItem } from '@/store/progressStore';
-import { allowKind, allowOld, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
-import { reloadOld } from '@/state/reloadFlow';
+import { allowKind, allowOld, cancelSignIn, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
+import { reloadKind, reloadOld } from '@/state/reloadFlow';
 import { timeLeft } from '@/move/pacer';
 import { needAccess, pickedCounter, strings, summary, timeLeftText } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -15,10 +15,11 @@ import { ItemRow, rowHeight } from '@/ui/ItemRow';
 import { TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 import { LimitNote } from '@/ui/LimitNote';
 import { ReloadButton } from '@/ui/ReloadButton';
+import { SignInCodeBox } from '@/ui/SignInCodeBox';
 
 type Row =
   | { item: StoredItem }
-  | { heading: string; key: string; kind: string; locked: boolean; count: number; pickable: string[]; allPicked: boolean };
+  | { heading: string; key: string; kind: string; locked: boolean; again: boolean; count: number; pickable: string[]; allPicked: boolean };
 
 const LOCKED_HEIGHT = 130;
 
@@ -63,6 +64,8 @@ export function PickStep() {
   const movable = items.filter(isMovable).length;
   const adds = driver.pace?.adds(items.filter(isMovable)) ?? 0;
   const moving = moveState === 'moving';
+  // No Reload or Allow while a move runs, a reload runs, or a sign-in waits (spec 020, FR-RL-006).
+  const busyAny = moving || state.reloading || !!state.signingIn;
   const resume = moveState === 'limit' || moveState === 'offline' || moveState === 'auth' || moveState === 'stopped';
   const counts = {
     moved: items.filter((c) => c.status === 'moved').length,
@@ -103,6 +106,8 @@ export function PickStep() {
               key: `h:${k.id}`,
               kind: k.id,
               locked: noAccess(k.id) || oldLocked(k.id),
+              // A kind that needs the old account and already has rows can be read again with its own Allow (spec 020, FR-RL-015).
+              again: !!k.needsOld && inKind.length > 0 && !noAccess(k.id),
               count: inKind.length,
               pickable: canPick.map((c) => c.itemId),
               allPicked: canPick.length > 0 && canPick.every((c) => c.picked),
@@ -176,6 +181,12 @@ export function PickStep() {
       </View>
       {/* Only greyed sections are left to show: say that the public list is empty. */}
       {items.length === 0 && rows.length > 0 && <Text style={styles.empty}>{words.noItems}</Text>}
+      {/* A device sign-in for Reload waits for its code to be typed on the platform's page. */}
+      {state.reloading && state.signInCode?.role === 'old' && (
+        <View style={styles.codeBox}>
+          <SignInCodeBox code={state.signInCode} onCancel={cancelSignIn} />
+        </View>
+      )}
       <FlatList
         data={rows}
         keyExtractor={(r) => ('item' in r ? r.item.itemId : r.key)}
@@ -197,6 +208,23 @@ export function PickStep() {
                   <Text style={styles.section}>{r.heading}</Text>
                   {r.count > 0 && <Text style={styles.sectionCount}>{r.count}</Text>}
                 </Pressable>
+                {r.again && (
+                  <Pressable
+                    style={styles.sectionAllow}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${strings.allow} ${r.heading}`}
+                    accessibilityHint={strings.allowAgainHint}
+                    accessibilityState={{ disabled: busyAny }}
+                    disabled={busyAny}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void reloadKind(state, dispatch, r.kind);
+                    }}
+                  >
+                    <Ionicons name="key-outline" size={18} color={colors.text} />
+                    <Text style={styles.sectionCount}>{strings.allow}</Text>
+                  </Pressable>
+                )}
                 {!r.locked && r.pickable.length > 0 && (
                   <Pressable
                     style={styles.sectionAll}
@@ -288,6 +316,8 @@ const makeStyles = (c: Colors) =>
     lockedSection: { justifyContent: 'center', gap: 6, opacity: 1 },
     sectionLine: { flexDirection: 'row', alignItems: 'center' },
     sectionRow: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
+    sectionAllow: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
+    codeBox: { paddingHorizontal: 14, paddingBottom: 8 },
     sectionAll: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 12 },
     // The same text style as the section headings on Home.
     section: { color: c.text, fontSize: 18, fontWeight: '600' },

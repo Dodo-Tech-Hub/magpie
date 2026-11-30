@@ -375,13 +375,16 @@ describe('Reload keeps saved progress (spec 020)', () => {
     expect(screen.getByText(/^1 moved/)).toBeTruthy();
     expect(isPicked('Delta')).toBe(true);
     expect(isPicked('Music')).toBe(true);
-    // The new account is signed in again. Continue goes on from the saved list, not from the changed old list.
+    // The reload signed the new account out, so Continue asks for it again, then goes on from the saved list, not from the changed old list.
     w.limitAfterAdds = Infinity;
     w.readAs('new');
     GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: NEW.id } });
     listMock.mockReset();
     listMock.mockResolvedValue([]);
     await fireEvent.press(screen.getByLabelText('Continue'));
+    nextSignIn('new');
+    await fireEvent.press(await screen.findByLabelText('Sign in with Google: New account'));
+    await fireEvent.press(await screen.findByRole('button', { name: /^(Move|Continue)/ }));
     expect(await screen.findByText(/^4 moved/)).toBeTruthy();
     expect(w.made.filter((m) => m.title === 'Music')).toHaveLength(1);
     expect(w.made.find((m) => m.title === 'Music')!.videos).toEqual(vids(30));

@@ -4,6 +4,7 @@ import { blueskyStores } from '@/auth/blueskySession';
 import { NEW, OLD, OTHER, blueskyWorld, feedUri, person, renderBluesky, resetBluesky, signInNewAccount, signInWithHandle } from './blueskyWorld';
 import { __dump } from '../mocks/expoSecureStore';
 import { mockClient, userSignsInAs } from '../mocks/oauthClient';
+import { openAuthSessionAsync } from '../mocks/expoWebBrowser';
 
 jest.mock('@atproto/oauth-client', () => ({
   ...jest.requireActual('@atproto/oauth-client'),
@@ -64,7 +65,8 @@ describe('Mutes and Feeds on Pick', () => {
     expect(screen.getByLabelText('Feed 1')).toBeTruthy();
     expect(screen.getByLabelText('Feed 2')).toBeTruthy();
     expect(screen.getByText('5 of 6 picked')).toBeTruthy();
-    expect(screen.queryByLabelText('Allow Mutes')).toBeNull();
+    // The sections are no longer greyed. Their Allow buttons now read them again (spec 020).
+    expect(screen.queryByText('Sign in to your old account to move these.')).toBeNull();
     expect(mockClient.sessions.size).toBe(0);
     expect(await blueskyStores.hasSession(OLD.did)).toBe(false);
     expect(__dump()).toEqual({});
@@ -142,5 +144,60 @@ describe('moving mutes and feeds', () => {
     await waitFor(() => expect(screen.getAllByText('Already there')).toHaveLength(2));
     await move('Move 4 items');
     expect(await finished(/4 moved/)).toBeTruthy();
+  });
+});
+
+describe('Reload (spec 020)', () => {
+  const reload = () => screen.getByRole('button', { name: 'Reload' });
+
+  it('opens no browser, reloads the public kinds, and keeps every mute and feed row', async () => {
+    await openPick();
+    await allowOld();
+    const signIns = mockClient.authorize.mock.calls.length;
+    w.data.old.follows = [1, 5];
+    w.data.old.mutes = [9];
+    w.data.old.feeds = [{ n: 7, pinned: false }];
+    await fireEvent.press(reload());
+    expect(await screen.findByText('Reloaded. 1 new.')).toBeTruthy();
+    expect(mockClient.authorize.mock.calls.length).toBe(signIns);
+    expect(screen.getByLabelText('Person 5')).toBeTruthy();
+    for (const n of [2, 3, 4]) expect(screen.getByLabelText(`Person ${n}`)).toBeTruthy();
+    expect(screen.queryByLabelText('Person 9')).toBeNull();
+    expect(screen.getByLabelText('Feed 1')).toBeTruthy();
+    expect(screen.queryByLabelText('Feed 7')).toBeNull();
+  });
+
+  it('reloads only mutes when Allow is tapped on a Mutes section that has rows, and leaves the feeds alone', async () => {
+    await openPick();
+    await allowOld();
+    w.data.old.mutes = [6, 3];
+    w.data.old.feeds = [{ n: 7, pinned: false }];
+    await userSignsInAs(OLD.did, scopesFor('old', ['mute']));
+    await fireEvent.press(screen.getByLabelText('Allow Mutes'));
+    expect(await screen.findByText('Reloaded. 1 new, 2 gone.')).toBeTruthy();
+    expect(asked()).toBe(scopesFor('old', ['mute']));
+    expect(screen.getByLabelText('Person 6')).toBeTruthy();
+    expect(screen.queryByLabelText('Person 4')).toBeNull();
+    expect(screen.getByLabelText('Feed 1')).toBeTruthy();
+    expect(screen.queryByLabelText('Feed 7')).toBeNull();
+    expect(mockClient.sessions.size).toBe(0);
+  });
+
+  it('refuses another account on Allow and leaves the rows as they were', async () => {
+    await openPick();
+    await allowOld();
+    w.data.old.mutes = [6];
+    await userSignsInAs(OTHER.did, scopesFor('old', ['mute']));
+    await fireEvent.press(screen.getByLabelText('Allow Mutes'));
+    expect(await screen.findByText('This is not your old account. Sign in to it to reload.')).toBeTruthy();
+    expect(screen.getByLabelText('Person 4')).toBeTruthy();
+    expect(screen.queryByLabelText('Person 6')).toBeNull();
+  });
+
+  it('keeps Reload held back while the first Allow sign-in waits', async () => {
+    await openPick();
+    openAuthSessionAsync.mockImplementationOnce(() => new Promise(() => undefined));
+    await fireEvent.press(screen.getByLabelText('Allow Mutes'));
+    await waitFor(() => expect(reload().props.accessibilityState.disabled).toBe(true));
   });
 });

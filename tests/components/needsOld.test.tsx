@@ -100,8 +100,9 @@ describe.each([
     expect(signIn).toHaveBeenLastCalledWith('old', ['mute'], expect.any(Function), expect.anything(), 'old-handle', undefined);
     expect(screen.getByText('4 of 4 picked')).toBeTruthy();
     expect(screen.getByLabelText('Move 4 items')).toBeTruthy();
-    // The sign-in is not asked for again, and the old session was dropped by the read.
-    expect(screen.queryByLabelText('Allow Mutes')).toBeNull();
+    // The section is no longer greyed. Its Allow button now reads it again (spec 020), and the old session was dropped by the read.
+    expect(screen.queryByText('Sign in to your old account to move these.')).toBeNull();
+    expect(screen.getByLabelText('Allow Mutes').props.accessibilityHint).toBe('Signs in to your old account to read these again.');
     expect(session).toBe(false);
   });
 
