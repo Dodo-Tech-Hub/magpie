@@ -68,7 +68,8 @@ async function signInToOld(state: State, d: D, raw: D, driver: Driver, kinds: st
 // One account at a time: a sign-in to the old account signs the new one out, even when that sign-in is cancelled or picks the wrong account. To asks for that exact account again (FR-RL-014).
 async function dropNewIfSignedOut(state: State, d: D, driver: Driver) {
   if (driver.oneAccount && state.newAccount && !(await driver.canAct('new', state.newAccount.id))) {
-    d({ type: 'setNew', account: null });
+    // The notice says why the reload stopped, so it stays.
+    d({ type: 'setNew', account: null, keepNotice: true });
     d({ type: 'setExpectedNew', account: state.newAccount });
   }
 }

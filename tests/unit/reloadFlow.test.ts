@@ -181,6 +181,20 @@ describe('Reload when the app cannot read the old account now', () => {
   describe('on a platform that holds one account at a time, with the new account signed in', () => {
     beforeEach(() => signIn.mockResolvedValue({ ok: true, account: OLD }));
 
+    // The reducer clears the notice with the new account, so the order of the two must not hide why the reload stopped.
+    it.each([
+      [{ ok: true, account: { ...OLD, id: 'someone-else' } }, 'This is not your old account. Sign in to it to reload.'],
+      [{ ok: false, reason: 'failed' }, "Sign-in didn't finish. Try again."],
+    ])('keeps the message when the sign-in drops the new account', async (res, message) => {
+      jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons?: AlertButton[]) => buttons?.[1]?.onPress?.());
+      canAct.mockResolvedValue(false);
+      signIn.mockResolvedValue(res);
+      const { state } = await reload([channel('a')], { withNew: true });
+      expect(state.newAccount).toBeNull();
+      expect(state.expectedNew).toEqual(NEW);
+      expect(state.notice).toBe(message);
+    });
+
     it('warns first, and Cancel changes nothing', async () => {
       const alert = answer('Cancel');
       const { state, progressId } = await reload([channel('a')], { withNew: true });

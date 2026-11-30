@@ -52,7 +52,7 @@ export type Action =
   | { type: 'openSettings' }
   | { type: 'closeSettings' }
   | { type: 'setOld'; account: AccountInfo | null; items: StoredItem[] }
-  | { type: 'setNew'; account: AccountInfo | null }
+  | { type: 'setNew'; account: AccountInfo | null; keepNotice?: boolean }
   | { type: 'setProgress'; progressId: string | null; items: StoredItem[] }
   | { type: 'setItems'; items: StoredItem[] }
   | { type: 'setExpectedNew'; account: AccountInfo | null }
@@ -123,7 +123,7 @@ export function reducer(state: State, action: Action): State {
         ...state,
         newAccount: action.account,
         accessEnded: action.account ? false : state.accessEnded,
-        notice: null,
+        notice: action.keepNotice ? state.notice : null,
       };
     case 'setProgress':
       return { ...state, progressId: action.progressId, items: action.items, moveState: 'idle' };
