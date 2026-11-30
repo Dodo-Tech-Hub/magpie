@@ -3,7 +3,7 @@
 Magpie transfers what you follow from one account to another account on the same platform.
 It works with:
 
-- YouTube: subscriptions.
+- YouTube: subscriptions and playlists.
 - GitHub: stars, star lists, starred gists, and the people you follow.
 - Bluesky: follows, blocks, mutes, lists, and saved feeds.
 
