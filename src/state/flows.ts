@@ -36,10 +36,10 @@ export const isMovable = (c: StoredItem) =>
 export const hasAccess = (state: State, c: StoredItem) =>
   !state.newAccount || state.granted.includes(c.kind);
 
-const driverOf = (state: State): Driver => driverFor(state.platform!);
-const pickOrder = (driver: Driver) => driver.kinds.map((k) => k.id);
+export const driverOf = (state: State): Driver => driverFor(state.platform!);
+export const pickOrder = (driver: Driver) => driver.kinds.map((k) => k.id);
 
-function noticeFor(e: unknown, driver: Driver, items: StoredItem[] = []): string {
+export function noticeFor(e: unknown, driver: Driver, items: StoredItem[] = []): string {
   if (e instanceof DriverError) {
     if (e.kind === 'retry') return strings.offline;
     if (e.kind === 'later') return wordsFor(driver, items).limitReached;
@@ -48,7 +48,7 @@ function noticeFor(e: unknown, driver: Driver, items: StoredItem[] = []): string
 }
 
 // A kind that starts unpicked (Kind.startUnpicked) is saved unpicked the first time its rows are read.
-const withDefaultPick = (driver: Driver, items: NewItem[]) => {
+export const withDefaultPick = (driver: Driver, items: NewItem[]) => {
   const off = new Set(driver.kinds.filter((k) => k.startUnpicked).map((k) => k.id));
   return items.map((c) => ({ ...c, picked: !off.has(c.kind) }));
 };
@@ -65,7 +65,7 @@ let waiting: AbortController | null = null;
 export const cancelSignIn = () => waiting?.abort();
 
 // One sign-in. A code (device sign-in) shows in place, is copied, and opens the browser.
-async function signInAs(state: State, dispatch: D, role: Role, kinds: string[], handle?: string, only?: string): Promise<SignInResult> {
+export async function signInAs(state: State, dispatch: D, role: Role, kinds: string[], handle?: string, only?: string): Promise<SignInResult> {
   const driver = driverOf(state);
   const ctl = new AbortController();
   waiting = ctl;
@@ -94,7 +94,7 @@ async function signInAs(state: State, dispatch: D, role: Role, kinds: string[], 
 }
 
 // The line to show when a sign-in did not end with an account. A cancel shows nothing.
-function failNotice(reason: Extract<SignInResult, { ok: false }>['reason']): string | null {
+export function failNotice(reason: Extract<SignInResult, { ok: false }>['reason']): string | null {
   if (reason === 'cancelled') return null;
   if (reason === 'email') return strings.notEmail;
   if (reason === 'not_found') return strings.notFound;
@@ -131,7 +131,9 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
   }
   dispatch({ type: 'setLoading', loading: true });
   try {
-    const { items, missing } = await driver.listOld();
+    const { items: read, missing, partial = [] } = await driver.listOld();
+    // An item whose contents did not load is left out of a first load (spec 020).
+    const items = read.filter((c) => !partial.includes(c.itemId));
     const stored: StoredItem[] = withDefaultPick(driver, items).map((c) => ({ ...c, status: 'waiting', reason: null, work: null }));
     // A platform may hold only one account at a time. Then the new account signs in again.
     const keepNew = state.newAccount && (await driver.canAct('new', state.newAccount.id)) ? state.newAccount : null;
@@ -143,7 +145,7 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
     if (keepNew) await openPair(driver, dispatch, progressId);
     else dispatch({ type: 'setProgress', progressId, items: await getItems(progressId, pickOrder(driver)) });
     dispatch({ type: 'setStep', step: 'pick' });
-    if (missing.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
+    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
   } catch (e) {
     dispatch({ type: 'setNotice', notice: noticeFor(e, driver) });
   } finally {
@@ -152,7 +154,7 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
 }
 
 // While an account signs in, the screen says so, and Move and Sign in are held back: the account is not ready yet.
-async function whileSigningIn<T>(dispatch: D, role: Role, run: () => Promise<T>): Promise<T> {
+export async function whileSigningIn<T>(dispatch: D, role: Role, run: () => Promise<T>): Promise<T> {
   dispatch({ type: 'setSigningIn', signingIn: role });
   try {
     return await run();
@@ -210,7 +212,7 @@ async function runSignInNew(state: State, dispatch: D, handle?: string): Promise
 }
 
 // Both accounts are known: hold back kinds without access and mark what the new account already has.
-async function openPair(driver: Driver, dispatch: D, progressId: string) {
+export async function openPair(driver: Driver, dispatch: D, progressId: string) {
   // A kind without access is not picked, so it is never moved and never counted (FR-GH-020).
   const granted = await driver.granted();
   const items = await getItems(progressId, pickOrder(driver));
@@ -259,7 +261,8 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
   if (!oldAccount || !progressId) return;
   const kinds = driver.kinds.filter((k) => k.needsOld && !state.oldRead.includes(k.id)).map((k) => k.id);
   dispatch({ type: 'setNotice', notice: null });
-  const res = await signInAs(state, dispatch, 'old', kinds, oldAccount.handle);
+  // While it signs in, Reload and Move are held back (spec 020, FR-RL-006).
+  const res = await whileSigningIn(dispatch, 'old', () => signInAs(state, dispatch, 'old', kinds, oldAccount.handle));
   if (!res.ok) {
     dispatch({ type: 'setNotice', notice: failNotice(res.reason) });
     return;
@@ -271,13 +274,14 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
   }
   dispatch({ type: 'setLoading', loading: true });
   try {
-    const { items, missing } = await driver.listOld();
+    const { items: read, missing, partial = [] } = await driver.listOld();
+    const items = read.filter((c) => !partial.includes(c.itemId));
     // Saving the rows on the list too keeps the rows of kinds this read did not return.
     await saveItems(progressId, [...state.items, ...withDefaultPick(driver, items)]);
     dispatch({ type: 'setOldRead', kinds: [...state.oldRead, ...kinds.filter((k) => !missing.includes(k))] });
     if (state.newAccount) await openPair(driver, dispatch, progressId);
     else await reload(progressId, driver, dispatch);
-    if (missing.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
+    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
   } catch (e) {
     dispatch({ type: 'setNotice', notice: noticeFor(e, driver, state.items) });
   } finally {

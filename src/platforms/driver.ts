@@ -92,6 +92,8 @@ export type Driver = {
   handleInput?: boolean;
   // The new account's sign-in is kept for an unfinished move, so Continue needs no new sign-in.
   resumesNew?: boolean;
+  // The platform's sign-in holds one account at a time. Signing in to the old account signs the new one out (spec 020, FR-RL-014).
+  oneAccount?: boolean;
 
   // kinds: what the new account needs access for. Abort = the user tapped Cancel.
   // handle: with handleInput, the account the user typed. The old role with no kinds only looks the account up.
@@ -111,7 +113,8 @@ export type Driver = {
   // Is there a usable sign-in for this account?
   canAct(role: Role, accountId: string): Promise<boolean>;
   // missing: kinds that could not be read.
-  listOld(): Promise<{ items: NewItem[]; missing: string[] }>;
+  // partial: item IDs whose own contents could not be read; they are returned with data null (spec 020).
+  listOld(): Promise<{ items: NewItem[]; missing: string[]; partial?: string[] }>;
   // Item IDs the new account already has.
   checkNew(items: StoredItem[], granted: string[]): Promise<string[]>;
   // save: saves item.work at once and redraws the row, so an item with many steps can go on where it stopped.

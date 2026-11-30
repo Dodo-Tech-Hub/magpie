@@ -33,6 +33,8 @@ async function* pages(url: (cursor?: string) => string, get: (url: string) => Pr
     cursor = str(page.cursor) ?? undefined;
     if (!cursor) return;
   }
+  // The cap hit with more pages left. An incomplete read must not look complete: Reload would drop rows past the cap as gone.
+  throw BAD();
 }
 
 const arrayOf = (v: unknown): unknown[] => {

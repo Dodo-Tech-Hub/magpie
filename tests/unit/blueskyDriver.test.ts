@@ -121,7 +121,8 @@ describe('the Bluesky driver, sign-in part', () => {
     expect(await driver.canAct('new', BOB)).toBe(false);
   });
 
-  it('says it can act for the old account only while its session is in memory', async () => {
+  it('says it can act for the old account only while its session is in memory and the account was looked up in this run', async () => {
+    await driver.signOut('old');
     expect(await driver.canAct('old', BOB)).toBe(false);
     blueskyStores.markOld(BOB);
     expect(await driver.canAct('old', BOB)).toBe(false);
@@ -130,7 +131,12 @@ describe('the Bluesky driver, sign-in part', () => {
       authMethod: { method: 'none' },
       tokenSet: { iss: 'https://bsky.social', sub: BOB, aud: 'x', scope: 'atproto', token_type: 'DPoP', access_token: 'a', expires_at: '2030-01-01T00:00:00.000Z' },
     });
+    // A saved session with no look-up in this app run, as after a restart: Reload must look the account up first (spec 020).
+    expect(await driver.canAct('old', BOB)).toBe(false);
+    signIn.mockResolvedValue({ ok: true, account: { id: BOB, handle: 'bob', name: 'Bob', photoUrl: null }, server: SERVER });
+    await driver.signIn('old', [], () => undefined, undefined, 'bob');
     expect(await driver.canAct('old', BOB)).toBe(true);
+    expect(await driver.canAct('old', ALICE)).toBe(false);
   });
 
   it('passes on whether Bluesky could cancel the access when it signs out', async () => {

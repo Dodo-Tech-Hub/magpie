@@ -160,12 +160,38 @@ describe('playlists', () => {
     expect(JSON.parse(items[1].data!).privacy).toBe(privacy === 'public' ? 'public' : 'private');
   });
 
-  it('leaves out a playlist whose videos cannot be read and says so, and still returns the rest', async () => {
+  it('returns a playlist whose videos cannot be read with no data, lists it as partial, and does not mark the kind missing (spec 020)', async () => {
     lists.mockResolvedValue([info('PL1'), info('PL2')]);
     videos.mockRejectedValueOnce(new ApiError('retry')).mockResolvedValueOnce({ videoIds: ['v9'], dead: 0 });
-    const { items, missing } = await youtubeDriver.listOld();
-    expect(items.map((i) => i.itemId)).toEqual(['UC1', 'playlist:PL2']);
-    expect(missing).toEqual(['playlist']);
+    const { items, missing, partial } = await youtubeDriver.listOld();
+    expect(items.map((i) => [i.itemId, i.title, i.thumbnailUrl, i.data === null])).toEqual([
+      ['UC1', 'One', 'u', true],
+      ['playlist:PL1', 'T-PL1', 'https://i.ytimg.com/x.jpg', true],
+      ['playlist:PL2', 'T-PL2', 'https://i.ytimg.com/x.jpg', false],
+    ]);
+    expect(partial).toEqual(['playlist:PL1']);
+    expect(missing).toEqual([]);
+  });
+
+  // Spec 020, SC-006: one playlist at a time was too slow.
+  it('reads the videos of 10 playlists at a time and keeps the playlist order', async () => {
+    lists.mockResolvedValue(Array.from({ length: 24 }, (_, i) => info(`PL${i}`)));
+    let running = 0;
+    let most = 0;
+    videos.mockImplementation(async (_token: string, id: string) => {
+      most = Math.max(most, ++running);
+      // Earlier playlists answer later, so the order cannot come from the answers.
+      await new Promise((resolve) => setTimeout(resolve, 24 - Number(id.slice(2))));
+      running -= 1;
+      return { videoIds: [id], dead: 0 };
+    });
+    const { items } = await youtubeDriver.listOld();
+    expect(most).toBe(10);
+    expect(items.slice(1).map((i) => JSON.parse(i.data!).videoIds[0])).toEqual(Array.from({ length: 24 }, (_, i) => `PL${i}`));
+  });
+
+  it('is a one-account platform (spec 020)', () => {
+    expect(youtubeDriver.oneAccount).toBe(true);
   });
 
   it('leaves out every playlist and says so when the playlist list cannot be read, and still returns the channels', async () => {

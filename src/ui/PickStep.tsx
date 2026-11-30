@@ -5,7 +5,8 @@ import { driverFor, PLATFORMS } from '@/platforms/platforms';
 import { wordsFor } from '@/platforms/wordsFor';
 import { useApp } from '@/state/AppState';
 import type { StoredItem } from '@/store/progressStore';
-import { allowKind, allowOld, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
+import { allowKind, allowOld, cancelSignIn, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
+import { reloadKind, reloadOld } from '@/state/reloadFlow';
 import { timeLeft } from '@/move/pacer';
 import { needAccess, pickedCounter, strings, summary, timeLeftText } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -13,10 +14,12 @@ import { AccessNote } from '@/ui/AccessNote';
 import { ItemRow, rowHeight } from '@/ui/ItemRow';
 import { TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 import { LimitNote } from '@/ui/LimitNote';
+import { ReloadButton } from '@/ui/ReloadButton';
+import { SignInCodeBox } from '@/ui/SignInCodeBox';
 
 type Row =
   | { item: StoredItem }
-  | { heading: string; key: string; kind: string; locked: boolean; count: number; pickable: string[]; allPicked: boolean };
+  | { heading: string; key: string; kind: string; locked: boolean; again: boolean; count: number; pickable: string[]; allPicked: boolean };
 
 const LOCKED_HEIGHT = 130;
 
@@ -44,18 +47,25 @@ export function PickStep() {
     });
 
   const platformName = PLATFORMS.find((p) => p.id === state.platform)?.name ?? '';
+  // Only a platform the app reads through its API has Reload (spec 020, FR-RL-001).
+  const reloadable = PLATFORMS.find((p) => p.id === state.platform)?.section === 'automatic';
   const learnMore = (url: string) =>
     void openLimits(url).then((ok) => {
       if (!ok) dispatch({ type: 'setNotice', notice: strings.couldntOpenPage });
     });
   const onToggle = useCallback(
-    (id: string, picked: boolean) => void togglePick(state, dispatch, [id], picked),
+    (id: string, picked: boolean) => {
+      dispatch({ type: 'setReloadNote', note: null });
+      void togglePick(state, dispatch, [id], picked);
+    },
     [state, dispatch],
   );
 
   const movable = items.filter(isMovable).length;
   const adds = driver.pace?.adds(items.filter(isMovable)) ?? 0;
   const moving = moveState === 'moving';
+  // No Reload or Allow while a move runs, a reload runs, or a sign-in waits (spec 020, FR-RL-006).
+  const busyAny = moving || state.reloading || state.loading || !!state.signingIn;
   const resume = moveState === 'limit' || moveState === 'offline' || moveState === 'auth' || moveState === 'stopped';
   const counts = {
     moved: items.filter((c) => c.status === 'moved').length,
@@ -96,6 +106,8 @@ export function PickStep() {
               key: `h:${k.id}`,
               kind: k.id,
               locked: noAccess(k.id) || oldLocked(k.id),
+              // A kind that needs the old account and already has rows can be read again with its own Allow (spec 020, FR-RL-015).
+              again: !!k.needsOld && items.some((c) => c.kind === k.id) && !noAccess(k.id),
               count: inKind.length,
               pickable: canPick.map((c) => c.itemId),
               allPicked: canPick.length > 0 && canPick.every((c) => c.picked),
@@ -120,28 +132,46 @@ export function PickStep() {
   return (
     <View style={styles.flex}>
       <View style={styles.tools}>
-        <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
-            style={styles.input}
-            value={query}
-            onChangeText={setQuery}
-            placeholder={words.searchPlaceholder}
-            placeholderTextColor={colors.muted}
-            accessibilityLabel={words.searchPlaceholder}
-          />
+        <View style={styles.searchRow}>
+          <View style={styles.search}>
+            <Ionicons name="search" size={18} color={colors.muted} />
+            <TextInput
+              style={styles.input}
+              value={query}
+              onChangeText={(text) => {
+                dispatch({ type: 'setReloadNote', note: null });
+                setQuery(text);
+              }}
+              placeholder={words.searchPlaceholder}
+              placeholderTextColor={colors.muted}
+              accessibilityLabel={words.searchPlaceholder}
+            />
+          </View>
+          {reloadable && (
+            <ReloadButton
+              busy={state.reloading}
+              disabled={moving || state.loading || !!state.signingIn}
+              hint={moving ? strings.reloadWaitHint : strings.reloadHint}
+              onPress={() => {
+                dispatch({ type: 'setReloadNote', note: null });
+                void reloadOld(state, dispatch);
+              }}
+            />
+          )}
         </View>
         <View style={styles.allRow}>
           <Pressable
             style={styles.all}
             accessibilityRole="checkbox"
             accessibilityLabel={strings.all}
-            accessibilityState={{ checked: allPicked }}
-            onPress={() =>
-              void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked)
-            }
+            accessibilityState={{ checked: allPicked, disabled: state.reloading }}
+            disabled={state.reloading}
+            onPress={() => {
+              dispatch({ type: 'setReloadNote', note: null });
+              void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked);
+            }}
           >
-            <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+            <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={state.reloading ? colors.disabled : colors.primary} />
             <Text style={styles.text}>{strings.all}</Text>
           </Pressable>
           <Text style={styles.counter}>
@@ -151,13 +181,19 @@ export function PickStep() {
       </View>
       {/* Only greyed sections are left to show: say that the public list is empty. */}
       {items.length === 0 && rows.length > 0 && <Text style={styles.empty}>{words.noItems}</Text>}
+      {/* A device sign-in for Reload waits for its code to be typed on the platform's page. */}
+      {state.reloading && state.signInCode?.role === 'old' && (
+        <View style={styles.codeBox}>
+          <SignInCodeBox code={state.signInCode} onCancel={cancelSignIn} />
+        </View>
+      )}
       <FlatList
         data={rows}
         keyExtractor={(r) => ('item' in r ? r.item.itemId : r.key)}
         getItemLayout={(_, i) => ({ length: rows[i] ? heightOf(rows[i]) : rowH, offset: offsets[i] ?? 0, index: i })}
         renderItem={({ item: r }) =>
           'item' in r ? (
-            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} onToggle={onToggle} />
+            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} disabled={state.reloading} onToggle={onToggle} />
           ) : (
             <View style={[r.locked ? styles.lockedSection : styles.sectionBox, { height: heightOf(r) }]}>
               <View style={styles.sectionLine}>
@@ -172,16 +208,37 @@ export function PickStep() {
                   <Text style={styles.section}>{r.heading}</Text>
                   {r.count > 0 && <Text style={styles.sectionCount}>{r.count}</Text>}
                 </Pressable>
+                {r.again && (
+                  <Pressable
+                    style={styles.sectionAllow}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${strings.allow} ${r.heading}`}
+                    accessibilityHint={strings.allowAgainHint}
+                    accessibilityState={{ disabled: busyAny }}
+                    disabled={busyAny}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void reloadKind(state, dispatch, r.kind);
+                    }}
+                  >
+                    <Ionicons name="key-outline" size={18} color={colors.text} />
+                    <Text style={styles.sectionCount}>{strings.allow}</Text>
+                  </Pressable>
+                )}
                 {!r.locked && r.pickable.length > 0 && (
                   <Pressable
                     style={styles.sectionAll}
                     accessibilityRole="checkbox"
                     accessibilityLabel={`${strings.all} ${r.heading}`}
-                    accessibilityState={{ checked: r.allPicked }}
-                    onPress={() => void togglePick(state, dispatch, r.pickable, !r.allPicked)}
+                    accessibilityState={{ checked: r.allPicked, disabled: state.reloading }}
+                    disabled={state.reloading}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void togglePick(state, dispatch, r.pickable, !r.allPicked);
+                    }}
                   >
                     <Text style={styles.sectionCount}>{strings.all}</Text>
-                    <Ionicons name={r.allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+                    <Ionicons name={r.allPicked ? 'checkbox' : 'square-outline'} size={24} color={state.reloading ? colors.disabled : colors.primary} />
                   </Pressable>
                 )}
               </View>
@@ -192,7 +249,12 @@ export function PickStep() {
                     style={styles.allow}
                     accessibilityRole="button"
                     accessibilityLabel={`${strings.allow} ${r.heading}`}
-                    onPress={() => void (oldLocked(r.kind) ? allowOld(state, dispatch) : allowKind(state, dispatch, r.kind))}
+                    accessibilityState={{ disabled: state.reloading }}
+                    disabled={state.reloading}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void (oldLocked(r.kind) ? allowOld(state, dispatch) : allowKind(state, dispatch, r.kind));
+                    }}
                   >
                     <Ionicons name="key-outline" size={18} color={colors.text} />
                     <Text style={styles.allowText}>{strings.allow}</Text>
@@ -211,15 +273,27 @@ export function PickStep() {
         {showSummary && <Text style={styles.summary}>{summary(counts)}</Text>}
         {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
         {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
-        {state.notice && state.step === 'pick' && <Text style={styles.error}>{state.notice}</Text>}
+        {state.reloadNote && (
+          <Text style={styles.summary} accessibilityLiveRegion="polite">
+            {state.reloadNote}
+          </Text>
+        )}
+        {state.notice && state.step === 'pick' && (
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {state.notice}
+          </Text>
+        )}
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (
           <Pressable
-            style={[styles.move, (moving || !!state.signingIn) && styles.off]}
+            style={[styles.move, (moving || !!state.signingIn || state.reloading) && styles.off]}
             accessibilityRole="button"
             accessibilityLabel={moveLabel}
-            accessibilityState={{ disabled: moving || !!state.signingIn }}
-            disabled={moving || !!state.signingIn}
-            onPress={() => void startMove(state, dispatch, twoPane)}
+            accessibilityState={{ disabled: moving || !!state.signingIn || state.reloading }}
+            disabled={moving || !!state.signingIn || state.reloading}
+            onPress={() => {
+              dispatch({ type: 'setReloadNote', note: null });
+              void startMove(state, dispatch, twoPane);
+            }}
           >
             <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
             <Text style={styles.moveText}>
@@ -237,7 +311,8 @@ const makeStyles = (c: Colors) =>
     flex: { flex: 1 },
     text: { color: c.text },
     tools: { padding: 12, gap: 8 },
-    search: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
+    searchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+    search: { flex: 1, minWidth: 160, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
     input: { flex: 1, fontSize: 15, color: c.text },
     allRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     all: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET },
@@ -245,6 +320,8 @@ const makeStyles = (c: Colors) =>
     lockedSection: { justifyContent: 'center', gap: 6, opacity: 1 },
     sectionLine: { flexDirection: 'row', alignItems: 'center' },
     sectionRow: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
+    sectionAllow: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
+    codeBox: { paddingHorizontal: 14, paddingBottom: 8 },
     sectionAll: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 12 },
     // The same text style as the section headings on Home.
     section: { color: c.text, fontSize: 18, fontWeight: '600' },

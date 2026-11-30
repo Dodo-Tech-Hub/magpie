@@ -18,9 +18,9 @@ const TAGS: Partial<Record<Status, { text: string; icon: keyof typeof Ionicons.g
 
 // The text of the later row comes from the platform: "Tomorrow" for YouTube.
 // note: the second line of the row, from the platform. Without it the line shows the reason of the outcome.
-type Props = { item: StoredItem; laterLabel: string; height: number; note?: string | null; greyed?: boolean; onToggle: (id: string, picked: boolean) => void };
+type Props = { item: StoredItem; laterLabel: string; height: number; note?: string | null; greyed?: boolean; disabled?: boolean; onToggle: (id: string, picked: boolean) => void };
 
-function Row({ item, laterLabel, height, note, greyed, onToggle }: Props) {
+function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const tag =
@@ -30,7 +30,7 @@ function Row({ item, laterLabel, height, note, greyed, onToggle }: Props) {
   // A picture that cannot be loaded gives the same first-letter circle as no picture.
   const [pictureFailed, setPictureFailed] = useState(false);
   const line = note ?? item.reason;
-  const locked = greyed || item.status === 'already_there' || item.status === 'moved';
+  const locked = greyed || disabled || item.status === 'already_there' || item.status === 'moved';
   return (
     <Pressable
       style={[styles.row, { height }, greyed && styles.greyed]}

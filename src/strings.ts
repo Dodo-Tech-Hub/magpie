@@ -13,6 +13,15 @@ export const strings = {
   allowOtherAccount: 'Use your new account here too.',
   loading: 'Loading your list…',
   loadPartial: "Some items couldn't load. The rest can still move.",
+  reload: 'Reload',
+  reloading: 'Reloading…',
+  reloadHint: 'Reads the list from your old account again.',
+  reloadWaitHint: 'Wait until the move ends.',
+  reloadPartial: "Some items couldn't load. The rest were reloaded.",
+  notYourOld: 'This is not your old account. Sign in to it to reload.',
+  reloadSignsOutNew: "You'll need to sign in to your new account again after this.",
+  goOn: 'Go on',
+  allowAgainHint: 'Signs in to your old account to read these again.',
   copyCode: 'Copy code',
   waitingForYou: 'Waiting for you to allow it in the browser…',
   signInFailed: "Sign-in didn't finish. Try again.",
@@ -74,6 +83,11 @@ export const continueLeft = (n: number) => `Continue: ${n} left`;
 export const continueLabel = (name: string, n: number) => `Continue ${name}, ${n} left`;
 export const aboutLimits = (name: string) => `About ${name} limits`;
 export const learnMoreLabel = (name: string) => `Learn more about ${name} limits`;
+// The line after a reload (spec 020, FR-RL-027). A zero part is left out.
+export const reloaded = (added: number, removed: number) => {
+  const parts = [added > 0 && `${added} new`, removed > 0 && `${removed} gone`].filter(Boolean);
+  return parts.length > 0 ? `Reloaded. ${parts.join(', ')}.` : 'Reloaded. Nothing changed.';
+};
 export const signInTo = (handle: string) => `Sign in to ${handle} to keep going.`;
 export const wrongAccount = (handle: string) => `This one needs ${handle}. Pick that account.`;
 // How long the picked adds take at the pace of the platform (FR-GH-011).

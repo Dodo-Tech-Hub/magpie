@@ -89,7 +89,8 @@ export const blueskyDriver: Driver = {
   },
 
   async canAct(role, accountId) {
-    if (role === 'old') return blueskyStores.hasSession(accountId);
+    // listOld needs the looked-up account in memory. After a restart only a new look-up sets it, so Reload signs in first (spec 020).
+    if (role === 'old') return oldTarget?.did === accountId && (await blueskyStores.hasSession(accountId));
     return (await blueskyStores.getNewDid()) === accountId && (await blueskyStores.hasSession(accountId));
   },
 

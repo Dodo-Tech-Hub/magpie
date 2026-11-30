@@ -1,4 +1,4 @@
-import { initialState, reducer, type State } from '@/state/AppState';
+import { initialState, reducer, type Action, type State } from '@/state/AppState';
 
 const busy: State = {
   ...initialState,
@@ -76,4 +76,32 @@ describe('flow per platform (FR-GH-022)', () => {
     expect(reducer(busy, { type: 'forProgress', progressId: 'p1', action: act }).moveState).toBe('done');
     expect(reducer(busy, { type: 'forProgress', progressId: 'other', action: act })).toBe(busy);
   });
+});
+
+describe('reload fields (spec 020)', () => {
+  it('start as not reloading with no note', () => {
+    expect(initialState.reloading).toBe(false);
+    expect(initialState.reloadNote).toBeNull();
+  });
+
+  it('setReloading and setReloadNote set their fields', () => {
+    expect(reducer(initialState, { type: 'setReloading', reloading: true }).reloading).toBe(true);
+    expect(reducer(initialState, { type: 'setReloadNote', note: 'Reloaded.' }).reloadNote).toBe('Reloaded.');
+  });
+
+  it.each<[string, Action]>([
+    ['setStep', { type: 'setStep', step: 'to' }],
+    ['setOld', { type: 'setOld', account: null, items: [] }],
+    ['startFlow', { type: 'startFlow', platform: 'youtube' }],
+    ['reset', { type: 'reset' }],
+  ])('%s clears the result line', (_n, action) => {
+    expect(reducer({ ...initialState, reloadNote: 'Reloaded.' }, action).reloadNote).toBeNull();
+  });
+
+  it.each<[string, Action]>([['startFlow', { type: 'startFlow', platform: 'youtube' }], ['reset', { type: 'reset' }]])(
+    '%s ends a reload',
+    (_n, action) => {
+      expect(reducer({ ...initialState, reloading: true }, action).reloading).toBe(false);
+    },
+  );
 });

@@ -1,7 +1,10 @@
 import { Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { answerAlert, ch, listMock, nextSignIn } from './helpers';
+import { ApiError } from '@/api/youtube';
+import { listPlaylistVideos } from '@/api/youtubePlaylists';
+import { GoogleSignin } from '../mocks/googleSignin';
+import { answerAlert, ch, listMock, NEW, nextSignIn, OLD } from './helpers';
 import { setWindow } from './window';
 import { channels, headings, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
 
@@ -308,5 +311,110 @@ describe('names on the new account', () => {
     expect(screen.getByText('Moved as Music (2)')).toBeTruthy();
     expect(w.made.map((m) => m.title)).toEqual(['Music (2)']);
     expect(w.made[0].videos).toEqual(vids(2));
+  });
+});
+
+describe('first load when a playlist cannot be read (spec 020 keeps this as it was)', () => {
+  it('leaves that playlist out and says some items could not load', async () => {
+    fill();
+    (listPlaylistVideos as jest.Mock).mockRejectedValueOnce(new ApiError('retry'));
+    await signInOld();
+    expect(screen.queryByRole('checkbox', { name: /^Music(,|$)/ })).toBeNull();
+    expect(row('Jazz')).toBeTruthy();
+    expect(screen.getByText("Some items couldn't load. The rest can still move.")).toBeTruthy();
+  });
+});
+
+describe('Reload keeps saved progress (spec 020)', () => {
+  const LIMIT = "YouTube lets Magpie move only some channels and videos each day. Today's limit is reached.";
+
+  beforeEach(() => answerAlert(jest.spyOn(Alert, 'alert'), 'No'));
+
+  // Alpha moves. Music (30 videos) stops after 10 at the daily limit. Zebra (5 videos) has not started.
+  const stopAtLimit = async () => {
+    w.oldChannels = [ch('a', 'Alpha')];
+    w.oldPlaylists = [
+      { id: 'PL1', title: 'Zebra', videos: vids(5, 'z') },
+      { id: 'PL2', title: 'Music', videos: vids(30) },
+    ];
+    channels(w);
+    w.limitAfterAdds = 10;
+    await signInOld();
+    await fireEvent.press(row('Music'));
+    await fireEvent.press(row('Zebra'));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText('Move 1 channel and 2 playlists'));
+    await screen.findByText(LIMIT);
+  };
+
+  // The old account is the signed-in one again, as after the old sign-in a reload may ask for. Next reads give `old`.
+  const asOld = (oldChannels: ReturnType<typeof ch>[]) => {
+    w.oldChannels = oldChannels;
+    GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: OLD.id } });
+    w.readAs('old');
+    listMock.mockReset();
+    listMock.mockResolvedValueOnce(oldChannels).mockResolvedValue([]);
+  };
+  const reload = async () => {
+    const before = w.order.length;
+    await fireEvent.press(screen.getByRole('button', { name: 'Reload' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Reload' }).props.accessibilityState.disabled).toBe(false));
+    expect(w.order.length).toBe(before);
+  };
+
+  it('keeps Moved, Tomorrow, and a half-copied playlist, and Continue adds only the saved videos 11 to 30 to the same copy', async () => {
+    await stopAtLimit();
+    expect(screen.getByLabelText('Music, 10 of 30 videos')).toBeTruthy();
+    // On the old account: Alpha is unfollowed, Delta is new, and Music gained one video and lost another.
+    w.oldPlaylists[1].videos = ['new1', ...vids(30).slice(2)];
+    asOld([ch('d', 'Delta')]);
+    await reload();
+    expect(await screen.findByText('Reloaded. 1 new.')).toBeTruthy();
+    expect(screen.getByLabelText('Music, 10 of 30 videos')).toBeTruthy();
+    expect(row('Alpha')).toBeTruthy();
+    expect(screen.getByText(/^1 moved/)).toBeTruthy();
+    expect(isPicked('Delta')).toBe(true);
+    expect(isPicked('Music')).toBe(true);
+    // The reload signed the new account out, so Continue asks for it again, then goes on from the saved list, not from the changed old list.
+    w.limitAfterAdds = Infinity;
+    w.readAs('new');
+    GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: NEW.id } });
+    listMock.mockReset();
+    listMock.mockResolvedValue([]);
+    await fireEvent.press(screen.getByLabelText('Continue'));
+    nextSignIn('new');
+    await fireEvent.press(await screen.findByLabelText('Sign in with Google: New account'));
+    await fireEvent.press(await screen.findByRole('button', { name: /^(Move|Continue)/ }));
+    expect(await screen.findByText(/^4 moved/)).toBeTruthy();
+    expect(w.made.filter((m) => m.title === 'Music')).toHaveLength(1);
+    expect(w.made.find((m) => m.title === 'Music')!.videos).toEqual(vids(30));
+  });
+
+  it('keeps an unpicked half-copied playlist unpicked', async () => {
+    await stopAtLimit();
+    await fireEvent.press(row('Music'));
+    asOld([ch('a', 'Alpha')]);
+    await reload();
+    expect(isPicked('Music')).toBe(false);
+    expect(screen.getByLabelText('Music, 10 of 30 videos')).toBeTruthy();
+  });
+
+  it('gives a playlist that has not started its new video count', async () => {
+    await stopAtLimit();
+    expect(screen.getByLabelText('Zebra, 5 videos')).toBeTruthy();
+    w.oldPlaylists[0].videos = vids(8, 'z');
+    asOld([ch('a', 'Alpha')]);
+    await reload();
+    expect(await screen.findByLabelText('Zebra, 8 videos')).toBeTruthy();
+  });
+
+  it('drops a half-copied playlist that is gone from the old account, counts it as gone, and leaves its copy on the new account', async () => {
+    await stopAtLimit();
+    w.oldPlaylists = w.oldPlaylists.filter((p) => p.title !== 'Music');
+    asOld([ch('a', 'Alpha')]);
+    await reload();
+    expect(await screen.findByText('Reloaded. 1 gone.')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /^Music/ })).toBeNull();
+    expect(w.made.find((m) => m.title === 'Music')!.videos).toHaveLength(10);
   });
 });

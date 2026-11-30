@@ -3,10 +3,10 @@ import { Image, Linking, Pressable, StyleSheet, Text, TextInput, View } from 're
 import { Ionicons } from '@expo/vector-icons';
 import type { Words } from '@/platforms/driver';
 import type { AccountInfo } from '@/store/progressStore';
-import * as Clipboard from 'expo-clipboard';
-import { codeLabel, strings } from '@/strings';
+import { strings } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
+import { SignInCodeBox } from '@/ui/SignInCodeBox';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -70,34 +70,7 @@ export function AccountCard({ title, words, hint, account, onSignIn, handleInput
   if (code) {
     return (
       <View style={styles.card}>
-        <View style={styles.flex}>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.code} accessibilityLabel={codeLabel(code.code)}>
-            {code.code}
-          </Text>
-          {code.hint && <Text style={styles.hint}>{code.hint}</Text>}
-          <Text style={styles.hint}>{strings.waitingForYou}</Text>
-          <View style={styles.codeButtons}>
-            <Pressable
-              style={styles.button}
-              accessibilityRole="button"
-              accessibilityLabel={strings.copyCode}
-              onPress={() => void Clipboard.setStringAsync(code.code)}
-            >
-              <Ionicons name="copy-outline" size={18} color={colors.text} />
-              <Text style={styles.buttonText}>{strings.copyCode}</Text>
-            </Pressable>
-            <Pressable
-              style={styles.button}
-              accessibilityRole="button"
-              accessibilityLabel={strings.cancel}
-              onPress={onCancel}
-            >
-              <Ionicons name="close-outline" size={18} color={colors.text} />
-              <Text style={styles.buttonText}>{strings.cancel}</Text>
-            </Pressable>
-          </View>
-        </View>
+        <SignInCodeBox title={title} code={code} onCancel={onCancel} />
       </View>
     );
   }
@@ -168,9 +141,7 @@ const makeStyles = (c: Colors) =>
     signInText: { color: c.onPrimary, fontSize: 15 },
     off: { opacity: 0.4 },
     input: { marginTop: 10, minHeight: TOUCH_TARGET, paddingHorizontal: 10, borderWidth: 1, borderColor: c.border, borderRadius: 8, fontSize: 15, color: c.text },
-    code: { fontSize: 32, fontWeight: '600', letterSpacing: 2, color: c.text, marginTop: 8 },
     agree: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 4, marginTop: 4 },
     agreeText: { fontSize: 12, color: c.muted },
     link: { fontSize: 12, color: c.text, textDecorationLine: 'underline' },
-    codeButtons: { flexDirection: 'row', gap: 8, marginTop: 10 },
   });
