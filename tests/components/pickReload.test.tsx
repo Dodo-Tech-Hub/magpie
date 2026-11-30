@@ -1,9 +1,12 @@
 import { StyleSheet } from 'react-native';
+import { act } from '@testing-library/react-native';
+import { ApiError } from '@/api/youtube';
+import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { GoogleSignin } from '../mocks/googleSignin';
 import { ch, listMock, OLD } from './helpers';
 import { setWindow } from './window';
-import { channels, isPicked, resetYoutube, row, signInOld, youtubeWorld } from './youtubeWorld';
+import { channels, isPicked, resetYoutube, row, signInNew, signInOld, vids, youtubeWorld } from './youtubeWorld';
 
 jest.mock('@/api/youtube', () => ({
   ...jest.requireActual('@/api/youtube'),
@@ -101,5 +104,104 @@ describe('after a tap', () => {
     await screen.findByText('Reloaded. 1 new, 2 gone.');
     expect(screen.getByLabelText('Search channels').props.value).toBe('alp');
     expect(row('Alphabet')).toBeTruthy();
+  });
+});
+
+describe('while it reads', () => {
+  it('shows the busy button, keeps the list, and locks Move, picks, and the All box, but not search', async () => {
+    await openPick();
+    let finish!: (v: unknown) => void;
+    listMock.mockImplementation(() => new Promise((r) => (finish = r)));
+    await fireEvent.press(reloadButton());
+    const busy = await screen.findByRole('button', { name: 'Reloading…' });
+    expect(busy.props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText('Reloading…')).toBeTruthy();
+    expect(row('Alpha').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('checkbox', { name: 'All' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByRole('button', { name: /^Move/ }).props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByLabelText('Search channels'), 'alp');
+    expect(screen.getByLabelText('Search channels').props.value).toBe('alp');
+    await act(async () => finish(w.oldChannels));
+    expect(await screen.findByText('Reloaded. Nothing changed.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload' }).props.accessibilityState.disabled).toBe(false);
+  });
+});
+
+describe('when the read fails', () => {
+  it.each([
+    ['no internet', new ApiError('retry'), "No internet. Try again when you're online."],
+    ['a platform limit', new ApiError('tomorrow'), /Today's limit is reached/],
+    ['any other failure', new ApiError('auth'), "Sign-in didn't finish. Try again."],
+  ])('shows the matching message and leaves the list as it was after %s', async (_name, error, text) => {
+    await openPick();
+    listMock.mockRejectedValue(error);
+    await fireEvent.press(reloadButton());
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.getByText('3 of 3 picked')).toBeTruthy();
+    expect(screen.queryByText(/^Reloaded/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reload' }).props.accessibilityState.disabled).toBe(false);
+  });
+});
+
+describe('when only part of the read works', () => {
+  const PARTIAL = "Some items couldn't load. The rest were reloaded.";
+  const openWithPlaylists = async () => {
+    w.oldChannels = [ch('a', 'Alpha')];
+    w.oldPlaylists = [{ id: 'PL1', title: 'Music', videos: vids(24) }];
+    channels(w);
+    await signInOld();
+    GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: OLD.id } });
+    listMock.mockReset();
+    w.readAs('old');
+  };
+
+  it('keeps a playlist\'s saved videos when its videos fail, still updates its name, and says so', async () => {
+    await openWithPlaylists();
+    listMock.mockResolvedValue([ch('a', 'Alpha')]);
+    w.oldPlaylists = [{ id: 'PL1', title: 'Music 2', videos: vids(40) }];
+    (listPlaylistVideos as jest.Mock).mockRejectedValueOnce(new ApiError('retry'));
+    await fireEvent.press(reloadButton());
+    expect(await screen.findByText(PARTIAL)).toBeTruthy();
+    expect(screen.getByLabelText('Music 2, 24 videos')).toBeTruthy();
+    expect(screen.queryByText(/^Reloaded/)).toBeNull();
+  });
+
+  it('keeps the playlists when the playlist list fails, and still reloads the channels', async () => {
+    await openWithPlaylists();
+    listMock.mockResolvedValue([ch('a', 'Alpha'), ch('b', 'Beta')]);
+    (listMyPlaylists as jest.Mock).mockReset().mockRejectedValue(new ApiError('retry'));
+    await fireEvent.press(reloadButton());
+    expect(await screen.findByText(PARTIAL)).toBeTruthy();
+    expect(row('Beta')).toBeTruthy();
+    expect(screen.getByLabelText('Music, 24 videos')).toBeTruthy();
+  });
+});
+
+describe('when the old account has nothing left', () => {
+  it('shows the empty message and no Move button when nothing was moved', async () => {
+    await openPick();
+    w.oldChannels = [];
+    await fireEvent.press(reloadButton());
+    expect(await screen.findByText('Reloaded. 3 gone.')).toBeTruthy();
+    expect(screen.getByText("This account doesn't follow any channels yet")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Move/ })).toBeNull();
+  });
+
+  it('keeps rows that were moved and removes the rest', async () => {
+    w.oldChannels = [ch('a', 'Alpha'), ch('b', 'Beta')];
+    channels(w);
+    await signInOld();
+    await fireEvent.press(row('Beta'));
+    await signInNew();
+    await fireEvent.press(screen.getByLabelText('Move 1 channel'));
+    await screen.findByText(/^1 moved/);
+    GoogleSignin.getCurrentUser.mockReturnValue({ user: { id: OLD.id } });
+    listMock.mockReset();
+    listMock.mockResolvedValue([]);
+    w.oldChannels = [];
+    await fireEvent.press(reloadButton());
+    expect(await screen.findByText('Reloaded. 1 gone.')).toBeTruthy();
+    expect(row('Alpha')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /^Beta/ })).toBeNull();
   });
 });

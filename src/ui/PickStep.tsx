@@ -159,7 +159,8 @@ export function PickStep() {
             style={styles.all}
             accessibilityRole="checkbox"
             accessibilityLabel={strings.all}
-            accessibilityState={{ checked: allPicked }}
+            accessibilityState={{ checked: allPicked, disabled: state.reloading }}
+            disabled={state.reloading}
             onPress={() => {
               dispatch({ type: 'setReloadNote', note: null });
               void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked);
@@ -181,7 +182,7 @@ export function PickStep() {
         getItemLayout={(_, i) => ({ length: rows[i] ? heightOf(rows[i]) : rowH, offset: offsets[i] ?? 0, index: i })}
         renderItem={({ item: r }) =>
           'item' in r ? (
-            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} onToggle={onToggle} />
+            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} disabled={state.reloading} onToggle={onToggle} />
           ) : (
             <View style={[r.locked ? styles.lockedSection : styles.sectionBox, { height: heightOf(r) }]}>
               <View style={styles.sectionLine}>
@@ -201,7 +202,8 @@ export function PickStep() {
                     style={styles.sectionAll}
                     accessibilityRole="checkbox"
                     accessibilityLabel={`${strings.all} ${r.heading}`}
-                    accessibilityState={{ checked: r.allPicked }}
+                    accessibilityState={{ checked: r.allPicked, disabled: state.reloading }}
+                    disabled={state.reloading}
                     onPress={() => {
                       dispatch({ type: 'setReloadNote', note: null });
                       void togglePick(state, dispatch, r.pickable, !r.allPicked);
@@ -219,6 +221,8 @@ export function PickStep() {
                     style={styles.allow}
                     accessibilityRole="button"
                     accessibilityLabel={`${strings.allow} ${r.heading}`}
+                    accessibilityState={{ disabled: state.reloading }}
+                    disabled={state.reloading}
                     onPress={() => {
                       dispatch({ type: 'setReloadNote', note: null });
                       void (oldLocked(r.kind) ? allowOld(state, dispatch) : allowKind(state, dispatch, r.kind));
@@ -249,11 +253,11 @@ export function PickStep() {
         {state.notice && state.step === 'pick' && <Text style={styles.error}>{state.notice}</Text>}
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (
           <Pressable
-            style={[styles.move, (moving || !!state.signingIn) && styles.off]}
+            style={[styles.move, (moving || !!state.signingIn || state.reloading) && styles.off]}
             accessibilityRole="button"
             accessibilityLabel={moveLabel}
-            accessibilityState={{ disabled: moving || !!state.signingIn }}
-            disabled={moving || !!state.signingIn}
+            accessibilityState={{ disabled: moving || !!state.signingIn || state.reloading }}
+            disabled={moving || !!state.signingIn || state.reloading}
             onPress={() => {
               dispatch({ type: 'setReloadNote', note: null });
               void startMove(state, dispatch, twoPane);
