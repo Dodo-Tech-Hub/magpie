@@ -151,7 +151,7 @@ export function PickStep() {
             <ReloadButton
               busy={state.reloading}
               disabled={moving || !!state.signingIn}
-              hint={strings.reloadHint}
+              hint={moving ? strings.reloadWaitHint : strings.reloadHint}
               onPress={() => {
                 dispatch({ type: 'setReloadNote', note: null });
                 void reloadOld(state, dispatch);

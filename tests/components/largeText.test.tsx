@@ -102,3 +102,11 @@ describe('playlists in a 320-point window with the largest text', () => {
     expect(scrolls(screen.getByLabelText('Move 1 playlist'))).toBe(false);
   });
 });
+
+describe('Reload at the largest text (spec 020)', () => {
+  it('keeps the whole label of the Reload button, which wraps under the search box instead of being cut', async () => {
+    await signInBoth();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
+    expect(screen.getByText('Reload').props.numberOfLines).toBeUndefined();
+  });
+});

@@ -8,6 +8,7 @@ import type { NewItem, StoredItem } from '@/store/progressStore';
 // does not look right is left out (constitution III.8).
 const PAGE = 100;
 const PROFILE_BATCH = 25;
+// ponytail: Bluesky reads stop at 50,000 items, rows past that count as gone on Reload; throw at the cap if an account that large appears
 const MAX_PAGES = 500; // 50,000 items. A guard against a server that never stops giving a cursor.
 const AT_URI = /^at:\/\/did:plc:[a-z2-7]{24}\/[A-Za-z.]+\/[A-Za-z0-9._~:@!$&'()*+,;=-]+$/;
 const BAD = () => new Error('Bluesky answered with something unexpected');

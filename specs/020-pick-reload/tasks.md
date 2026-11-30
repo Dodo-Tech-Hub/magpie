@@ -159,11 +159,11 @@ description: "Task list for Reload the Pick List"
 
 ### Tests for User Story 5
 
-- [ ] T038 [P] [US5] Extend `tests/components/pickReload.test.tsx`: while `moveState === 'moving'`, Reload has `accessibilityState.disabled` true and the hint "Wait until the move ends.", and pressing it calls no `listOld` (FR-RL-006); with `moveState` `limit`, `offline`, `auth`, `stopped`, or `done`, Reload is enabled with the normal hint (FR-RL-007); while a sign-in waits on From or To (`signingIn` set), and while a Bluesky "Allow" sign-in waits on Pick, Reload is disabled; while a reload runs, Move is disabled and pressing it starts no move (US5 scenario 3).
+- [X] T038 [P] [US5] Extend `tests/components/pickReload.test.tsx`: while `moveState === 'moving'`, Reload has `accessibilityState.disabled` true and the hint "Wait until the move ends.", and pressing it calls no `listOld` (FR-RL-006); with `moveState` `limit`, `offline`, `auth`, `stopped`, or `done`, Reload is enabled with the normal hint (FR-RL-007); while a sign-in waits on From or To (`signingIn` set), and while a Bluesky "Allow" sign-in waits on Pick, Reload is disabled; while a reload runs, Move is disabled and pressing it starts no move (US5 scenario 3).
 
 ### Implementation for User Story 5
 
-- [ ] T039 [US5] Update `src/ui/PickStep.tsx`: pass `disabled={state.reloading || moving || !!state.signingIn}` and `hint={moving ? strings.reloadWaitHint : strings.reloadHint}` to `ReloadButton`. Run `npm test`. Commit as `feat(pick): lock Reload during a move`.
+- [X] T039 [US5] Update `src/ui/PickStep.tsx`: pass `disabled={state.reloading || moving || !!state.signingIn}` and `hint={moving ? strings.reloadWaitHint : strings.reloadHint}` to `ReloadButton`. Run `npm test`. Commit as `feat(pick): lock Reload during a move`.
 
 **Checkpoint**: All five stories work on their own.
 
@@ -171,10 +171,10 @@ description: "Task list for Reload the Pick List"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Extend `tests/components/pickReload.test.tsx` for layout (Principle VI, FR-RL-031, FR-RL-032) with the helpers in `tests/components/window.ts`: at Compact (360 points) and Medium (700 points) the button is in the Pick tool row; at 320 points with `fontScale` 2 the label "Reload" is not cut (no `numberOfLines` on it) and the row wraps; at Expanded (900 points) the button is inside `pane-pick`; a window change during a pending reload keeps the same `PickStep` (search text kept) and `listOld` is called once; going to To during a pending reload, letting the read finish, and coming back to Pick shows the new rows and the result line (spec Edge Cases).
-- [ ] T041 [P] Extend `tests/components/largeText.test.tsx` if it lists Pick controls: add the Reload button to its checks.
-- [ ] T042 Check the Bluesky known limit: add `// ponytail: Bluesky reads stop at 50,000 items, rows past that count as gone on Reload; throw at the cap if an account that large appears` above `MAX_PAGES` in `src/api/bluesky.ts` (research R4).
-- [ ] T043 Run `npm test`, `npm run typecheck`, and `npm run lint`. All pass. Run `npm audit` and confirm no high or critical issue (no dependency was added).
+- [X] T040 [P] Extend `tests/components/pickReload.test.tsx` for layout (Principle VI, FR-RL-031, FR-RL-032) with the helpers in `tests/components/window.ts`: at Compact (360 points) and Medium (700 points) the button is in the Pick tool row; at 320 points with `fontScale` 2 the label "Reload" is not cut (no `numberOfLines` on it) and the row wraps; at Expanded (900 points) the button is inside `pane-pick`; a window change during a pending reload keeps the same `PickStep` (search text kept) and `listOld` is called once; going to To during a pending reload, letting the read finish, and coming back to Pick shows the new rows and the result line (spec Edge Cases).
+- [X] T041 [P] Extend `tests/components/largeText.test.tsx` if it lists Pick controls: add the Reload button to its checks.
+- [X] T042 Check the Bluesky known limit: add `// ponytail: Bluesky reads stop at 50,000 items, rows past that count as gone on Reload; throw at the cap if an account that large appears` above `MAX_PAGES` in `src/api/bluesky.ts` (research R4).
+- [X] T043 Run `npm test`, `npm run typecheck`, and `npm run lint`. All pass. Run `npm audit` and confirm no high or critical issue (no dependency was added).
 - [ ] T044 Run the device checks in `specs/020-pick-reload/quickstart.md` on Android, including the SC-006 speed check (about 500 items under 10 seconds), (local build, `npx expo run:android`) and record the result of each in this file under "Device check results". If a check cannot run (for example no second test account), write why.
 - [ ] T045 Commit any polish as `test(pick): cover Reload layout and large text`. Push the branch and update PR #61's description.
 
@@ -252,4 +252,4 @@ T032 tests/components/moveFlow.test.tsx (one-account warning)
 
 ## Device check results
 
-Not run yet.
+Not run. This work ran in a cloud container with no Android phone, emulator, or test accounts, so none of the six device checks in `quickstart.md` (including the SC-006 speed check) could run. The automated checks cover the same behavior with the platforms mocked: 955 tests, typecheck, and lint pass, and `npm audit` shows the same 28 moderate findings as before this work, none high or critical. Run the device checks on a build machine with `npx expo run:android` before release.
