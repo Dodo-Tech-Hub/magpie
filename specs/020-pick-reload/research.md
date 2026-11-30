@@ -91,4 +91,5 @@ Decisions for [plan.md](plan.md). Each one names the spec requirement it serves.
 ## R11. Read cost and speed (SC-006, platform sections)
 
 - **Decision**: no new requests beyond today's `listOld` and `checkNew`. Reload costs what the first load costs (YouTube about 31 units for 500 channels and 10 playlists of 100 videos). The merge is one transaction of at most a few thousand short statements; on the SQLite mock and on device this is well under a second for 500 items, so SC-006 (500 items under 10 seconds) is bound by the network read, as today.
+- **Update after the device check**: on the AVD, reading one playlist at a time and writing every saved row were too slow for SC-006. The YouTube driver now reads the videos of 10 playlists at a time (same requests and quota), and the merge writes only rows whose title, picture, or data changed.
 - `// ponytail: one statement per row inside one transaction; batch into multi-row statements if a merge of many thousand items is slow on low-end phones`.

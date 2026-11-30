@@ -163,23 +163,28 @@ export async function mergeItems(
       found = false;
       return;
     }
+    type Saved = { item_id: string; kind: string; status: string; title: string; thumbnail_url: string | null; data: string | null };
     const have = new Map(
-      (await db.getAllAsync<{ item_id: string; kind: string; status: string }>(
-        'SELECT item_id, kind, status FROM progress_item WHERE progress_id = ?',
+      (await db.getAllAsync<Saved>(
+        'SELECT item_id, kind, status, title, thumbnail_url, data FROM progress_item WHERE progress_id = ?',
         [progressId],
       ))
         .filter((r) => covered.has(r.kind))
-        .map((r) => [r.item_id, r.status] as const),
+        .map((r) => [r.item_id, r] as const),
     );
     const seen = new Set<string>();
     for (const c of fresh.filter((f) => covered.has(f.kind))) {
       seen.add(c.itemId);
-      if (have.has(c.itemId)) {
-        await db.runAsync(
-          'UPDATE progress_item SET title = ?, thumbnail_url = ?, updated_at = ? WHERE progress_id = ? AND item_id = ?',
-          [c.title, c.thumbnailUrl, t, progressId, c.itemId],
-        );
-        if (!failed.has(c.itemId)) {
+      const saved = have.get(c.itemId);
+      if (saved) {
+        // Only changed rows are written: one write for every saved row made a reload slow on a phone (SC-006).
+        if (saved.title !== c.title || saved.thumbnail_url !== c.thumbnailUrl) {
+          await db.runAsync(
+            'UPDATE progress_item SET title = ?, thumbnail_url = ?, updated_at = ? WHERE progress_id = ? AND item_id = ?',
+            [c.title, c.thumbnailUrl, t, progressId, c.itemId],
+          );
+        }
+        if (!failed.has(c.itemId) && saved.data !== c.data) {
           await db.runAsync(
             `UPDATE progress_item SET data = ? WHERE progress_id = ? AND item_id = ? AND work IS NULL AND status IN ('waiting','later')`,
             [c.data, progressId, c.itemId],
@@ -197,7 +202,7 @@ export async function mergeItems(
     // A row that is gone from the old account goes too, unless it is Moved, Already there, or left in moving by a crash.
     // ponytail: one statement per row inside one transaction; batch into multi-row statements if a merge of many thousand items is slow on low-end phones
     // A half-copied playlist (work set) that is gone from the old account goes too. Its half copy stays on the new account (spec 020, Merge rules; spec 019).
-    for (const [id, status] of have) {
+    for (const [id, { status }] of have) {
       if (seen.has(id) || !['waiting', 'later', 'couldnt_move'].includes(status)) continue;
       await db.runAsync('DELETE FROM progress_item WHERE progress_id = ? AND item_id = ?', [progressId, id]);
       removed += 1;

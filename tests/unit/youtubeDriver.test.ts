@@ -173,6 +173,23 @@ describe('playlists', () => {
     expect(missing).toEqual([]);
   });
 
+  // Spec 020, SC-006: one playlist at a time was too slow.
+  it('reads the videos of 10 playlists at a time and keeps the playlist order', async () => {
+    lists.mockResolvedValue(Array.from({ length: 24 }, (_, i) => info(`PL${i}`)));
+    let running = 0;
+    let most = 0;
+    videos.mockImplementation(async (_token: string, id: string) => {
+      most = Math.max(most, ++running);
+      // Earlier playlists answer later, so the order cannot come from the answers.
+      await new Promise((resolve) => setTimeout(resolve, 24 - Number(id.slice(2))));
+      running -= 1;
+      return { videoIds: [id], dead: 0 };
+    });
+    const { items } = await youtubeDriver.listOld();
+    expect(most).toBe(10);
+    expect(items.slice(1).map((i) => JSON.parse(i.data!).videoIds[0])).toEqual(Array.from({ length: 24 }, (_, i) => `PL${i}`));
+  });
+
   it('is a one-account platform (spec 020)', () => {
     expect(youtubeDriver.oneAccount).toBe(true);
   });

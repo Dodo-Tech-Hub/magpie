@@ -1,5 +1,5 @@
 import { ApiError, listMySubscriptions, subscribe } from '@/api/youtube';
-import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
+import { listMyPlaylists, listPlaylistVideos, type Playlist } from '@/api/youtubePlaylists';
 import { getAccessToken, signedInAccountId, signIn, signOut } from '@/auth/google';
 import { nextQuotaReset } from '@/move/quotaReset';
 import { DriverError, type Driver, type Outcome } from '@/platforms/driver';
@@ -37,6 +37,8 @@ async function readAll() {
   }
 }
 
+const PLAYLISTS_AT_ONCE = 10;
+
 // Every playlist the old account made, with its videos saved as a snapshot (spec 019, research R1).
 // A playlist whose videos cannot be read is returned with no data and listed as partial, so Reload keeps what it saved (spec 020).
 // When the list of playlists cannot be read, the kind is counted as failed, so the channels still move.
@@ -46,23 +48,27 @@ async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean; par
   let failed = false;
   try {
     const token = await getAccessToken();
-    // ponytail: one playlist at a time, read 3 at a time if Pick loads slowly for users with many big playlists
-    for (const p of await listMyPlaylists(token)) {
+    const read = async (p: Playlist): Promise<NewItem> => {
       const itemId = `playlist:${p.id}`;
       try {
         const { videoIds, dead } = await listPlaylistVideos(token, p.id);
         const privacy = p.privacy === 'public' || p.privacy === 'unlisted' ? p.privacy : 'private';
-        items.push({
+        return {
           itemId,
           kind: 'playlist',
           title: p.title,
           thumbnailUrl: p.thumbnailUrl,
           data: JSON.stringify({ description: p.description, privacy, videoIds, dead }),
-        });
+        };
       } catch {
-        items.push({ itemId, kind: 'playlist', title: p.title, thumbnailUrl: p.thumbnailUrl, data: null });
         partial.push(itemId);
+        return { itemId, kind: 'playlist', title: p.title, thumbnailUrl: p.thumbnailUrl, data: null };
       }
+    };
+    const lists = await listMyPlaylists(token);
+    // ponytail: fixed groups, so one big playlist holds up its group; use a worker pool if Pick still loads slowly
+    for (let i = 0; i < lists.length; i += PLAYLISTS_AT_ONCE) {
+      items.push(...(await Promise.all(lists.slice(i, i + PLAYLISTS_AT_ONCE).map(read))));
     }
   } catch {
     failed = true;
