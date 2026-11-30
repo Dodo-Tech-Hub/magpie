@@ -171,7 +171,7 @@ export function PickStep() {
               void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked);
             }}
           >
-            <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+            <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={state.reloading ? colors.disabled : colors.primary} />
             <Text style={styles.text}>{strings.all}</Text>
           </Pressable>
           <Text style={styles.counter}>
@@ -238,7 +238,7 @@ export function PickStep() {
                     }}
                   >
                     <Text style={styles.sectionCount}>{strings.all}</Text>
-                    <Ionicons name={r.allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
+                    <Ionicons name={r.allPicked ? 'checkbox' : 'square-outline'} size={24} color={state.reloading ? colors.disabled : colors.primary} />
                   </Pressable>
                 )}
               </View>
