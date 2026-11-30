@@ -252,4 +252,16 @@ T032 tests/components/moveFlow.test.tsx (one-account warning)
 
 ## Device check results
 
-Not run. This work ran in a cloud container with no Android phone, emulator, or test accounts, so none of the six device checks in `quickstart.md` (including the SC-006 speed check) could run. The automated checks cover the same behavior with the platforms mocked: 955 tests, typecheck, and lint pass, and `npm audit` shows the same 28 moderate findings as before this work, none high or critical. Run the device checks on a build machine with `npx expo run:android` before release.
+Run on 2026-11-30 on the `Pixel_6_API_33` AVD with a local debug build (`npx expo run:android`) and YouTube test accounts. The old account had 181 items (142 channels and 39 playlists). T044 stays open because checks 1, 4 (Bluesky part), and 6 are not complete or did not pass.
+
+| Check | Result |
+| --- | --- |
+| 1 New and gone | Not run. It is written for GitHub, and only the YouTube accounts were signed in. |
+| 2 Saved progress safe | Partly passed. A copy of a 27-video playlist stopped at 7 videos in airplane mode. After a reload with the old-account sign-in, the row still showed "7 of 27 videos" and stayed picked, Moved rows stayed Moved, and the pause stayed. After the new-account sign-in, Continue finished the copy (the app reported 1 video that could not be added). Not run: adding a video and unsubscribing on the old account, and a check on YouTube that the copy used the same playlist. |
+| 3 States | Passed. In airplane mode the list stayed and "No internet. Try again when you're online." showed. During a reload the button showed "Reloading…" with a spinner, and taps on the row checkbox and both "All" checkboxes changed nothing. The "All" checkboxes do not look dimmed while locked. |
+| 4 Sign-in only when needed | Failed, then passed after the fix in `d57045e` (YouTube). When the new account was signed in and the wrong account was picked, the "This is not your old account" message did not show, because the sign-out of the new account cleared it. After the fix it showed. The warning's Cancel changed nothing, and a reload while the old account was signed in asked for no sign-in. The GitHub and Bluesky steps were not run. |
+| 5 No reload during a move | Passed on screen. Reload was dimmed and a tap did nothing. TalkBack was not tested. |
+| 6 Speed (SC-006) | Failed. One timed reload of 181 items took 34 to 45 seconds, and the target is about 500 items under 10 seconds. The likely cause, not profiled, is that `readPlaylists` in `src/platforms/youtubeDriver.ts` reads the playlists one at a time. |
+| 7 Layout | Passed. At font scale 2.0 the button kept its label, and after a rotation during a reload the reload finished once and showed its result. A font size change restarts the app to Home, so the size was set before the reload started. |
+
+Automated checks after the fix: 957 tests, typecheck, and lint pass. `npm audit` was last run before the device checks, with 28 moderate findings and none high or critical.
