@@ -6,6 +6,7 @@ import { wordsFor } from '@/platforms/wordsFor';
 import { useApp } from '@/state/AppState';
 import type { StoredItem } from '@/store/progressStore';
 import { allowKind, allowOld, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
+import { reloadOld } from '@/state/reloadFlow';
 import { timeLeft } from '@/move/pacer';
 import { needAccess, pickedCounter, strings, summary, timeLeftText } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -13,6 +14,7 @@ import { AccessNote } from '@/ui/AccessNote';
 import { ItemRow, rowHeight } from '@/ui/ItemRow';
 import { TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 import { LimitNote } from '@/ui/LimitNote';
+import { ReloadButton } from '@/ui/ReloadButton';
 
 type Row =
   | { item: StoredItem }
@@ -44,12 +46,17 @@ export function PickStep() {
     });
 
   const platformName = PLATFORMS.find((p) => p.id === state.platform)?.name ?? '';
+  // Only a platform the app reads through its API has Reload (spec 020, FR-RL-001).
+  const reloadable = PLATFORMS.find((p) => p.id === state.platform)?.section === 'automatic';
   const learnMore = (url: string) =>
     void openLimits(url).then((ok) => {
       if (!ok) dispatch({ type: 'setNotice', notice: strings.couldntOpenPage });
     });
   const onToggle = useCallback(
-    (id: string, picked: boolean) => void togglePick(state, dispatch, [id], picked),
+    (id: string, picked: boolean) => {
+      dispatch({ type: 'setReloadNote', note: null });
+      void togglePick(state, dispatch, [id], picked);
+    },
     [state, dispatch],
   );
 
@@ -120,16 +127,32 @@ export function PickStep() {
   return (
     <View style={styles.flex}>
       <View style={styles.tools}>
-        <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
-            style={styles.input}
-            value={query}
-            onChangeText={setQuery}
-            placeholder={words.searchPlaceholder}
-            placeholderTextColor={colors.muted}
-            accessibilityLabel={words.searchPlaceholder}
-          />
+        <View style={styles.searchRow}>
+          <View style={styles.search}>
+            <Ionicons name="search" size={18} color={colors.muted} />
+            <TextInput
+              style={styles.input}
+              value={query}
+              onChangeText={(text) => {
+                dispatch({ type: 'setReloadNote', note: null });
+                setQuery(text);
+              }}
+              placeholder={words.searchPlaceholder}
+              placeholderTextColor={colors.muted}
+              accessibilityLabel={words.searchPlaceholder}
+            />
+          </View>
+          {reloadable && (
+            <ReloadButton
+              busy={state.reloading}
+              disabled={moving || !!state.signingIn}
+              hint={strings.reloadHint}
+              onPress={() => {
+                dispatch({ type: 'setReloadNote', note: null });
+                void reloadOld(state, dispatch);
+              }}
+            />
+          )}
         </View>
         <View style={styles.allRow}>
           <Pressable
@@ -137,9 +160,10 @@ export function PickStep() {
             accessibilityRole="checkbox"
             accessibilityLabel={strings.all}
             accessibilityState={{ checked: allPicked }}
-            onPress={() =>
-              void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked)
-            }
+            onPress={() => {
+              dispatch({ type: 'setReloadNote', note: null });
+              void togglePick(state, dispatch, shownPickable.map((c) => c.itemId), !allPicked);
+            }}
           >
             <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
             <Text style={styles.text}>{strings.all}</Text>
@@ -178,7 +202,10 @@ export function PickStep() {
                     accessibilityRole="checkbox"
                     accessibilityLabel={`${strings.all} ${r.heading}`}
                     accessibilityState={{ checked: r.allPicked }}
-                    onPress={() => void togglePick(state, dispatch, r.pickable, !r.allPicked)}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void togglePick(state, dispatch, r.pickable, !r.allPicked);
+                    }}
                   >
                     <Text style={styles.sectionCount}>{strings.all}</Text>
                     <Ionicons name={r.allPicked ? 'checkbox' : 'square-outline'} size={24} color={colors.primary} />
@@ -192,7 +219,10 @@ export function PickStep() {
                     style={styles.allow}
                     accessibilityRole="button"
                     accessibilityLabel={`${strings.allow} ${r.heading}`}
-                    onPress={() => void (oldLocked(r.kind) ? allowOld(state, dispatch) : allowKind(state, dispatch, r.kind))}
+                    onPress={() => {
+                      dispatch({ type: 'setReloadNote', note: null });
+                      void (oldLocked(r.kind) ? allowOld(state, dispatch) : allowKind(state, dispatch, r.kind));
+                    }}
                   >
                     <Ionicons name="key-outline" size={18} color={colors.text} />
                     <Text style={styles.allowText}>{strings.allow}</Text>
@@ -211,6 +241,11 @@ export function PickStep() {
         {showSummary && <Text style={styles.summary}>{summary(counts)}</Text>}
         {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
         {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
+        {state.reloadNote && (
+          <Text style={styles.summary} accessibilityLiveRegion="polite">
+            {state.reloadNote}
+          </Text>
+        )}
         {state.notice && state.step === 'pick' && <Text style={styles.error}>{state.notice}</Text>}
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (
           <Pressable
@@ -219,7 +254,10 @@ export function PickStep() {
             accessibilityLabel={moveLabel}
             accessibilityState={{ disabled: moving || !!state.signingIn }}
             disabled={moving || !!state.signingIn}
-            onPress={() => void startMove(state, dispatch, twoPane)}
+            onPress={() => {
+              dispatch({ type: 'setReloadNote', note: null });
+              void startMove(state, dispatch, twoPane);
+            }}
           >
             <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
             <Text style={styles.moveText}>
@@ -237,7 +275,8 @@ const makeStyles = (c: Colors) =>
     flex: { flex: 1 },
     text: { color: c.text },
     tools: { padding: 12, gap: 8 },
-    search: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
+    searchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+    search: { flex: 1, minWidth: 160, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
     input: { flex: 1, fontSize: 15, color: c.text },
     allRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     all: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET },

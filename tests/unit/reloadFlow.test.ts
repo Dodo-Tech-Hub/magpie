@@ -1,0 +1,157 @@
+import { patchDriver } from '../components/patchDriver';
+import { blueskyDriver } from '@/platforms/blueskyDriver';
+import { youtubeDriver } from '@/platforms/youtubeDriver';
+import { initialState, reducer, type Action, type State } from '@/state/AppState';
+import { reloadOld } from '@/state/reloadFlow';
+import {
+  closeStore,
+  findProgressForPair,
+  getItems,
+  getOrCreateProgress,
+  initStore,
+  saveItems,
+  type NewItem,
+} from '@/store/progressStore';
+
+const OLD = { id: 'old-id', handle: 'old@x.com', name: 'Old', photoUrl: null };
+const NEW = { id: 'new-id', handle: 'new@x.com', name: 'New', photoUrl: null };
+const channel = (id: string, title = id): NewItem => ({ itemId: id, kind: 'channel', title, thumbnailUrl: null, data: null });
+const playlist = (id: string, data: string | null = '{"v":1}'): NewItem => ({ itemId: id, kind: 'playlist', title: id, thumbnailUrl: null, data });
+
+let youtube: ReturnType<typeof patchDriver>;
+let listOld: jest.Mock;
+let signIn: jest.Mock;
+let canAct: jest.Mock;
+let checkNew: jest.Mock;
+
+// Runs reloadOld against a real store and a real reducer, and returns the state the screen would show.
+async function reload(seed: NewItem[], opts: { withNew?: boolean; state?: Partial<State> } = {}) {
+  const progressId = await getOrCreateProgress('youtube', OLD, opts.withNew ? NEW : null);
+  await saveItems(progressId, seed);
+  let s: State = {
+    ...initialState,
+    platform: 'youtube',
+    flowPlatform: 'youtube',
+    step: 'pick',
+    oldAccount: OLD,
+    newAccount: opts.withNew ? NEW : null,
+    progressId,
+    items: await getItems(progressId),
+    ...opts.state,
+  };
+  const start = s;
+  const dispatch = (a: Action) => {
+    s = reducer(s, a);
+  };
+  await reloadOld(start, dispatch);
+  return { progressId, state: s, start, dispatch };
+}
+
+beforeEach(async () => {
+  await closeStore();
+  await initStore();
+  youtube = patchDriver(youtubeDriver);
+  listOld = jest.fn();
+  signIn = jest.fn();
+  canAct = jest.fn(async () => true);
+  checkNew = jest.fn(async () => []);
+  youtube.apply({ listOld, signIn, canAct, checkNew, granted: async () => ['channel', 'playlist'], signOut: jest.fn(async () => undefined) });
+});
+afterEach(() => youtube.restore());
+
+describe('Reload when the app can read the old account now', () => {
+  it('reads without a sign-in, merges, and says how many are new and gone', async () => {
+    listOld.mockResolvedValue({ items: [channel('a', 'A2'), channel('b'), channel('c'), channel('x'), channel('y')], missing: [] });
+    const { state, progressId } = await reload([channel('a'), channel('b'), channel('c'), channel('d')]);
+    expect(signIn).not.toHaveBeenCalled();
+    expect(listOld).toHaveBeenCalledTimes(1);
+    expect(state.reloadNote).toBe('Reloaded. 2 new, 1 gone.');
+    expect((await getItems(progressId)).map((c) => c.itemId).sort()).toEqual(['a', 'b', 'c', 'x', 'y']);
+    expect(state.items.find((c) => c.itemId === 'a')?.title).toBe('A2');
+    expect(state.reloading).toBe(false);
+  });
+
+  it('says nothing changed when the list is the same', async () => {
+    listOld.mockResolvedValue({ items: [channel('a')], missing: [] });
+    expect((await reload([channel('a')])).state.reloadNote).toBe('Reloaded. Nothing changed.');
+  });
+
+  it('picks new items by the kind default: channels picked, playlists not (FR-RL-018)', async () => {
+    listOld.mockResolvedValue({ items: [channel('c1'), playlist('p1')], missing: [] });
+    const { state } = await reload([]);
+    expect(state.items.find((c) => c.itemId === 'c1')).toMatchObject({ picked: true, status: 'waiting' });
+    expect(state.items.find((c) => c.itemId === 'p1')).toMatchObject({ picked: false, status: 'waiting' });
+  });
+
+  it('does not pick a new item of a kind the new account has no access for', async () => {
+    youtube.apply({ granted: async () => ['playlist'] });
+    listOld.mockResolvedValue({ items: [channel('c1')], missing: [] });
+    const { state } = await reload([], { withNew: true, state: { granted: ['playlist'] } });
+    expect(state.items.find((c) => c.itemId === 'c1')?.picked).toBe(false);
+  });
+
+  it('marks a new item the new account already has as Already there, and still counts it as new', async () => {
+    checkNew.mockResolvedValue(['c1']);
+    listOld.mockResolvedValue({ items: [channel('c1'), channel('c2')], missing: [] });
+    const { state } = await reload([], { withNew: true });
+    expect(state.items.find((c) => c.itemId === 'c1')).toMatchObject({ status: 'already_there', picked: false });
+    expect(state.items.find((c) => c.itemId === 'c2')?.status).toBe('waiting');
+    expect(state.reloadNote).toBe('Reloaded. 2 new.');
+  });
+
+  it('keeps the move state, the accounts, and the progress, and makes no new progress (FR-RL-025)', async () => {
+    listOld.mockResolvedValue({ items: [channel('a')], missing: [] });
+    const { state, start, progressId } = await reload([channel('a')], { withNew: true, state: { moveState: 'limit' } });
+    expect(state.moveState).toBe('limit');
+    expect(state.oldAccount).toEqual(start.oldAccount);
+    expect(state.newAccount).toEqual(start.newAccount);
+    expect(state.progressId).toBe(progressId);
+    expect(await findProgressForPair('youtube', OLD.id, NEW.id)).toBe(progressId);
+  });
+
+  it('runs only once when it is called again while it is running', async () => {
+    let finish!: (v: unknown) => void;
+    listOld.mockReturnValue(new Promise((r) => (finish = r)));
+    const first = reload([channel('a')]);
+    await new Promise((r) => setTimeout(r, 20));
+    const progressId = (await getOrCreateProgress('youtube', OLD, null));
+    await reloadOld({ ...initialState, platform: 'youtube', oldAccount: OLD, progressId }, () => undefined);
+    finish({ items: [channel('a')], missing: [] });
+    await first;
+    expect(listOld).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not run while a move is running', async () => {
+    listOld.mockResolvedValue({ items: [], missing: [] });
+    const { state } = await reload([channel('a')], { state: { moveState: 'moving' } });
+    expect(listOld).not.toHaveBeenCalled();
+    expect(state.items).toHaveLength(1);
+  });
+});
+
+describe('Reload leaves kinds that need a separate sign-in alone (FR-RL-015)', () => {
+  let bsky: ReturnType<typeof patchDriver>;
+  beforeEach(() => {
+    bsky = patchDriver(blueskyDriver);
+  });
+  afterEach(() => bsky.restore());
+
+  it('keeps mute rows and ignores mutes that a read returns', async () => {
+    const person = (id: string): NewItem => ({ itemId: id, kind: 'person', title: id, thumbnailUrl: null, data: null });
+    const mute = (id: string): NewItem => ({ itemId: id, kind: 'mute', title: id, thumbnailUrl: null, data: null });
+    bsky.apply({
+      canAct: async () => true,
+      listOld: jest.fn(async () => ({ items: [person('p2'), mute('m-new')], missing: [] })),
+      granted: async () => [],
+      checkNew: async () => [],
+    });
+    const progressId = await getOrCreateProgress('bluesky', OLD, null);
+    await saveItems(progressId, [person('p1'), mute('m1')]);
+    let s: State = { ...initialState, platform: 'bluesky', flowPlatform: 'bluesky', step: 'pick', oldAccount: OLD, progressId, items: await getItems(progressId) };
+    await reloadOld(s, (a) => {
+      s = reducer(s, a);
+    });
+    expect((await getItems(progressId)).map((c) => c.itemId).sort()).toEqual(['m1', 'p2']);
+    expect(s.reloadNote).toBe('Reloaded. 1 new, 1 gone.');
+  });
+});
