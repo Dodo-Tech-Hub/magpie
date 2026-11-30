@@ -10,6 +10,7 @@ import {
   getOrCreateProgress,
   initStore,
   saveItems,
+  setStatus,
   type NewItem,
 } from '@/store/progressStore';
 
@@ -126,6 +127,44 @@ describe('Reload when the app can read the old account now', () => {
     const { state } = await reload([channel('a')], { state: { moveState: 'moving' } });
     expect(listOld).not.toHaveBeenCalled();
     expect(state.items).toHaveLength(1);
+  });
+});
+
+describe('Reload keeps saved progress', () => {
+  it('saves the merged rows, picks, and statuses, so a fresh read after reopening the app shows them', async () => {
+    listOld.mockResolvedValue({ items: [channel('a', 'Alpha 2'), channel('n')], missing: [] });
+    const { progressId } = await reload([channel('a'), channel('gone')]);
+    // The store is read again from the database, as when the app is opened.
+    const again = await getItems(progressId);
+    expect(again.map((c) => [c.itemId, c.title, c.picked, c.status]).sort()).toEqual([
+      ['a', 'Alpha 2', true, 'waiting'],
+      ['n', 'n', true, 'waiting'],
+    ]);
+  });
+
+  it('removes a gone Couldn\'t move row, and keeps the status of one that is still there', async () => {
+    const progressId = await getOrCreateProgress('youtube', OLD, null);
+    await saveItems(progressId, [channel('stays'), channel('goes')]);
+    await setStatus(progressId, 'stays', 'couldnt_move', 'no');
+    await setStatus(progressId, 'goes', 'couldnt_move', 'no');
+    listOld.mockResolvedValue({ items: [channel('stays')], missing: [] });
+    await reloadOld({ ...initialState, platform: 'youtube', oldAccount: OLD, progressId, items: await getItems(progressId) }, () => undefined);
+    const rows = await getItems(progressId);
+    expect(rows.map((c) => [c.itemId, c.status, c.reason])).toEqual([['stays', 'couldnt_move', 'no']]);
+  });
+
+  it('keeps a Moved item as Moved when it is gone and comes back with the same ID', async () => {
+    const progressId = await getOrCreateProgress('youtube', OLD, null);
+    await saveItems(progressId, [channel('m')]);
+    await setStatus(progressId, 'm', 'moved');
+    const run = async (items: NewItem[]) => {
+      listOld.mockResolvedValue({ items, missing: [] });
+      await reloadOld({ ...initialState, platform: 'youtube', oldAccount: OLD, progressId, items: await getItems(progressId) }, () => undefined);
+    };
+    await run([]);
+    expect((await getItems(progressId)).map((c) => [c.itemId, c.status])).toEqual([['m', 'moved']]);
+    await run([channel('m')]);
+    expect((await getItems(progressId)).map((c) => [c.itemId, c.status])).toEqual([['m', 'moved']]);
   });
 });
 

@@ -27,6 +27,7 @@ export function youtubeWorld() {
     refuseMake: false,
     // Playlists deleted by the user on the new account while the move was stopped.
     deleted: new Set<string>(),
+    readAs: (_who: 'old' | 'new') => {},
   };
   const info = (p: OldPlaylist) => ({
     id: p.id,
@@ -38,13 +39,15 @@ export function youtubeWorld() {
   const madeInfo = (m: Made) => ({ id: m.id, title: m.title, description: m.description, privacy: m.privacy, thumbnailUrl: null });
 
   (listMyPlaylists as jest.Mock).mockReset();
+  const asOld = async () => w.oldPlaylists.map(info);
+  const asNew = async () => [
+    ...w.newNames.map((t, i) => ({ id: `E${i}`, title: t, description: '', privacy: 'private', thumbnailUrl: null })),
+    ...w.made.filter((m) => !w.deleted.has(m.id)).map(madeInfo),
+  ];
   // The first read is the old account's. Every later read is the new account's names (before a copy is made).
-  (listMyPlaylists as jest.Mock)
-    .mockImplementationOnce(async () => w.oldPlaylists.map(info))
-    .mockImplementation(async () => [
-      ...w.newNames.map((t, i) => ({ id: `E${i}`, title: t, description: '', privacy: 'private', thumbnailUrl: null })),
-      ...w.made.filter((m) => !w.deleted.has(m.id)).map(madeInfo),
-    ]);
+  (listMyPlaylists as jest.Mock).mockImplementationOnce(asOld).mockImplementation(asNew);
+  // A reload reads the old account again, so a test says whose playlists the next reads give (spec 020).
+  w.readAs = (who) => (listMyPlaylists as jest.Mock).mockReset().mockImplementation(who === 'old' ? asOld : asNew);
   (listPlaylistVideos as jest.Mock).mockReset().mockImplementation(async (_t: string, id: string) => {
     const p = w.oldPlaylists.find((x) => x.id === id)!;
     const dead = p.videos.filter((v) => typeof v !== 'string').length;
