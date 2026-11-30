@@ -132,8 +132,10 @@ Use Mermaid for diagrams. GitHub renders it natively in Markdown files, pull req
 | Entities and how they relate | Mermaid `erDiagram` | See the data model rule below. |
 | Mapping or lookup (for example status to label, error to message) | Markdown table | One row per input. |
 | Rule that depends on more than one condition | Markdown decision table | One column per condition, one column for the outcome. |
+| Layout of a screen that a change adds or changes | Plain-ASCII wireframe in a fenced `text` block | See the GUI mock-up rule below. |
 
 - **Data model**: `spec.md` SHOULD show a conceptual `erDiagram` with entities and relations only (for example, an Account has many Subscriptions), with no field types, IDs, or storage details. The full fields, types, and constraints belong in `data-model.md`, which the plan creates.
+- **GUI mock-ups**: a change that adds or changes a screen SHOULD include a layout mock-up for each affected screen as a plain-ASCII wireframe in a fenced `text` block in `spec.md`. Use only `+`, `-`, `|`, `[ ]`, `[x]`, `<`, `>`, and plain text, not Unicode box-drawing characters. This keeps the mock-up readable and diffable on GitHub and cheap for agents to read. A wireframe shows layout and order, not exact sizes or colors. Real device screenshots MAY be added as PNG files next to the spec.
 - **Place diagrams next to the text they explain**, so a reader does not have to jump around the file.
 - **Split a diagram when it becomes hard to read on GitHub.** There is no fixed size limit.
 - **No real data in diagrams or tables**: no real emails, tokens, or account IDs.
@@ -159,4 +161,4 @@ Rationale: a spec is read by people who are new to the feature. A flow, a state 
 - Reviews of every spec, plan, and pull request MUST check compliance. Any exception MUST be written
   in the plan with its reason and approved by the project owner.
 
-**Version**: 1.8.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-24
+**Version**: 1.9.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-30
