@@ -19,7 +19,7 @@ OUT="android/app/build/outputs/apk/release"
 
 (cd android && ./gradlew assembleRelease -q)
 
-BUILT="$("$BT/aapt2" dump badging "$OUT/app-release.apk" | head -1)"
+BUILT="$("$BT/aapt2" dump badging "$OUT/app-release.apk" | sed -n 1p)"
 echo "$BUILT"
 [[ "$BUILT" == *"versionName='$VERSION'"* ]] || { echo "APK version is not $VERSION. Bump the version first." >&2; exit 1; }
 
