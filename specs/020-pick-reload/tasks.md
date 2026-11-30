@@ -252,7 +252,7 @@ T032 tests/components/moveFlow.test.tsx (one-account warning)
 
 ## Device check results
 
-Run on 2026-11-30 on the `Pixel_6_API_33` AVD with a local debug build (`npx expo run:android`) with YouTube test accounts and, for part of check 4, a Bluesky account. At the first run the YouTube old account had 181 items (142 channels and 39 playlists). T044 stays open because checks 1, 2, 4 (GitHub part), are not complete. The 500-item part of check 6 is skipped by the project owner.
+Run on 2026-11-30 on the `Pixel_6_API_33` AVD with a local debug build (`npx expo run:android`) with YouTube test accounts and, for part of check 4, a Bluesky account. At the first run the YouTube old account had 181 items (142 channels and 39 playlists). T044 stays open because checks 1 and 2, and the GitHub part of check 4, are not complete. The 500-item part of check 6 is skipped by the project owner.
 
 | Check | Result |
 | --- | --- |
