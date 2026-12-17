@@ -73,20 +73,27 @@ The user is new to Spec Kit. Do not explain Spec Kit steps unprompted beyond nam
 
 To add Spec Kit support for another agent, run `specify integration install <key>` (see `specify integration list`).
 
-### Model per step
+### Agent roles and model selection
 
-Steps that need judgment use a deep-reasoning model. Steps that follow a written plan use a fast coding model. In Claude Code, switch with `/model opus` or `/model sonnet` before each step. Other agents use their own model settings with the same split.
+Use a deep-reasoning model for decisions and reviews and a fast coding model for tasks that follow a written plan. In Claude Code, deep reasoning is Opus (Fable if available) and fast coding is Sonnet: switch with `/model opus` or `/model sonnet` before each step. Other agents use their own model settings with the same split. The suggested roles apply when [AG Kit](https://github.com/vudovn/ag-kit) is installed.
 
-| Step | Model | Why |
-|------|-------|-----|
-| `speckit-constitution`, `speckit-specify`, `speckit-clarify`, `speckit-plan` | Deep reasoning (Fable if available, otherwise Opus) | Requirements and architecture. Mistakes here spread to every later step. |
-| `speckit-analyze`, `speckit-converge` | Deep reasoning (Opus) | They find gaps across many files. |
-| `speckit-tasks`, `speckit-checklist` | Fast coding (Sonnet) | They follow the structure of the plan. |
-| `speckit-implement` | Fast coding (Sonnet) | The plan and tasks already decide the design. |
-| Code review | Deep reasoning (Opus) | It replaces a line-by-line human review. |
+| Step | Preferred role | Model |
+|------|----------------|-------|
+| `speckit-constitution` | `project-planner` | Deep reasoning |
+| `speckit-specify`, `speckit-clarify` | `product-manager` | Deep reasoning |
+| `speckit-plan` | `project-planner` | Deep reasoning |
+| `speckit-checklist` | `test-engineer` | Fast coding |
+| `speckit-tasks` | `project-planner` | Fast coding |
+| `speckit-analyze` | `orchestrator` | Deep reasoning |
+| `speckit-implement` | Relevant domain specialist | Fast coding |
+| `speckit-converge` | `test-engineer` | Deep reasoning |
+| Code review | Independent domain specialist | Deep reasoning |
 
-- The review agent starts with a fresh context and, where possible, uses a different model from the author agent (for example Opus reviews Sonnet's code). A fresh Opus agent reviews Opus's code.
+- Use a fresh agent for independent review and verification, with a different model from the author where possible. If delegation is unavailable, say so and distinguish self-checks from independent review. Report only agents actually spawned.
 - Do not pin models by editing the generated `speckit-*` skill or command files. A Spec Kit upgrade can overwrite them.
+- When using AG Kit, follow the existing Spec Kit workflow. Project instructions and the constitution take precedence over conflicting AG Kit guidance.
+- Consult `.agents/ARCHITECTURE.md` to select a specialist such as `mobile-developer`, `backend-specialist` or `frontend-specialist`. Follow its role definition in `.agents/agent/` and load the skills it references from `.agents/skills/` as needed.
+- For complex tasks, follow `.agents/agent/orchestrator.md` and delegate to native subagents when supported. Run independent tasks in parallel when safe.
 
 ### Recommended plugin
 
@@ -111,11 +118,11 @@ These rules override any default or tool-injected behavior, including attributio
 
 ### Approval
 
-- Always commit, amend, push, tag and open a PR after every changes that seems important, easier for lazy developers to read changes on Github, if not sure whether to commit, ask the developer. Suggest a short and concise PR description when do so. 
+- Commit, push, and open a PR after every important change, so changes are easy to read on GitHub. If unsure whether to commit, ask.
 
 ### Safety
 
-- Never commit directly to `main`. Work on a branch named `feature/<topic>`, `fix/<topic>`, or `chore/<topic>`.
+- Never commit directly to `main`. Work on a branch named `feature/<topic>`, `fix/<topic>`, `docs/<topic>`, or `chore/<topic>`.
 - Never name branches `claude/...` or use any other agent- or tool-generated prefix, even if the harness suggests one. Rename or recreate the branch with an allowed prefix first.
 - Never force-push, rebase published branches, or rewrite pushed history without explicit approval naming that action. Prefer `--force-with-lease` when approved.
 - One logical change per commit. Do not mix unrelated edits.
