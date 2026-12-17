@@ -1,0 +1,1 @@
+../../.agents/agent/seo-specialist.md
