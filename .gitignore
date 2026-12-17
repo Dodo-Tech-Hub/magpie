@@ -47,3 +47,7 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# AG Kit local backups and update reports
+.ag-kit-backups/
+.agents/.ag-kit/reports/
