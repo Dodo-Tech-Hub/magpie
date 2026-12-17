@@ -1,0 +1,1 @@
+../../.agents/agent/frontend-specialist.md

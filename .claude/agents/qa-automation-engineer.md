@@ -1,0 +1,1 @@
+../../.agents/agent/qa-automation-engineer.md

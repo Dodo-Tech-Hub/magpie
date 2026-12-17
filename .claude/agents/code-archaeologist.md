@@ -1,0 +1,1 @@
+../../.agents/agent/code-archaeologist.md
