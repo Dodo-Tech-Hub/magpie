@@ -11,8 +11,6 @@ It works with:
 
 Magpie is for Android 7.0 and newer.
 This is an early test version.
-For YouTube, only accounts on the test list can sign in for now.
-To ask for a place on the list, [open an issue](https://github.com/Dodo-Tech-Hub/magpie/issues).
 
 ### Sideloading
 
