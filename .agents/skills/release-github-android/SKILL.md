@@ -15,7 +15,7 @@ Builds run locally on the developer's build machine (macOS or Linux with the And
    - `app.config.ts`: `version` and `android.versionCode` (increase by 1).
    - `package.json` and the two top `version` fields in `package-lock.json`.
    - `android/app/build.gradle`: `versionCode` and `versionName` (`android/` is not committed, so edit it locally).
-4. **Update `docs/index.md`** (the public site at https://dodo-tech-hub.github.io/magpie/): the platform list, the limits links (one per page in `docs/limits/`), and the trademark line. The sideloading link points to `/releases/latest`, so it needs no change. Check that every link on the page returns 200.
+4. **Update `docs/index.md`** (the public site at https://dodotechhub.dev/magpie/): the platform list, the limits links (one per page in `docs/limits/`), and the trademark line. The sideloading link points to `/releases/latest`, so it needs no change. Check that every link on the page returns 200.
 5. **Check the code.** `npm run typecheck` and `npm test` must pass. Then follow `.agents/skills/app-store-audit/SKILL.md`. It only warns: show the developer every critical finding with its fix, and ask whether to fix it now or continue the release.
 6. **Open the PR.** Commit (`chore(release): bump version to <version>`, `docs(index): ...`), push, and open the PR with `gh pr create`; if `gh` has no pull request access, give the developer the `https://github.com/Dodo-Tech-Hub/magpie/pull/new/<branch>` link. Wait until the PR is merged.
 7. **Build and sign.** Ask the developer for the path to the release keystore and, if `ANDROID_HOME` is not set, the Android SDK. Never guess either path. From the repository root, in a terminal tab: `MAGPIE_KEYSTORE=<keystore path> .agents/skills/release-github-android/sign-apk.sh <version>`. Without the variables, the script asks for the paths itself. The script builds, checks the APK version, signs with the `io.github.dodotechhub.magpie` key, checks the certificate fingerprint, and prints the SHA-256 of `magpie-<version>.apk`. The keystore holds more than one key, so the alias matters. If the password is wrong, run the script again.
@@ -38,7 +38,7 @@ New: <what users can do now>.
 
 Fixes: <user-visible fixes, one clause each>.
 
-Limits: [YouTube](https://dodo-tech-hub.github.io/magpie/limits/youtube) · [GitHub](https://dodo-tech-hub.github.io/magpie/limits/github) · [Bluesky](https://dodo-tech-hub.github.io/magpie/limits/bluesky)
+Limits: [YouTube](https://dodotechhub.dev/magpie/limits/youtube) · [GitHub](https://dodotechhub.dev/magpie/limits/github) · [Bluesky](https://dodotechhub.dev/magpie/limits/bluesky)
 
 Signing certificate SHA-256: `16:5B:CF:BC:B1:A4:F1:4C:0A:A3:E2:A6:C0:78:CA:B4:19:B5:D2:2D:B5:E4:60:6E:EA:F5:06:D0:9A:71:CE:FF`
 
