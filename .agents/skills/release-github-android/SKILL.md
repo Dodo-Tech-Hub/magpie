@@ -38,8 +38,6 @@ New: <what users can do now>.
 
 Fixes: <user-visible fixes, one clause each>.
 
-This is an early test version. For YouTube, only accounts on the test list can sign in.
-
 Limits: [YouTube](https://dodo-tech-hub.github.io/magpie/limits/youtube) · [GitHub](https://dodo-tech-hub.github.io/magpie/limits/github) · [Bluesky](https://dodo-tech-hub.github.io/magpie/limits/bluesky)
 
 Signing certificate SHA-256: `16:5B:CF:BC:B1:A4:F1:4C:0A:A3:E2:A6:C0:78:CA:B4:19:B5:D2:2D:B5:E4:60:6E:EA:F5:06:D0:9A:71:CE:FF`
@@ -47,4 +45,4 @@ Signing certificate SHA-256: `16:5B:CF:BC:B1:A4:F1:4C:0A:A3:E2:A6:C0:78:CA:B4:19
 SHA-256 of magpie-<version>.apk: `<hash from the script>`
 ```
 
-Build the New and Fixes lines from `git log --oneline v<previous>..HEAD --no-merges`, keeping only `feat` and `fix` commits that users can notice. Drop the YouTube test-list line once Google verification passes.
+Build the New and Fixes lines from `git log --oneline v<previous>..HEAD --no-merges`, keeping only `feat` and `fix` commits that users can notice.
