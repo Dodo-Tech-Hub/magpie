@@ -1,6 +1,6 @@
 ---
 name: "release-github-android"
-description: "Make a new Magpie release: bump the version, update the docs site, build and sign the Android APK locally, tag main, and publish the GitHub release. Use when a developer asks to prepare, cut, build, sign, or publish a release."
+description: "Make a new Magpie release: bump the version, update the docs site, build and sign the Android APK and the Google Play App Bundle locally, tag main, and publish the GitHub release. Use when a developer asks to prepare, cut, build, sign, or publish a release."
 ---
 
 # Release Magpie
@@ -19,13 +19,15 @@ Builds run locally on the developer's build machine (macOS or Linux with the And
 5. **Check the code.** `npm run typecheck` and `npm test` must pass. Then follow `.agents/skills/app-store-audit/SKILL.md`. It only warns: show the developer every critical finding with its fix, and ask whether to fix it now or continue the release.
 6. **Open the PR.** Commit (`chore(release): bump version to <version>`, `docs(index): ...`), push, and open the PR with `gh pr create`; if `gh` has no pull request access, give the developer the `https://github.com/Dodo-Tech-Hub/magpie/pull/new/<branch>` link. Wait until the PR is merged.
 7. **Build and sign.** Ask the developer for the path to the release keystore and, if `ANDROID_HOME` is not set, the Android SDK. Never guess either path. From the repository root, in a terminal tab: `MAGPIE_KEYSTORE=<keystore path> .agents/skills/release-github-android/sign-apk.sh <version>`. Without the variables, the script asks for the paths itself. The script builds, checks the APK version, signs with the `io.github.dodotechhub.magpie` key, checks the certificate fingerprint, and prints the SHA-256 of `magpie-<version>.apk`. The keystore holds more than one key, so the alias matters. If the password is wrong, run the script again.
-8. **Tag and publish.** Pull main and confirm the merged commit holds the bump. Then:
+8. **Build the Play bundle.** In the same terminal tab: `MAGPIE_KEYSTORE=<keystore path> .agents/skills/release-github-android/sign-aab.sh <version>`. The script builds the App Bundle, checks `versionName` in `android/app/build.gradle`, removes the debug signature, signs with the same `io.github.dodotechhub.magpie` key as the APK, checks the certificate fingerprint, and prints the path of `magpie-<version>.aab`. Ask the developer which Play track to use, then upload `android/app/build/outputs/bundle/release/magpie-<version>.aab` to that track in Play Console.
+   - **First upload only.** Play Console asks how to set up Play App Signing. Choose "Use existing app signing key", export the key with Google's PEPK tool using the exact command Play Console shows, and upload the encrypted file it makes. Use the same key as the upload key, so Play and GitHub builds share one signature. The keystore, its passwords, and the exported key never go into the repo.
+9. **Tag and publish.** Pull main and confirm the merged commit holds the bump. Then:
    ```
    git tag -a v<version> -m "Magpie <version>" <merged commit> && git push origin v<version>
    gh release create v<version> android/app/build/outputs/apk/release/magpie-<version>.apk --title "Magpie <version>" --notes-file <notes> --latest --verify-tag
    ```
    Publish a full release, never a pre-release: `/releases/latest` skips pre-releases, and the docs link to it.
-9. **Verify.** `/releases/latest` opens the new tag, the APK is attached, and the live docs page shows the changes.
+10. **Verify.** `/releases/latest` opens the new tag, the APK is attached, and the live docs page shows the changes.
 
 ## Release notes
 
