@@ -26,7 +26,7 @@ zip -q -d "$OUT/unsigned.aab" 'META-INF/*'
 jarsigner -keystore "$KEYSTORE" -signedjar "$OUT/magpie-$VERSION.aab" "$OUT/unsigned.aab" "$ALIAS"
 
 # keytool prints "SHA256: 16:5B:..."; normalize to lowercase hex without colons.
-CERT="$(keytool -printcert -jarfile "$OUT/magpie-$VERSION.aab" | sed -n '/SHA256:/{s/.*SHA256: *//p;q}' | tr -d ':' | tr 'A-F' 'a-f')"
+CERT="$(keytool -printcert -jarfile "$OUT/magpie-$VERSION.aab" | awk '/SHA256:/ && !n++ {print $2}' | tr -d ':' | tr 'A-F' 'a-f')"
 [[ "$CERT" == "$EXPECTED_CERT" ]] || { echo "Signing certificate does not match the published fingerprint." >&2; exit 1; }
 
 echo "Signed: $OUT/magpie-$VERSION.aab"
