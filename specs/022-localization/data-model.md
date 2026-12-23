@@ -8,6 +8,8 @@ No SQLite schema change. One new key in `setting`, and a new form for the values
 | --- | --- | --- |
 | `languageChoice` | `auto`, `en`, `vi`, `es`, `fr`, `pt`, `hi`, `zh-Hant` | `auto` |
 
+`auto` means the app follows the phone's languages, as in "Which language shows" below. Only the word `auto` is saved, never the language it leads to, so a later change of the phone's language still takes effect.
+
 "Delete all my data" clears the table, so the choice goes back to Auto (FR-014).
 
 ## Saved: `progress_item.reason`
@@ -28,7 +30,7 @@ A list with an unknown key or a wrong value type skips that reason, so a damaged
 | `githubListFailed` | | GitHub couldn't make this list. |
 | `blueskyRefused` | | Bluesky didn't allow this one. |
 | `blueskyNoAccess` | | Magpie doesn't have access for this. |
-| `playlistRefused` | | YouTube didn't allow this playlist. |
+| `youtubePlaylistRefused` | | YouTube didn't allow this playlist. |
 | `leftOut` | `n`: number | 3 left out |
 | `videosSkipped` | `n`: number | 3 videos couldn't be added |
 | `movedAs` | `name`: text | Moved as Music (2) |

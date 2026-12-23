@@ -18,7 +18,7 @@ Every component that shows text MUST call `useTexts()`, even when the text reach
 - The agreement line is one sentence with the marks `{terms}` and `{privacy}`. The screen puts the links where the marks are.
 - Texts hold no web addresses, icon names, or platform names on their own.
 - Official document names, such as "YouTube Terms of Service", stay in English. So does a button name that the user must find on an English platform page, such as GitHub's 'Switch account'.
-- A text missing at run time shows in UK English (FR-007).
+- If a language file has no translation for a text, the app shows that text in UK English (FR-007). The compiler already reports a missing translation before a release (FR-008), so this is only a safety net.
 
 ## Adding a language
 
@@ -41,14 +41,14 @@ No screen and no move code changes.
 
 ## Vietnamese word list, for the owner's review
 
-One English word keeps one Vietnamese word everywhere. These are proposals and are not yet reviewed by a fluent speaker.
+One English word keeps one Vietnamese word everywhere, apart from GitHub's own terms, which stay in English. These are proposals and are not yet reviewed by a fluent speaker.
 
 | English | Vietnamese |
 | --- | --- |
 | Old account, New account | Tài khoản cũ, Tài khoản mới |
-| From, Pick, To | Từ, Chọn, Đến |
+| From, Pick, To | Cũ, Chọn, Mới |
 | Move, Moving…, Moved | Chuyển, Đang chuyển…, Đã chuyển |
-| Couldn't move | Không chuyển được |
+| Couldn't move | Chuyển không thành công |
 | Already there | Đã có sẵn |
 | Continue | Tiếp tục |
 | Later, Tomorrow | Để sau, Ngày mai |
@@ -57,5 +57,6 @@ One English word keeps one Vietnamese word everywhere. These are proposals and a
 | Settings, Look, Language | Cài đặt, Giao diện, Ngôn ngữ |
 | Light, Dark, Auto | Sáng, Tối, Tự động |
 | Channels, Playlists | Kênh, Danh sách phát |
-| Stars, Lists, Gists | Sao, Danh sách, Gist |
-| People, Blocked, Mutes, Feeds | Người, Đã chặn, Đã ẩn, Bảng tin |
+| Stars, Lists, Gists (GitHub) | Stars, Lists, Gists |
+| Lists (Bluesky) | Danh sách |
+| People, Blocked, Mutes, Feeds | Tài khoản, Đã chặn, Đã ẩn, Bảng tin |
