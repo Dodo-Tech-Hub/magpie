@@ -97,7 +97,7 @@ describe('copyPlaylist: one pass', () => {
     const bad = { ...playlist([]), data: 'not json' };
     expect(await copyPlaylist(bad, save)).toEqual({
       kind: 'couldnt_move',
-      reason: [{ key: 'playlistRefused' }],
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(make).not.toHaveBeenCalled();
   });
@@ -196,7 +196,7 @@ describe('copyPlaylist: stops and Continue', () => {
     add.mockResolvedValue({ kind: 'not_found' });
     expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
       kind: 'couldnt_move',
-      reason: [{ key: 'playlistRefused' }],
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(make).toHaveBeenCalledTimes(2);
   });
@@ -237,7 +237,7 @@ describe('copyPlaylist: videos that cannot be added', () => {
     make.mockResolvedValue({ kind: 'refused' });
     expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
       kind: 'couldnt_move',
-      reason: [{ key: 'playlistRefused' }],
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(add).not.toHaveBeenCalled();
   });

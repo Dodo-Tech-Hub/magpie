@@ -17,7 +17,7 @@ export type Snapshot = { description: string; privacy: Privacy; videoIds: string
 // done: entries of videoIds handled. skipped: videos that could not be added, dead ones included.
 export type Work = { name: string; copyId?: string; done: number; skipped: number };
 
-const REFUSED: Outcome = { kind: 'couldnt_move', reason: [{ key: 'playlistRefused' }] };
+const REFUSED: Outcome = { kind: 'couldnt_move', reason: [{ key: 'youtubePlaylistRefused' }] };
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 function parse(json: string | null): Record<string, unknown> | null {

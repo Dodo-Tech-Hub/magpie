@@ -169,7 +169,7 @@ export const en = {
     githubListFailed: "GitHub couldn't make this list.",
     blueskyRefused: "Bluesky didn't allow this one.",
     blueskyNoAccess: "Magpie doesn't have access for this.",
-    playlistRefused: "YouTube didn't allow this playlist.",
+    youtubePlaylistRefused: "YouTube didn't allow this playlist.",
     leftOut: (n: number) => `${n} left out`,
     videosSkipped: (n: number) => `${plural(n, 'video')} couldn't be added`,
     movedAs: (name: string) => `Moved as ${name}`,

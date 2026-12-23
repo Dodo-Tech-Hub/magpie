@@ -12,7 +12,7 @@ describe('reasons of a row', () => {
     [{ key: 'githubListFailed' }, "GitHub couldn't make this list."],
     [{ key: 'blueskyRefused' }, "Bluesky didn't allow this one."],
     [{ key: 'blueskyNoAccess' }, "Magpie doesn't have access for this."],
-    [{ key: 'playlistRefused' }, "YouTube didn't allow this playlist."],
+    [{ key: 'youtubePlaylistRefused' }, "YouTube didn't allow this playlist."],
     [{ key: 'leftOut', n: 3 }, '3 left out'],
     [{ key: 'videosSkipped', n: 1 }, "1 video couldn't be added"],
     [{ key: 'movedAs', name: 'Music (2)' }, 'Moved as Music (2)'],
