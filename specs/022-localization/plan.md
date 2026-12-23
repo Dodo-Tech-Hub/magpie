@@ -19,7 +19,9 @@ Move every text into `src/strings/`, with one file per language, and let screens
 | Reminders | Planned again with the same identifier and time | R8 |
 | Checks | Compiler and a trial language | R10 |
 
-## Needs the project owner's approval
+## Project owner's approvals
+
+On 2026-12-23 the owner approved items 1, 3, and 4. The owner approves item 2 by merging the first pull request, which holds it in its own commit.
 
 1. **A restructure pull request before the feature** (R11). The first is a restructure with no visible change. The constitution requires approval for it before work starts.
 2. **Constitution change**, 1.9.0 to 1.10.0. Principle IV names `src/strings.ts` as the home of user-facing text. Proposed wording: "user-facing text in `src/strings/`, one file per language, with every text in every supported language". It goes in the first pull request.
@@ -54,18 +56,18 @@ Checked against `.specify/memory/constitution.md` v1.9.0.
 
 | Principle / rule | How the plan complies | Status |
 | --- | --- | --- |
-| I. Simple UX | No new screen or dialog. 8 planned choices in a list that opens in place. Icon and label on the section. Every language follows the simple-words rule and is reviewed (FR-004). | Needs approval while there are 5 or fewer choices |
+| I. Simple UX | No new screen or dialog. 8 planned choices in a list that opens in place. Icon and label on the section. Every language follows the simple-words rule and is reviewed (FR-004). | Pass, with the approved exception (item 4) |
 | II. Tests | Unit and component tests for each behavior in [quickstart.md](quickstart.md). Mocks only at the boundary. | Pass |
 | III. Security | No scope, token, host, permission, or logging change. The saved choice and saved reasons are checked when read. | Pass |
 | III.11 Dependencies | One Expo SDK module. Lockfile committed. | Pass |
 | IV. One home per thing | `src/strings/` replaces `src/strings.ts`, the home the constitution names today. | Needs the amendment |
 | IV. Reuse first | `useSavedChoice` serves both Look and Language. | Pass |
 | IV. Simplest first | No text library, no schema change. | Pass |
-| IV. Restructure first | The restructure is its own pull request, done and tested first. | Needs approval |
+| IV. Restructure first | The restructure is its own pull request, done and tested first. | Pass, approved |
 | V. Platform rules | No platform call changes. | Pass |
 | VI. Adaptive layout | One choice per row, long names wrap. Tests cover Compact, Medium, and 320-point widths with large text. | Pass |
 
-**Post-design re-check**: same result. The open items are the owner's decisions above.
+**Post-design re-check**: same result. The amendment is the one open item.
 
 ## Project Structure
 
@@ -80,7 +82,7 @@ specs/022-localization/
 ├── quickstart.md         # tests and device checks
 ├── contracts/texts.md    # text module, language files, Settings block, word list
 ├── checklists/requirements.md
-└── tasks.md              # next step: speckit-tasks
+└── tasks.md
 ```
 
 ### Source Code (repository root)
@@ -122,4 +124,4 @@ app.config.ts                    # edit: expo-localization plugin (second PR)
 
 ## Complexity Tracking
 
-No violations, once the owner approves the items above.
+No violations. The dropdown is an exception approved by the owner.
