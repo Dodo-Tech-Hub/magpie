@@ -368,7 +368,7 @@ The usual way for an app like this to change direction takes effect only after t
 | Running move | Not touched | Must not be cut off. The change waits until the move ends, for texts and layout together, and one short line says so. |
 | Main risk | Not proven on a device. Fixed "left" and "right" positions do not flip by themselves here, although they do after a restart. Text boxes, system dialogs, and the screen reader order may not follow. | Loses typed text and the current screen unless they are saved first |
 
-**Recommendation**: A. It is the only one that meets the requirements as written. The plan must begin with a small trial on a real Android device and an iOS device or simulator, on Pick (rows, search box, bottom bar), on the username box, and in two panes, with a move running. If the trial fails, use B with the rules in the table, which needs the owner's agreement (question 3 below).
+**Recommendation**: A. It is the only one that meets the requirements as written. The plan must begin with a small trial on a real Android device and an iOS device or simulator, on Pick (rows, search box, bottom bar), on the username box, and in two panes, with a move running. If the trial fails, use B with the rules in the table, which the project owner has agreed to (decision 3 below).
 
 ### Key Entities
 
@@ -406,12 +406,12 @@ erDiagram
 - The website, privacy policy, store listing, and platform terms are not translated or mirrored.
 - Hebrew, Persian, Urdu, and other right-to-left languages are out of scope as app languages.
 
-### Questions for the project owner
+### Decisions
 
-The spec uses the recommended answer until the owner decides otherwise.
+Decided on 2026-12-24. The project owner agreed to 3, and left 1 and 2 to research.
 
-| # | Question | Recommended answer | Why |
+| # | Question | Decision | Why |
 | --- | --- | --- | --- |
-| 1 | Which digits does Arabic use: 0 to 9, or the Arabic-Indic digits (٠ to ٩)? | 0 to 9 | They are understood in every Arabic country, match the numbers on the platforms, and can be checked by someone who does not read Arabic. Some countries, such as Egypt, often use the other digits. |
-| 2 | One Arabic for everyone, or versions for countries? | One, in simple modern standard Arabic | It is the usual written form in apps and is understood everywhere. Country versions multiply the review work. |
+| 1 | Which digits does Arabic use: 0 to 9, or the Arabic-Indic digits (٠ to ٩)? | 0 to 9 | They are understood in every Arabic country, match the numbers on the platforms, and can be checked by someone who does not read Arabic. The Unicode locale data (CLDR 49) also uses 0 to 9 for Arabic with no country, the Emirates, and North Africa from Morocco to Libya. It uses the other digits for Egypt, Saudi Arabia, Iraq, and several others, so users' reports from there may reopen this. |
+| 2 | One Arabic for everyone, or versions for countries? | One, in simple modern standard Arabic | It is the usual written form in apps and is understood everywhere. Spoken Arabic differs so much that one country's version can be hard to follow in another. Country versions also multiply the review work. |
 | 3 | If the live change fails its device trial, may a change to or from Arabic restart the app, and wait while a move is running? | Yes, as a fallback only | The change is rare, and the move stays safe. The other way is to hold Arabic back until a live change works. |
