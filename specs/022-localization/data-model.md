@@ -6,7 +6,7 @@ No SQLite schema change. One new key in `setting`, and a new form for the values
 
 | Key | Values | Missing or unknown |
 | --- | --- | --- |
-| `languageChoice` | `auto`, `en`, `vi` | `auto` |
+| `languageChoice` | `auto`, `en`, `vi`, `es`, `fr`, `pt`, `hi`, `zh-Hant` | `auto` |
 
 "Delete all my data" clears the table, so the choice goes back to Auto (FR-014).
 

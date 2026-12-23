@@ -6,7 +6,7 @@
 
 ## Summary
 
-Move every text into `src/strings/`, with one file per language, and let screens read the current language through a hook. Save row reasons as codes instead of English sentences. Then add Vietnamese, a Language choice in Settings, and reminders that follow the language.
+Move every text into `src/strings/`, with one file per language, and let screens read the current language through a hook. Save row reasons as codes instead of English sentences. Then add Vietnamese, a Language list in Settings, and reminders that follow the language. Spanish, French, Brazilian Portuguese, Hindi, and Traditional Chinese follow, each in its own pull request after its review.
 
 | Piece | What | Research |
 | --- | --- | --- |
@@ -21,9 +21,10 @@ Move every text into `src/strings/`, with one file per language, and let screens
 
 ## Needs the project owner's approval
 
-1. **Two pull requests** (R11). The first is a restructure with no visible change. The constitution requires approval for it before work starts.
+1. **A restructure pull request before the feature** (R11). The first is a restructure with no visible change. The constitution requires approval for it before work starts.
 2. **Constitution change**, 1.9.0 to 1.10.0. Principle IV names `src/strings.ts` as the home of user-facing text. Proposed wording: "user-facing text in `src/strings/`, one file per language, with every text in every supported language". It goes in the first pull request.
 3. **New dependency**: `expo-localization`. It is an Expo SDK module, which the constitution prefers.
+4. **A dropdown from the first release.** The constitution asks for inline choices up to 5, and the first release may have only 3 (Auto, English, Tiếng Việt). Exception: 8 choices are planned, so the list is built once.
 
 ## Technical Context
 
@@ -43,7 +44,7 @@ Move every text into `src/strings/`, with one file per language, and let screens
 
 **Constraints**: Works offline, no new host, permission, or data collection (FR-022)
 
-**Scale/Scope**: 2 languages, about 150 texts. About 20 components, 3 drivers, and 2 API files edited.
+**Scale/Scope**: 7 languages, about 150 texts each. About 20 components, 3 drivers, and 2 API files edited.
 
 ## Constitution Check
 
@@ -53,18 +54,18 @@ Checked against `.specify/memory/constitution.md` v1.9.0.
 
 | Principle / rule | How the plan complies | Status |
 | --- | --- | --- |
-| I. Simple UX | No new screen or dialog. Three choices shown inline. Icon and label on the section. Vietnamese follows the same simple-words rule and is reviewed by a fluent speaker. | Pass |
+| I. Simple UX | No new screen or dialog. 8 planned choices in a list that opens in place. Icon and label on the section. Every language follows the simple-words rule and is reviewed by a fluent speaker. | Needs approval while there are 5 or fewer choices |
 | II. Tests | Unit and component tests for each behavior in [quickstart.md](quickstart.md). Mocks only at the boundary. | Pass |
 | III. Security | No scope, token, host, permission, or logging change. The saved choice and saved reasons are checked when read. | Pass |
 | III.11 Dependencies | One Expo SDK module. Lockfile committed. | Pass |
 | IV. One home per thing | `src/strings/` replaces `src/strings.ts`, the home the constitution names today. | Needs the amendment |
-| IV. Reuse first | `useSavedChoice` and `ChoiceRow` serve both Look and Language. | Pass |
+| IV. Reuse first | `useSavedChoice` serves both Look and Language. | Pass |
 | IV. Simplest first | No text library, no schema change. | Pass |
 | IV. Restructure first | The restructure is its own pull request, done and tested first. | Needs approval |
 | V. Platform rules | No platform call changes. | Pass |
-| VI. Adaptive layout | The choices wrap. Tests cover Compact, Medium, and 320-point widths with large text. | Pass |
+| VI. Adaptive layout | One choice per row, long names wrap. Tests cover Compact, Medium, and 320-point widths with large text. | Pass |
 
-**Post-design re-check**: same result. The two open items are the owner's decisions above.
+**Post-design re-check**: same result. The open items are the owner's decisions above.
 
 ## Project Structure
 
@@ -90,6 +91,7 @@ src/
 │   ├── index.ts                 # LANGUAGES, texts(), useTexts(), setLanguage(), fallback
 │   ├── en.ts                    # UK English, defines Texts
 │   ├── vi.ts                    # Vietnamese (second PR)
+│   ├── es.ts, fr.ts, pt.ts, hi.ts, zh-Hant.ts   # one PR each, after review
 │   ├── reason.ts                # reason codes: save, read, and turn into text
 │   └── LanguageProvider.tsx     # choice, phone languages, current language (second PR)
 ├── store/useSavedChoice.ts      # new: load, save, reset; used by theme and language (second PR)
@@ -103,7 +105,7 @@ src/
 ├── move/mover.ts                # edit: saves reason codes
 ├── reminders/reminder.ts        # edit: texts(), list planned reminders
 └── ui/
-    ├── ChoiceRow.tsx            # new: inline choice from SettingsView (second PR)
+    ├── LanguagePicker.tsx       # new: the Language list (second PR)
     ├── SettingsView.tsx         # edit: Language block
     └── other components         # edit: useTexts()
 app.config.ts                    # edit: expo-localization plugin (second PR)

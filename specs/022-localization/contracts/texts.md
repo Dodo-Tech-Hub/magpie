@@ -22,7 +22,7 @@ Every component that shows text MUST call `useTexts()`, even when the text reach
 
 ## Adding a language
 
-1. Add `src/strings/<code>.ts` with a full `Texts` object.
+1. Add `src/strings/<code>.ts` with a full `Texts` object, and have a fluent speaker review it.
 2. Add one entry to `LANGUAGES`.
 3. Add the code to `supportedLocales` in `app.config.ts`, so the phone's own settings list it. A unit test fails when this list and `LANGUAGES` differ.
 
@@ -34,9 +34,10 @@ No screen and no move code changes.
 | --- | --- |
 | Position | Directly below Look |
 | Heading | `language-outline` icon and the word "Language" in the current language |
-| Choices | Auto, English, Tiếng Việt, in that order. No flags. Text only. |
-| Accessibility | Radio group. Each choice is a radio with its label and its checked state. |
-| Layout | One row when it fits. The choices wrap at a 320-point width or large text. Touch target as in the shared layout values. |
+| Closed | One row with the current choice and a down arrow |
+| Open | The list opens in place: Auto, then `LANGUAGES` in order. Picking one closes it. No flags. |
+| Accessibility | The row is a button that says the current choice and if it is open. The list is a radio group. Each choice is a radio with its label and its checked state. |
+| Layout | One choice per row, long names wrap. Touch target as in the shared layout values. |
 
 ## Vietnamese word list, for the owner's review
 

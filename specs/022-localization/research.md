@@ -8,7 +8,9 @@ Checked on 2026-12-23 against the code on `main` and the source of `expo-localiz
 
 **Rationale**: `src/strings.ts` already holds texts as constants and functions such as `continueLeft(n)`. Functions give each language its own word order and plurals (FR-006) with no message format to learn. The compiler reports a missing or misspelled text (FR-008) in `npm run typecheck`, which is already a merge gate.
 
-**Alternatives considered**: `i18next` or `i18n-js`: a new dependency, string keys, and a second way to write texts, for two languages. `Intl.PluralRules`: not needed, because English has two forms and Vietnamese one.
+**Alternatives considered**: `i18next` or `i18n-js`: a new dependency, string keys, and a second way to write texts, for about 150 texts. It becomes worth another look if outside translators edit the texts in a translation service. `Intl.PluralRules`: not needed, because no planned language has more than two forms here.
+
+**Plural forms**: English and Spanish use the singular for 1. French, Brazilian Portuguese, and Hindi use it for 0 and 1. Vietnamese and Chinese have one form. Each language file holds its own rule.
 
 ## R2. How screens and other code get the text
 
@@ -28,11 +30,11 @@ Texts are now read once, when a module loads. These places would freeze the firs
 
 ## R4. The phone's languages
 
-**Decision**: Add `expo-localization` (Expo SDK module). Use `useLocales()` and take the first entry whose `languageCode` is supported. Match on the language part only, so `en-US` and `en-AU` give UK English.
+**Decision**: Add `expo-localization` (Expo SDK module). Use `useLocales()` and take the first entry whose `languageCode` is supported. Match on the language part only, so `en-US` gives UK English and `pt-PT` gives Brazilian Portuguese. Chinese also needs the script `Hant`, or no script and the region `TW`, `HK`, or `MO`, because Android may leave the script empty.
 
 **Rationale**: FR-011 needs the ordered list. React Native and `Intl` give one language only. The source shows the list comes from `LocaleListCompat.getDefault()` on Android and `Locale.preferredLanguages` on iOS, and the hook updates when it changes.
 
-**Native settings**: The library's config plugin adds `locale|layoutDirection` to the activity's `configChanges`, which the current manifest does not have. Without it, Android recreates the activity when the phone's language changes, which risks losing the open step. The plugin's `supportedLocales: ['en', 'vi']` lists the languages in the phone's own per-app language setting on both platforms. It also limits Android's packaged library texts to these two languages.
+**Native settings**: The library's config plugin adds `locale|layoutDirection` to the activity's `configChanges`, which the current manifest does not have. Without it, Android recreates the activity when the phone's language changes, which risks losing the open step. The plugin's `supportedLocales` lists the offered languages, starting with `['en', 'vi']`, in the phone's own per-app language setting on both platforms. It also limits Android's packaged library texts to these languages.
 
 The native projects must be rebuilt, because this is a native module.
 
@@ -40,7 +42,9 @@ The native projects must be rebuilt, because this is a native module.
 
 **Decision**: Save under the key `languageChoice` in the existing `setting` table. Unknown values mean Auto. The app draws nothing until the choice is read, as the theme does.
 
-**Rationale**: `deleteAll()` already clears `setting` (FR-014). The theme has the same load, save, and reset logic, so it moves to one shared hook, `src/store/useSavedChoice.ts`, used by both (constitution IV, Reuse first). In the same way, the choice buttons in Settings become one component, `ChoiceRow`, used by Look and Language.
+**Rationale**: `deleteAll()` already clears `setting` (FR-014). The theme has the same load, save, and reset logic, so it moves to one shared hook, `src/store/useSavedChoice.ts`, used by both (constitution IV, Reuse first). 
+
+**The list in Settings**: With 8 choices the constitution asks for a dropdown. `LanguagePicker` is one row that opens a radio list in place, built from React Native parts. It needs no dialog and no dependency. It has no search box, because 8 rows are quick to scan. Look keeps its inline choice.
 
 ## R6. Reasons on saved rows
 
@@ -88,6 +92,6 @@ Platform names, "Magpie", and web addresses are not translated. They become cons
 
 ## R11. Order of work
 
-**Decision**: Two pull requests. The first moves the texts and reasons into the new structure, in English only, with no visible change. The second adds Vietnamese, the setting, and reminders.
+**Decision**: Two pull requests. The first moves the texts and reasons into the new structure, in English only, with no visible change. The second adds Vietnamese, the setting, and reminders. After that, each language is its own small pull request, merged when its review is done.
 
 **Rationale**: About 20 components and all three drivers change how they read text. The constitution (IV, "Restructure instead of forcing it") asks for such a restructure to be approved by the owner, done, and tested before the feature. The existing component tests check the English texts, so they prove that the first one changes nothing.
