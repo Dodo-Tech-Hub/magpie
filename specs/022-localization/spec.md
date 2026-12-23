@@ -104,7 +104,7 @@ A user changes the language while a move is running or while a progress is saved
 
 - **FR-002**: Every text the app owns MUST exist in every offered language: titles, buttons, hints, placeholders, counts, row states, reasons, notices, errors, dialogs, reminders, platform notices, and accessibility labels and hints.
 - **FR-003**: English text MUST use UK spelling and wording.
-- **FR-004**: Text in every language MUST use simple, everyday words and short sentences, as the constitution asks. Text MUST be natural and use the full writing of the language, such as Vietnamese tone marks. A fluent speaker MUST review each language, and the app MUST NOT offer a language before its review is done.
+- **FR-004**: Text in every language MUST use simple, everyday words and short sentences, as the constitution asks. Text MUST be natural and use the full writing of the language, such as Vietnamese tone marks. Each language MUST be reviewed before the app offers it. The project owner reviews Vietnamese. Each other language is reviewed by two independent AI agents from different providers that did not write it. A finding they disagree on goes to the project owner.
 - **FR-005**: The names Magpie, YouTube, GitHub, Bluesky, and Google, official document names, and names that come from the user's account MUST NOT be translated.
 - **FR-006**: A sentence that contains a name or a number MUST be written as a whole for each language, so its word order and its singular and plural forms are right. For example, "1 channel" and "2 channels" in English are "1 kênh" and "2 kênh" in Vietnamese. In French, zero takes the singular form.
 - **FR-007**: If a text is missing in the chosen language, the app MUST show the UK English text.
@@ -198,7 +198,7 @@ erDiagram
 - **SC-003**: The first screen drawn is in the right language in 100% of opens.
 - **SC-004**: Changing the language during a move loses 0 picks, stops 0 moves, and moves 0 items twice.
 - **SC-005**: In every offered language, 0 controls are cut off, overlapping, or out of reach at a 320-point width with the largest text size.
-- **SC-006**: For each language, a fluent reviewer who has not seen the app before completes a move without help and marks 0 texts as wrong or confusing.
+- **SC-006**: Each language has 0 open review findings when the app first offers it, and the project owner completes a move in Vietnamese and finds 0 texts wrong or confusing.
 - **SC-007**: A trial extra language can be added without changing any screen.
 
 ## Assumptions
@@ -211,5 +211,5 @@ erDiagram
 - All these languages read left to right. Arabic is among the most spoken languages, but right-to-left languages need their own spec for layout, so it is left out for now.
 - Traditional Chinese uses Taiwan wording. Simplified Chinese is left out by the project owner's choice.
 - Platforms added later must bring their texts in every supported language.
-- Someone fluent in Vietnamese, such as the project owner, is available to review the text before release. Reviewers for the other languages still need to be found.
+- Someone fluent in Vietnamese, such as the project owner, is available to review the text before release. The project owner chose AI review for the other languages, because the texts are short and simple. Its known limit is that it can miss unnatural wording that a fluent speaker would notice, so users' reports of wrong texts are fixed in the next release.
 - The constitution says user-facing text lives in one named file. The plan must decide where each language's texts live and, if that rule no longer fits, propose a change to the constitution.

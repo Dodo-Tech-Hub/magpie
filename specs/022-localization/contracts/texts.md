@@ -22,7 +22,7 @@ Every component that shows text MUST call `useTexts()`, even when the text reach
 
 ## Adding a language
 
-1. Add `src/strings/<code>.ts` with a full `Texts` object, and have a fluent speaker review it.
+1. Add `src/strings/<code>.ts` with a full `Texts` object, and have it reviewed (FR-004). Reviewers get the English text, where each text appears, and the word list, and check meaning, tone, plural forms, and length.
 2. Add one entry to `LANGUAGES`.
 3. Add the code to `supportedLocales` in `app.config.ts`, so the phone's own settings list it. A unit test fails when this list and `LANGUAGES` differ.
 

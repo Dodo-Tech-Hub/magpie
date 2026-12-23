@@ -54,7 +54,7 @@ Checked against `.specify/memory/constitution.md` v1.9.0.
 
 | Principle / rule | How the plan complies | Status |
 | --- | --- | --- |
-| I. Simple UX | No new screen or dialog. 8 planned choices in a list that opens in place. Icon and label on the section. Every language follows the simple-words rule and is reviewed by a fluent speaker. | Needs approval while there are 5 or fewer choices |
+| I. Simple UX | No new screen or dialog. 8 planned choices in a list that opens in place. Icon and label on the section. Every language follows the simple-words rule and is reviewed (FR-004). | Needs approval while there are 5 or fewer choices |
 | II. Tests | Unit and component tests for each behavior in [quickstart.md](quickstart.md). Mocks only at the boundary. | Pass |
 | III. Security | No scope, token, host, permission, or logging change. The saved choice and saved reasons are checked when read. | Pass |
 | III.11 Dependencies | One Expo SDK module. Lockfile committed. | Pass |

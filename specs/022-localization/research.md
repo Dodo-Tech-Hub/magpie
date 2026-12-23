@@ -34,7 +34,7 @@ Texts are now read once, when a module loads. These places would freeze the firs
 
 **Rationale**: FR-011 needs the ordered list. React Native and `Intl` give one language only. The source shows the list comes from `LocaleListCompat.getDefault()` on Android and `Locale.preferredLanguages` on iOS, and the hook updates when it changes.
 
-**Native settings**: The library's config plugin adds `locale|layoutDirection` to the activity's `configChanges`, which the current manifest does not have. Without it, Android recreates the activity when the phone's language changes, which risks losing the open step. The plugin's `supportedLocales` lists the offered languages, starting with `['en', 'vi']`, in the phone's own per-app language setting on both platforms. It also limits Android's packaged library texts to these languages.
+**Native settings**: The library's config plugin adds `locale|layoutDirection` to the activity's `configChanges`, which the current manifest does not have. Without it, Android recreates the activity when the phone's language changes, which risks losing the open step. The plugin's `supportedLocales` lists the offered languages, starting with `['en', 'vi']`, in the phone's own per-app language setting on both platforms. `supportsRTL: false` keeps English text from showing in a mirrored layout on a phone set to a right-to-left language, until a right-to-left language is supported. The plugin also limits Android's packaged library texts to these languages.
 
 The native projects must be rebuilt, because this is a native module.
 

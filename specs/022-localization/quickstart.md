@@ -41,4 +41,4 @@ Restore the phone's language and text size after the checks.
 
 ## Before release
 
-For each language, a fluent speaker reviews its file before it is added to `LANGUAGES` (FR-004), and a reviewer new to the app completes a move without help (SC-006).
+Each language file is reviewed before it is added to `LANGUAGES` (FR-004). The project owner completes a move in Vietnamese (SC-006).
