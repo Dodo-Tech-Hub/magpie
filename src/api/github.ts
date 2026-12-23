@@ -1,5 +1,7 @@
 import { DriverError, type Outcome } from '@/platforms/driver';
 import type { NewItem } from '@/store/progressStore';
+import { texts } from '@/strings';
+import type { Reason } from '@/strings/reason';
 
 // Every GitHub call. Contract: specs/008-github-platform/contracts/github-api.md
 const API = 'https://api.github.com';
@@ -10,7 +12,7 @@ const HEADERS = {
 };
 
 const MAX_WAIT_MS = 60_000;
-const GENERIC = "GitHub didn't allow this one.";
+const GENERIC: Reason[] = [{ key: 'githubRefused' }];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 const avatar = (v: unknown) => (typeof v === 'string' && v.startsWith(AVATARS) ? v : null);
@@ -70,7 +72,7 @@ export function mapAnswer(
   if (status === 404) {
     return done({
       kind: 'couldnt_move',
-      reason: ctx.person ? 'Account was deleted.' : 'It was deleted or is private.',
+      reason: [{ key: ctx.person ? 'accountDeleted' : 'deletedOrPrivate' }],
     });
   }
   if (status === 422) return done({ kind: 'couldnt_move', reason: GENERIC });
@@ -83,7 +85,7 @@ export function mapAnswer(
     }
     if (ctx.strikes + 1 >= 3) {
       return {
-        outcome: { kind: 'stop', notice: "GitHub paused your account's activity. Try again later." },
+        outcome: { kind: 'stop', notice: texts().githubPaused },
         strikes: ctx.strikes + 1,
       };
     }
@@ -273,7 +275,7 @@ function mapGraphql(raw: Raw | null, strikes: Strikes): AddResult {
     if (!errors || errors.length === 0) return { outcome: { kind: 'moved' }, strikes: 0 };
     const limited = errors.some((e) => isRecord(e) && e.type === 'RATE_LIMITED');
     if (limited) return { outcome: { kind: 'wait', ms: MAX_WAIT_MS }, strikes: 0 };
-    return { outcome: { kind: 'couldnt_move', reason: "GitHub couldn't make this list." }, strikes: 0 };
+    return { outcome: { kind: 'couldnt_move', reason: [{ key: 'githubListFailed' }] }, strikes: 0 };
   }
   return mapAnswer(raw.status, raw.headers, raw.json, { strikes });
 }
@@ -298,7 +300,7 @@ export async function findOrCreateList(
   const made = isRecord(raw!.json) && isRecord(raw!.json.data) ? raw!.json.data.createUserList : null;
   const list = isRecord(made) ? made.list : null;
   if (!isRecord(list) || typeof list.id !== 'string') {
-    return { outcome: { kind: 'couldnt_move', reason: "GitHub couldn't make this list." }, strikes: 0 };
+    return { outcome: { kind: 'couldnt_move', reason: [{ key: 'githubListFailed' }] }, strikes: 0 };
   }
   return { ...res, list: { id: list.id, name: want.name, description: want.description, isPrivate: want.isPrivate, repoItemIds: [], repoNodeIds: [] } };
 }

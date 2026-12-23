@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Driver } from '@/platforms/driver';
-import { learnMoreLabel, strings } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 
 type Props = { driver: Driver; reason: string; name: string; onLearnMore: (url: string) => void };
@@ -10,6 +10,7 @@ type Props = { driver: Driver; reason: string; name: string; onLearnMore: (url: 
 // Why the move stopped, on Pick: the platform's one reason sentence and, if it has one, a link to its limits page (spec 009, FR-004, FR-014).
 export function LimitNote({ driver, reason, name, onLearnMore }: Props) {
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const url = driver.limitsUrl;
   return (
@@ -19,7 +20,7 @@ export function LimitNote({ driver, reason, name, onLearnMore }: Props) {
         <Pressable
           style={styles.button}
           accessibilityRole="button"
-          accessibilityLabel={learnMoreLabel(name)}
+          accessibilityLabel={strings.learnMoreLabel(name)}
           onPress={() => onLearnMore(url)}
         >
           <Ionicons name="open-outline" size={18} color={colors.text} />

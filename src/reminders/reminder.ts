@@ -1,7 +1,8 @@
 import { Alert } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { getSetting, setSetting } from '@/store/progressStore';
-import { strings } from '@/strings';
+import { texts } from '@/strings';
+import { APP_NAME } from '@/strings/names';
 
 const idFor = (progressId: string) => `progress-${progressId}`;
 
@@ -24,11 +25,11 @@ export async function askOnce(reason: string): Promise<boolean> {
   await setSetting('reminderAsked', '1');
   const wants = await new Promise<boolean>((resolve) =>
     Alert.alert(
-      strings.reminderTitle,
-      `${reason}\n\n${strings.reminderAsk}`,
+      APP_NAME,
+      `${reason}\n\n${texts().reminderAsk}`,
       [
-        { text: strings.no, style: 'cancel', onPress: () => resolve(false) },
-        { text: strings.yes, onPress: () => resolve(true) },
+        { text: texts().no, style: 'cancel', onPress: () => resolve(false) },
+        { text: texts().yes, onPress: () => resolve(true) },
       ],
       { onDismiss: () => resolve(false) },
     ),
@@ -42,7 +43,7 @@ export async function scheduleReminder(progressId: string, at: Date, body: strin
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await Notifications.scheduleNotificationAsync({
     identifier: idFor(progressId),
-    content: { title: strings.reminderTitle, body, data: { progressId } },
+    content: { title: APP_NAME, body, data: { progressId } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
   });
 }

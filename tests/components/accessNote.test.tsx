@@ -26,7 +26,7 @@ const endMove = jest.fn<Promise<void | false>, []>();
 
 // A platform that reports whether it could cancel the access, plugged into the YouTube flow for one test.
 function patch(extra: Record<string, unknown> = {}) {
-  Object.assign(youtubeDriver, {
+  patched.apply({
     switchSignsOut: true,
     words: { ...original.words, accessNote: NOTE, accessButton: 'Open settings', moveButton: (n: number) => `Move ${n} items` },
     signIn: async (role: string) => ({ ok: true, account: account(role) }),

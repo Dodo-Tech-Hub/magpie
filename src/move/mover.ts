@@ -8,6 +8,7 @@ import {
   type Status,
   type StoredItem,
 } from '@/store/progressStore';
+import { saveReasons, type Reason } from '@/strings/reason';
 
 export type MoveResult = 'done' | 'limit' | 'auth' | 'offline' | 'stopped';
 
@@ -56,7 +57,8 @@ export async function runMove(progressId: string, opts: MoveOptions): Promise<Mo
   let moved = 0;
 
   // Keep the list the driver sees in step with the saved statuses.
-  const put = async (item: StoredItem, status: Status, reason?: string) => {
+  const put = async (item: StoredItem, status: Status, reasons?: Reason[]) => {
+    const reason = saveReasons(reasons);
     await setStatus(progressId, item.itemId, status, reason);
     item.status = status;
     item.reason = reason ?? null;
@@ -124,7 +126,7 @@ export async function runMove(progressId: string, opts: MoveOptions): Promise<Mo
       case 'later':
         return pause(item, outcome.resumeAt);
       case 'couldnt_move':
-        await put(item, 'couldnt_move', outcome.reason || undefined);
+        await put(item, 'couldnt_move', outcome.reason);
         break;
       case 'moved':
         await put(item, 'moved', outcome.reason);

@@ -5,7 +5,7 @@ import { nextQuotaReset } from '@/move/quotaReset';
 import { DriverError, type Driver, type Outcome } from '@/platforms/driver';
 import { copyPlaylist, parseSnapshot, parseWork } from '@/platforms/youtubePlaylist';
 import type { NewItem } from '@/store/progressStore';
-import { videoCount, videosDone, youtubeWords } from '@/strings';
+import { texts } from '@/strings';
 
 // Wraps today's Google sign-in and YouTube calls. No behavior change (spec 008, Part A).
 async function add(channelId: string): Promise<Outcome> {
@@ -20,7 +20,7 @@ async function add(channelId: string): Promise<Outcome> {
     case 'tomorrow':
       return { kind: 'later', resumeAt: nextQuotaReset(new Date()).getTime() };
     case 'couldnt_move':
-      return { kind: 'couldnt_move', reason: '' };
+      return { kind: 'couldnt_move', reason: [] };
     default:
       return { kind: outcome.kind };
   }
@@ -78,10 +78,12 @@ async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean; par
 
 export const youtubeDriver: Driver = {
   id: 'youtube',
-  words: youtubeWords,
+  get words() {
+    return { ...texts().youtube, signInIcon: 'logo-google', terms: { name: 'YouTube Terms of Service', url: 'https://www.youtube.com/t/terms' } };
+  },
   kinds: [
-    { id: 'channel', heading: 'Channels' },
-    { id: 'playlist', heading: 'Playlists', startUnpicked: true },
+    { id: 'channel', get heading() { return texts().kinds.channel; } },
+    { id: 'playlist', get heading() { return texts().kinds.playlist; }, startUnpicked: true },
   ],
   // ponytail: the address holds the repository name, a rename needs an app release; a custom domain removes that
   limitsUrl: 'https://dodo-tech-hub.github.io/magpie/limits/youtube',
@@ -126,6 +128,6 @@ export const youtubeDriver: Driver = {
     if (!snap) return null;
     const total = snap.videoIds.length + snap.dead;
     const work = parseWork(item.work);
-    return work ? videosDone(work.done + snap.dead, total) : videoCount(total);
+    return work ? texts().videosDone(work.done + snap.dead, total) : texts().videoCount(total);
   },
 };

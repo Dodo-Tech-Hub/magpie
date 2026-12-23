@@ -6,7 +6,6 @@ import { githubDriver } from '@/platforms/githubDriver';
 import { youtubeDriver } from '@/platforms/youtubeDriver';
 import type { Action } from '@/state/AppState';
 import { listUnfinished } from '@/store/progressStore';
-import { strings } from '@/strings';
 
 export type PlatformId = 'youtube' | 'github' | 'bluesky';
 export type Section = 'automatic' | 'guided';
@@ -28,7 +27,7 @@ export type Platform = {
 export const PLATFORMS: Platform[] = [
   {
     id: 'youtube',
-    name: strings.platformYoutube,
+    name: 'YouTube',
     logo: require('../../assets/platforms/youtube.png'),
     section: 'automatic',
     ready: true,
@@ -41,7 +40,7 @@ export const PLATFORMS: Platform[] = [
   },
   {
     id: 'github',
-    name: strings.platformGithub,
+    name: 'GitHub',
     logo: require('../../assets/platforms/github.png'),
     logoDark: require('../../assets/platforms/github-white.png'),
     section: 'automatic',
@@ -55,7 +54,7 @@ export const PLATFORMS: Platform[] = [
   },
   {
     id: 'bluesky',
-    name: strings.platformBluesky,
+    name: 'Bluesky',
     // The butterfly is blue and reads on both looks, so there is no logoDark.
     logo: require('../../assets/platforms/bluesky.png'),
     section: 'automatic',

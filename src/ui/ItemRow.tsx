@@ -2,18 +2,19 @@ import React, { memo, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Status, StoredItem } from '@/store/progressStore';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
+import { reasonText } from '@/strings/reason';
 import { useTheme, type Colors } from '@/theme/theme';
 
 export const ROW_HEIGHT = 56;
 // Rows keep a known height so the list stays fast, and grow with the system text size (spec 010, FR-010).
 export const rowHeight = (fontScale: number) => ROW_HEIGHT * Math.max(1, fontScale);
 
-const TAGS: Partial<Record<Status, { text: string; icon: keyof typeof Ionicons.glyphMap; color: keyof Colors }>> = {
-  moving: { text: strings.moving, icon: 'time-outline', color: 'muted' },
-  moved: { text: strings.moved, icon: 'checkmark', color: 'success' },
-  already_there: { text: strings.alreadyThere, icon: 'checkmark', color: 'success' },
-  couldnt_move: { text: strings.couldntMove, icon: 'alert-circle-outline', color: 'danger' },
+const TAGS: Partial<Record<Status, { text: 'moving' | 'moved' | 'alreadyThere' | 'couldntMove'; icon: keyof typeof Ionicons.glyphMap; color: keyof Colors }>> = {
+  moving: { text: 'moving', icon: 'time-outline', color: 'muted' },
+  moved: { text: 'moved', icon: 'checkmark', color: 'success' },
+  already_there: { text: 'alreadyThere', icon: 'checkmark', color: 'success' },
+  couldnt_move: { text: 'couldntMove', icon: 'alert-circle-outline', color: 'danger' },
 };
 
 // The text of the later row comes from the platform: "Tomorrow" for YouTube.
@@ -22,14 +23,16 @@ type Props = { item: StoredItem; laterLabel: string; height: number; note?: stri
 
 function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Props) {
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
+  const known = TAGS[item.status];
   const tag =
     item.status === 'later'
       ? { text: laterLabel, icon: 'pause-outline' as const, color: 'warning' as const }
-      : TAGS[item.status];
+      : known && { ...known, text: strings[known.text] };
   // A picture that cannot be loaded gives the same first-letter circle as no picture.
   const [pictureFailed, setPictureFailed] = useState(false);
-  const line = note ?? item.reason;
+  const line = note ?? reasonText(strings, item.reason);
   const locked = greyed || disabled || item.status === 'already_there' || item.status === 'moved';
   return (
     <Pressable

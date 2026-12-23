@@ -4,12 +4,13 @@ import { lookup } from '@/auth/blueskyLookup';
 import { blueskyStores } from '@/auth/blueskySession';
 import { DriverError, type Driver, type Outcome } from '@/platforms/driver';
 import type { NewItem, StoredItem } from '@/store/progressStore';
-import { blueskyWords } from '@/strings';
+import { texts } from '@/strings';
+import type { Reason } from '@/strings/reason';
 
 // The Bluesky platform driver (specs/013-bluesky-platform/contracts/platform-driver.md).
 // The old account is typed in as a handle and needs no sign-in. The new account signs in in the system browser, where its
 // handle is already filled in if it was typed.
-const GENERIC = "Bluesky didn't allow this one.";
+const GENERIC: Reason[] = [{ key: 'blueskyRefused' }];
 const DID = /^did:plc:[a-z2-7]{24}$/;
 
 // The old account that was typed in: where to read its public lists. Memory only.
@@ -35,14 +36,16 @@ const didOf = (item: StoredItem) => {
 
 export const blueskyDriver: Driver = {
   id: 'bluesky',
-  words: blueskyWords,
+  get words() {
+    return { ...texts().bluesky, signInIcon: 'log-in-outline' };
+  },
   // Pick order. Mutes and feeds are private, so they are read only after "Allow" signs in to the old account.
   kinds: [
-    { id: 'person', heading: 'People' },
-    { id: 'block', heading: 'Blocked' },
-    { id: 'list', heading: 'Lists' },
-    { id: 'mute', heading: 'Mutes', needsOld: true },
-    { id: 'feed', heading: 'Feeds', needsOld: true },
+    { id: 'person', get heading() { return texts().kinds.person; } },
+    { id: 'block', get heading() { return texts().kinds.block; } },
+    { id: 'list', get heading() { return texts().kinds.list; } },
+    { id: 'mute', get heading() { return texts().kinds.mute; }, needsOld: true },
+    { id: 'feed', get heading() { return texts().kinds.feed; }, needsOld: true },
   ],
   // A list moves after the people it holds. The private kinds come last.
   moveOrder: ['person', 'block', 'list', 'mute', 'feed'],

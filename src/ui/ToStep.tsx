@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { cancelSignIn, switchAccount, signInNew } from '@/state/flows';
 import { driverFor } from '@/platforms/platforms';
 import { useApp } from '@/state/AppState';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme } from '@/theme/theme';
 import { AccessNote } from '@/ui/AccessNote';
 import { AccountCard } from '@/ui/AccountCard';
@@ -11,6 +11,7 @@ import { AccountCard } from '@/ui/AccountCard';
 export function ToStep() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
   const driver = driverFor(state.platform!);
   return (
     <View>

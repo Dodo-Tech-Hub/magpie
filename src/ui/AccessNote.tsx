@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Driver } from '@/platforms/driver';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 
@@ -9,6 +10,7 @@ import { TOUCH_TARGET } from '@/ui/layout';
 // can end it now, a button opens it (FR-GH-019, FR-BS-013).
 export function AccessNote({ driver }: { driver: Driver }) {
   const { colors } = useTheme();
+  useTexts(); // driver.words follows the language, so redraw when it changes
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { accessNote, accessButton } = driver.words;
   const url = driver.removeAccessUrl;

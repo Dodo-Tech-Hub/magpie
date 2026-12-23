@@ -216,13 +216,13 @@ describe('the answer to an add', () => {
     [401, undefined, { kind: 'auth' }],
     [400, 'ExpiredToken', { kind: 'auth' }],
     [400, 'InvalidToken', { kind: 'auth' }],
-    [400, 'InvalidRecord', { kind: 'couldnt_move', reason: "Bluesky didn't allow this one." }],
-    [400, 'InvalidRequest', { kind: 'couldnt_move', reason: "Bluesky didn't allow this one." }],
-    [403, undefined, { kind: 'couldnt_move', reason: "Magpie doesn't have access for this." }],
-    [404, 'NotFound', { kind: 'couldnt_move', reason: 'Account was deleted.' }],
+    [400, 'InvalidRecord', { kind: 'couldnt_move', reason: [{ key: 'blueskyRefused' }] }],
+    [400, 'InvalidRequest', { kind: 'couldnt_move', reason: [{ key: 'blueskyRefused' }] }],
+    [403, undefined, { kind: 'couldnt_move', reason: [{ key: 'blueskyNoAccess' }] }],
+    [404, 'NotFound', { kind: 'couldnt_move', reason: [{ key: 'accountDeleted' }] }],
     [500, undefined, { kind: 'retry' }],
     [502, undefined, { kind: 'retry' }],
-    [418, undefined, { kind: 'couldnt_move', reason: "Bluesky didn't allow this one." }],
+    [418, undefined, { kind: 'couldnt_move', reason: [{ key: 'blueskyRefused' }] }],
   ])('maps %s %s', (status, error, outcome) => {
     expect(answer(status, error)).toEqual(outcome);
   });
@@ -350,14 +350,14 @@ describe('adding a list', () => {
         return n === 2 ? { status: 400, json: { error: 'InvalidRecord' } } : json({ uri: 'at://x' });
       },
     });
-    expect(await addList(signedIn, NEW_ME, stored(members))).toEqual({ kind: 'moved', reason: '1 left out' });
+    expect(await addList(signedIn, NEW_ME, stored(members))).toEqual({ kind: 'moved', reason: [{ key: 'leftOut', n: 1 }] });
   });
 
   it('adds the members that were gone when the list was read to the count', async () => {
     mockBluesky({ ...empty, [CREATE]: json({ uri: `at://${NEW_ME}/app.bsky.graph.list/1` }) });
     const row = stored(members);
     const withGone = { ...row, data: JSON.stringify({ ...JSON.parse(row.data!), gone: 2 }) };
-    expect(await addList(signedIn, NEW_ME, withGone)).toEqual({ kind: 'moved', reason: '2 left out' });
+    expect(await addList(signedIn, NEW_ME, withGone)).toEqual({ kind: 'moved', reason: [{ key: 'leftOut', n: 2 }] });
   });
 
   it('returns the outcome of a list that could not be made, and of a member that needs a stop or a sign-in', async () => {
@@ -465,7 +465,7 @@ describe('muting a person', () => {
 
   it('maps a missing account to a plain reason', async () => {
     mockBluesky({ [`POST ${SERVER}/xrpc/app.bsky.graph.muteActor`]: { status: 404, json: { error: 'NotFound' } } });
-    expect(await muteActor(signedIn, did(101))).toEqual({ kind: 'couldnt_move', reason: 'Account was deleted.' });
+    expect(await muteActor(signedIn, did(101))).toEqual({ kind: 'couldnt_move', reason: [{ key: 'accountDeleted' }] });
   });
 });
 

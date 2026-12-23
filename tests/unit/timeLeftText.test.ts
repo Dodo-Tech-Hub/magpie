@@ -1,4 +1,6 @@
-import { timeLeftText } from '@/strings';
+import { en } from '@/strings/en';
+
+const { timeLeftText } = en;
 
 describe('timeLeftText', () => {
   it('says more than one session when the adds are over what the platform allows in an hour', () => {

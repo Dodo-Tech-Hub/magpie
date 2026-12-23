@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '@/state/AppState';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
+import { APP_NAME } from '@/strings/names';
 import { useTheme, type Colors } from '@/theme/theme';
 import { layout } from '@/ui/layout';
 
@@ -10,11 +11,12 @@ import { layout } from '@/ui/layout';
 export function HomeBar() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.bar}>
       <View style={[layout.column, styles.row]} testID="bar-content">
-        <View style={styles.title} accessible accessibilityRole="header" accessibilityLabel={strings.homeTitle}>
+        <View style={styles.title} accessible accessibilityRole="header" accessibilityLabel={APP_NAME}>
           <Image
             source={require('../../assets/icon.png')}
             style={styles.icon}
