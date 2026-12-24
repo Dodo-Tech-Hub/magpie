@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Platform } from '@/platforms/platforms';
-import { aboutLimits, continueLabel, continueLeft } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 
 type Props = {
@@ -18,6 +18,7 @@ type Props = {
 // The card body, the Continue note, and the info button are three separate tap targets (FR-016, spec 009 FR-007).
 export function PlatformCard({ platform, left = 0, onOpen, onContinue, onInfo }: Props) {
   const { colors, look } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [logoFailed, setLogoFailed] = useState(false);
   return (
@@ -47,18 +48,18 @@ export function PlatformCard({ platform, left = 0, onOpen, onContinue, onInfo }:
         <Pressable
           style={styles.note}
           accessibilityRole="button"
-          accessibilityLabel={continueLabel(platform.name, left)}
+          accessibilityLabel={strings.continueLabel(platform.name, left)}
           onPress={onContinue}
         >
           <Ionicons name="time-outline" size={18} color={colors.primary} />
-          <Text style={styles.noteText}>{continueLeft(left)}</Text>
+          <Text style={styles.noteText}>{strings.continueLeft(left)}</Text>
         </Pressable>
       )}
       {onInfo && (
         <Pressable
           style={styles.info}
           accessibilityRole="button"
-          accessibilityLabel={aboutLimits(platform.name)}
+          accessibilityLabel={strings.aboutLimits(platform.name)}
           onPress={onInfo}
         >
           <Ionicons name="information-circle-outline" size={22} color={colors.muted} />

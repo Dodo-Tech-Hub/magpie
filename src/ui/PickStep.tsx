@@ -8,7 +8,7 @@ import type { StoredItem } from '@/store/progressStore';
 import { allowKind, allowOld, cancelSignIn, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
 import { reloadKind, reloadOld } from '@/state/reloadFlow';
 import { timeLeft } from '@/move/pacer';
-import { needAccess, pickedCounter, strings, summary, timeLeftText } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { AccessNote } from '@/ui/AccessNote';
 import { ItemRow, rowHeight } from '@/ui/ItemRow';
@@ -29,6 +29,7 @@ export function PickStep() {
   const driver = driverFor(state.platform!);
   const words = wordsFor(driver, items);
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // Known heights that grow with the system text size (spec 010, FR-010).
   const { fontScale } = useWindowDimensions();
@@ -175,7 +176,7 @@ export function PickStep() {
             <Text style={styles.text}>{strings.all}</Text>
           </Pressable>
           <Text style={styles.counter}>
-            {pickedCounter(pickable.filter((c) => c.picked).length, pickable.length)}
+            {strings.pickedCounter(pickable.filter((c) => c.picked).length, pickable.length)}
           </Text>
         </View>
       </View>
@@ -212,7 +213,7 @@ export function PickStep() {
                   <Pressable
                     style={styles.sectionAllow}
                     accessibilityRole="button"
-                    accessibilityLabel={`${strings.allow} ${r.heading}`}
+                    accessibilityLabel={strings.allowKind(r.heading)}
                     accessibilityHint={strings.allowAgainHint}
                     accessibilityState={{ disabled: busyAny }}
                     disabled={busyAny}
@@ -229,7 +230,7 @@ export function PickStep() {
                   <Pressable
                     style={styles.sectionAll}
                     accessibilityRole="checkbox"
-                    accessibilityLabel={`${strings.all} ${r.heading}`}
+                    accessibilityLabel={strings.allOfKind(r.heading)}
                     accessibilityState={{ checked: r.allPicked, disabled: state.reloading }}
                     disabled={state.reloading}
                     onPress={() => {
@@ -244,11 +245,11 @@ export function PickStep() {
               </View>
               {r.locked && (
                 <>
-                  <Text style={styles.lockedText}>{oldLocked(r.kind) ? strings.needsOldLine : needAccess(r.heading)}</Text>
+                  <Text style={styles.lockedText}>{oldLocked(r.kind) ? strings.needsOldLine : strings.needAccess(r.heading)}</Text>
                   <Pressable
                     style={styles.allow}
                     accessibilityRole="button"
-                    accessibilityLabel={`${strings.allow} ${r.heading}`}
+                    accessibilityLabel={strings.allowKind(r.heading)}
                     accessibilityState={{ disabled: state.reloading }}
                     disabled={state.reloading}
                     onPress={() => {
@@ -268,9 +269,9 @@ export function PickStep() {
       />
       <View style={styles.bar}>
         {driver.pace && !moving && !showSummary && movable > 0 && (
-          <Text style={styles.timeLeft}>{timeLeftText(timeLeft(adds, driver.pace), adds, driver.pace.perHour)}</Text>
+          <Text style={styles.timeLeft}>{strings.timeLeftText(timeLeft(adds, driver.pace), adds, driver.pace.perHour)}</Text>
         )}
-        {showSummary && <Text style={styles.summary}>{summary(counts)}</Text>}
+        {showSummary && <Text style={styles.summary}>{strings.summary(counts)}</Text>}
         {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
         {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
         {state.reloadNote && (

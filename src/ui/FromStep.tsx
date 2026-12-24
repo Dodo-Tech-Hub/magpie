@@ -5,14 +5,18 @@ import { cancelReminder } from '@/reminders/reminder';
 import { driverFor } from '@/platforms/platforms';
 import { useApp } from '@/state/AppState';
 import { cancelSignIn, switchAccount, openProgress, signInOld } from '@/state/flows';
-import { deleteProgress, listUnfinished, type UnfinishedProgress } from '@/store/progressStore';
-import { itemsLeft, strings } from '@/strings';
+import { deleteProgress, listUnfinished, type AccountInfo, type UnfinishedProgress } from '@/store/progressStore';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { AccountCard } from '@/ui/AccountCard';
+
+// An email shows without its domain.
+const nameOf = (account: AccountInfo) => account.handle.split('@')[0];
 
 export function FromStep() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const [items, setItems] = useState<UnfinishedProgress[]>([]);
   const [version, setVersion] = useState(0);
@@ -58,7 +62,7 @@ export function FromStep() {
         <View>
           <Text style={styles.heading}>{strings.unfinished}</Text>
           {items.map((p) => {
-            const label = itemsLeft(p.oldAccount.handle, p.newAccount?.handle ?? null, p.left);
+            const label = strings.itemsLeft(nameOf(p.oldAccount), p.newAccount && nameOf(p.newAccount), p.left);
             return (
               <View key={p.id} style={styles.row}>
                 <Pressable
@@ -73,7 +77,7 @@ export function FromStep() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${strings.deleteProgress} ${label}`}
+                  accessibilityLabel={strings.deleteNamed(label)}
                   // The icon is 22 points: 22 + 2 x 13 makes a 48-point target without a taller row.
                   hitSlop={13}
                   disabled={busy}

@@ -4,7 +4,7 @@ import { ApiError, subscribe, listMySubscriptions } from '@/api/youtube';
 import { listMyPlaylists, listPlaylistVideos } from '@/api/youtubePlaylists';
 import { DriverError } from '@/platforms/driver';
 import { getAccessToken, signIn, signedInAccountId, signOut } from '@/auth/google';
-import { youtubeWords } from '@/strings';
+import { en } from '@/strings/en';
 import type { StoredItem } from '@/store/progressStore';
 
 jest.mock('@/api/youtube', () => ({
@@ -50,7 +50,7 @@ describe('add', () => {
 
   it('maps couldnt_move to an empty reason', async () => {
     sub.mockResolvedValue({ kind: 'couldnt_move' });
-    expect(await youtubeDriver.add(item, [item])).toEqual({ kind: 'couldnt_move', reason: '' });
+    expect(await youtubeDriver.add(item, [item])).toEqual({ kind: 'couldnt_move', reason: [] });
   });
 
   it('refreshes the token once after a 401 and tries again', async () => {
@@ -234,9 +234,9 @@ describe('shape', () => {
       { id: 'playlist', heading: 'Playlists', startUnpicked: true },
     ]);
     expect(await youtubeDriver.granted()).toEqual(['channel', 'playlist']);
-    expect(youtubeDriver.words).toBe(youtubeWords);
-    expect(youtubeWords.later).toBe('Tomorrow');
-    expect(youtubeWords.signIn).toBe('Sign in with Google');
+    expect(youtubeDriver.words).toMatchObject(en.youtube);
+    expect(en.youtube.later).toBe('Tomorrow');
+    expect(en.youtube.signIn).toBe('Sign in with Google');
     expect(youtubeDriver.pace).toBeUndefined();
     expect(youtubeDriver.removeAccessUrl).toBeUndefined();
   });

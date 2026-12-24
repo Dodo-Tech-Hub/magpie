@@ -5,7 +5,8 @@ import { nextQuotaReset } from '@/move/quotaReset';
 import type { Outcome } from '@/platforms/driver';
 import { pickName } from '@/platforms/playlistName';
 import type { StoredItem } from '@/store/progressStore';
-import { movedAs, noChannel, playlistRefused, skippedNote } from '@/strings';
+import { texts } from '@/strings';
+import type { Reason } from '@/strings/reason';
 
 // Copies one playlist inside one add call (spec 019, research R3 to R9).
 // The snapshot (item.data) is written once when the old account is read. The work (item.work) changes while copying.
@@ -16,7 +17,7 @@ export type Snapshot = { description: string; privacy: Privacy; videoIds: string
 // done: entries of videoIds handled. skipped: videos that could not be added, dead ones included.
 export type Work = { name: string; copyId?: string; done: number; skipped: number };
 
-const REFUSED: Outcome = { kind: 'couldnt_move', reason: playlistRefused };
+const REFUSED: Outcome = { kind: 'couldnt_move', reason: [{ key: 'youtubePlaylistRefused' }] };
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 function parse(json: string | null): Record<string, unknown> | null {
@@ -49,7 +50,7 @@ const stop = (kind: Stop): Outcome =>
 const isStop = (kind: string): kind is Stop => kind === 'tomorrow' || kind === 'auth' || kind === 'retry';
 // No channel is not a no for this playlist: the move stops, the row waits, and Continue tries again (FR-PL-029).
 const stopFor = (kind: string): Outcome => {
-  if (kind === 'no_channel') return { kind: 'stop', notice: noChannel };
+  if (kind === 'no_channel') return { kind: 'stop', notice: texts().noChannel };
   return isStop(kind) ? stop(kind) : REFUSED;
 };
 
@@ -121,8 +122,10 @@ export async function copyPlaylist(item: StoredItem, save: (work: string) => Pro
       await persist({ ...work, done: i + 1, skipped: work.skipped + (added.kind === 'ok' ? 0 : 1) });
     }
     // The row says the new name when it got a number, and how many videos were left out (FR-PL-011, FR-PL-026).
-    const notes = [work.name !== item.title ? movedAs(work.name) : '', work.skipped > 0 ? skippedNote(work.skipped) : ''].filter(Boolean);
-    return notes.length ? { kind: 'moved', reason: notes.join(' · ') } : { kind: 'moved' };
+    const notes: Reason[] = [];
+    if (work.name !== item.title) notes.push({ key: 'movedAs', name: work.name });
+    if (work.skipped > 0) notes.push({ key: 'videosSkipped', n: work.skipped });
+    return notes.length ? { kind: 'moved', reason: notes } : { kind: 'moved' };
   };
 
   // A copy the user deleted is made again, once, and the playlist starts from its first video (FR-PL-019).

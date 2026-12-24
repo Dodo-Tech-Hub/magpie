@@ -2,23 +2,24 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { codeLabel, strings } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 
 // The code a device sign-in waits on, with Copy and Cancel. Used on the account cards and on Pick (spec 020, research R7).
-type Props = { title?: string; code: { code: string; hint: string | null }; onCancel?: () => void };
+type Props = { title?: string; code: { role: 'old' | 'new'; code: string; showHint: boolean }; onCancel?: () => void };
 
 export function SignInCodeBox({ title, code, onCancel }: Props) {
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
     <View style={styles.flex}>
       {!!title && <Text style={styles.title}>{title}</Text>}
-      <Text style={styles.code} accessibilityLabel={codeLabel(code.code)}>
+      <Text style={styles.code} accessibilityLabel={strings.codeLabel(code.code)}>
         {code.code}
       </Text>
-      {code.hint && <Text style={styles.hint}>{code.hint}</Text>}
+      {code.showHint && <Text style={styles.hint}>{strings.signInCodeHint(code.role)}</Text>}
       <Text style={styles.hint}>{strings.waitingForYou}</Text>
       <View style={styles.buttons}>
         <Pressable

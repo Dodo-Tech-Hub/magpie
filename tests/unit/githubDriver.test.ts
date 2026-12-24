@@ -4,7 +4,7 @@ import { dropOld, getNew, getOld, setNew, setOld } from '@/auth/githubTokens';
 import { DriverError, type Pacer } from '@/platforms/driver';
 import { githubDriver as d } from '@/platforms/githubDriver';
 import type { StoredItem } from '@/store/progressStore';
-import { githubWords } from '@/strings';
+import { en } from '@/strings/en';
 import { __dump, __reset } from '../mocks/expoSecureStore';
 
 jest.mock('@/api/github');
@@ -55,7 +55,7 @@ describe('shape', () => {
       ['person', 'People'],
     ]);
     expect(d.moveOrder).toEqual(['repo', 'person', 'gist', 'list']);
-    expect(d.words).toBe(githubWords);
+    expect(d.words).toEqual({ ...en.github, signInIcon: 'logo-github' });
     expect(d.switchSignsOut).toBe(true);
     expect(d.removeAccessUrl).toBe('https://github.com/settings/applications');
   });
@@ -216,13 +216,13 @@ describe('adding', () => {
   it('turns an item with unreadable data into a failed row, not a crash', async () => {
     await saveNew(['public_repo']);
     const bad = { ...stored('repo:1', 'repo'), data: '{nope' };
-    expect(await d.add(bad, [])).toEqual({ kind: 'couldnt_move', reason: "GitHub didn't allow this one." });
+    expect(await d.add(bad, [])).toEqual({ kind: 'couldnt_move', reason: [{ key: 'githubRefused' }] });
     expect(A.starRepo).not.toHaveBeenCalled();
   });
 
   it('carries the count of 403 answers from one call to the next', async () => {
     await saveNew(['public_repo']);
-    A.starRepo.mockResolvedValueOnce({ outcome: { kind: 'couldnt_move', reason: 'x' }, strikes: 2 }).mockResolvedValue(ok);
+    A.starRepo.mockResolvedValueOnce({ outcome: { kind: 'couldnt_move', reason: [{ key: 'deletedOrPrivate' }] }, strikes: 2 }).mockResolvedValue(ok);
     const it1 = stored('repo:1', 'repo', { fullName: 'o/r', nodeId: 'N' });
     await d.add(it1, []);
     await d.add(it1, []);
@@ -249,7 +249,7 @@ describe('adding', () => {
     it('adds the repositories that are Moved or Already there, and says how many it left out', async () => {
       const res = await go();
       expect(A.addRepoToList.mock.calls.map((c) => c[1])).toEqual(['N1', 'N2']);
-      expect(res).toEqual({ kind: 'moved', reason: '1 left out' });
+      expect(res).toEqual({ kind: 'moved', reason: [{ key: 'leftOut', n: 1 }] });
       expect(A.findOrCreateList.mock.calls[0][1]).toEqual({ name: 'Work', description: 'D', isPrivate: false });
     });
 
@@ -268,8 +268,8 @@ describe('adding', () => {
     });
 
     it('returns the outcome of a failed list create', async () => {
-      A.findOrCreateList.mockResolvedValue({ outcome: { kind: 'couldnt_move', reason: 'no' }, strikes: 0 });
-      expect(await go()).toEqual({ kind: 'couldnt_move', reason: 'no' });
+      A.findOrCreateList.mockResolvedValue({ outcome: { kind: 'couldnt_move', reason: [{ key: 'githubListFailed' }] }, strikes: 0 });
+      expect(await go()).toEqual({ kind: 'couldnt_move', reason: [{ key: 'githubListFailed' }] });
       expect(A.addRepoToList).not.toHaveBeenCalled();
     });
 

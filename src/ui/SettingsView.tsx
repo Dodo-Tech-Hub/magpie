@@ -5,23 +5,25 @@ import { cancelReminder } from '@/reminders/reminder';
 import { PLATFORMS } from '@/platforms/platforms';
 import { useApp } from '@/state/AppState';
 import { deleteAll, listUnfinished } from '@/store/progressStore';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
+import { PRIVACY_POLICY_URL } from '@/strings/names';
 import { AccessNote } from '@/ui/AccessNote';
 import { useTheme, type Colors, type ThemeChoice } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 
 type Icon = keyof typeof Ionicons.glyphMap;
 
-const CHOICES: { choice: ThemeChoice; label: string; icon: Icon }[] = [
-  { choice: 'light', label: strings.light, icon: 'sunny-outline' },
-  { choice: 'dark', label: strings.dark, icon: 'moon-outline' },
-  { choice: 'system', label: strings.auto, icon: 'phone-portrait-outline' },
+const CHOICES: { choice: ThemeChoice; label: 'light' | 'dark' | 'auto'; icon: Icon }[] = [
+  { choice: 'light', label: 'light', icon: 'sunny-outline' },
+  { choice: 'dark', label: 'dark', icon: 'moon-outline' },
+  { choice: 'system', label: 'auto', icon: 'phone-portrait-outline' },
 ];
 
 // Each option is one stacked block, so a future option is one more block.
 export function SettingsView() {
   const { dispatch } = useApp();
   const { colors, choice, setChoice, resetChoice } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const removeAll = () =>
@@ -54,12 +56,12 @@ export function SettingsView() {
                 key={c.choice}
                 style={[styles.choice, on && styles.chosen]}
                 accessibilityRole="radio"
-                accessibilityLabel={c.label}
+                accessibilityLabel={strings[c.label]}
                 accessibilityState={{ checked: on }}
                 onPress={() => setChoice(c.choice)}
               >
                 <Ionicons name={c.icon} size={18} color={color} />
-                <Text style={[styles.choiceText, { color }]}>{c.label}</Text>
+                <Text style={[styles.choiceText, { color }]}>{strings[c.label]}</Text>
               </Pressable>
             );
           })}
@@ -81,7 +83,7 @@ export function SettingsView() {
           style={styles.deleteAll}
           accessibilityRole="link"
           accessibilityLabel={strings.privacyPolicy}
-          onPress={() => void Linking.openURL(strings.privacyPolicyUrl)}
+          onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
         >
           <Ionicons name="shield-checkmark-outline" size={18} color={colors.text} />
           <Text style={styles.linkText}>{strings.privacyPolicy}</Text>

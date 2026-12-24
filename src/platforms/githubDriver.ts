@@ -3,9 +3,10 @@ import { scopesFor, signIn as githubSignIn } from '@/auth/github';
 import { dropNew, dropOld, getNew, getOld, setNew, setOld } from '@/auth/githubTokens';
 import { DriverError, type Driver, type Outcome, type Pacer } from '@/platforms/driver';
 import type { NewItem, StoredItem } from '@/store/progressStore';
-import { githubWords } from '@/strings';
+import { texts } from '@/strings';
+import type { Reason } from '@/strings/reason';
 
-const GENERIC = "GitHub didn't allow this one.";
+const GENERIC: Reason[] = [{ key: 'githubRefused' }];
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 // The scope of each kind, the other way round: what a saved token can do.
@@ -73,18 +74,20 @@ async function addList(item: StoredItem, items: StoredItem[], token: string, pac
     added += 1;
   }
   const left = repoIds.length - added;
-  return left > 0 ? { kind: 'moved', reason: `${left} left out` } : { kind: 'moved' };
+  return left > 0 ? { kind: 'moved', reason: [{ key: 'leftOut', n: left }] } : { kind: 'moved' };
 }
 
 export const githubDriver: Driver = {
   id: 'github',
-  words: githubWords,
+  get words() {
+    return { ...texts().github, signInIcon: 'logo-github' };
+  },
   // Pick order. A list moves after its repositories, so items move in a different order.
   kinds: [
-    { id: 'repo', heading: 'Stars' },
-    { id: 'list', heading: 'Lists' },
-    { id: 'gist', heading: 'Gists', optional: true },
-    { id: 'person', heading: 'People' },
+    { id: 'repo', get heading() { return texts().kinds.repo; } },
+    { id: 'list', get heading() { return texts().kinds.list; } },
+    { id: 'gist', get heading() { return texts().kinds.gist; }, optional: true },
+    { id: 'person', get heading() { return texts().kinds.person; } },
   ],
   moveOrder: ['repo', 'person', 'gist', 'list'],
   pace: {

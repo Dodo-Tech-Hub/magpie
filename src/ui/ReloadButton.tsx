@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 
@@ -10,6 +10,7 @@ type Props = { busy: boolean; disabled: boolean; hint: string; onPress: () => vo
 
 export function ReloadButton({ busy, disabled, hint, onPress }: Props) {
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const label = busy ? strings.reloading : strings.reload;
   const off = busy || disabled;

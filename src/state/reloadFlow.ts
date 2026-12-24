@@ -4,7 +4,7 @@ import type { Driver } from '@/platforms/driver';
 import { driverOf, failNotice, noticeFor, openPair, pickOrder, signInAs, whileSigningIn, withDefaultPick } from '@/state/flows';
 import type { Action, State } from '@/state/AppState';
 import { getItems, mergeItems } from '@/store/progressStore';
-import { reloaded, strings } from '@/strings';
+import { texts } from '@/strings';
 
 type D = Dispatch<Action>;
 
@@ -12,11 +12,11 @@ type D = Dispatch<Action>;
 const confirmSignsOutNew = () =>
   new Promise<boolean>((resolve) =>
     Alert.alert(
-      strings.reloadSignsOutNew,
+      texts().reloadSignsOutNew,
       undefined,
       [
-        { text: strings.cancel, style: 'cancel', onPress: () => resolve(false) },
-        { text: strings.goOn, onPress: () => resolve(true) },
+        { text: texts().cancel, style: 'cancel', onPress: () => resolve(false) },
+        { text: texts().goOn, onPress: () => resolve(true) },
       ],
       { cancelable: true, onDismiss: () => resolve(false) },
     ),
@@ -59,7 +59,7 @@ async function signInToOld(state: State, d: D, raw: D, driver: Driver, kinds: st
   }
   if (res.account.id !== oldAccount.id) {
     await driver.signOut('old');
-    d({ type: 'setNotice', notice: strings.notYourOld });
+    d({ type: 'setNotice', notice: texts().notYourOld });
     return false;
   }
   return true;
@@ -97,7 +97,7 @@ async function mergeRead(state: State, d: D, driver: Driver, read: Awaited<Retur
   await dropNewIfSignedOut(state, d, driver);
   const partialRead = partial.length > 0 || kinds.some((k) => missing.includes(k));
   // Some items did not load: that message replaces the counts line (FR-RL-024, FR-RL-027).
-  const note = partialRead ? strings.reloadPartial : reloaded(added, removed);
+  const note = partialRead ? texts().reloadPartial : texts().reloaded(added, removed);
   d(partialRead ? { type: 'setNotice', notice: note } : { type: 'setReloadNote', note });
   if (Platform.OS === 'ios') void AccessibilityInfo.announceForAccessibility(note);
 }

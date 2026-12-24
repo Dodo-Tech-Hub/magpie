@@ -29,7 +29,7 @@ function typeHandlePlatform() {
     ok: true,
     account: account(String(role), String(handle)),
   }));
-  Object.assign(youtubeDriver, {
+  patched.apply({
     handleInput: true,
     switchSignsOut: true,
     words: {
