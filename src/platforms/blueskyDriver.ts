@@ -43,7 +43,7 @@ export const blueskyDriver: Driver = {
   kinds: [
     { id: 'person', get heading() { return texts().kinds.person; } },
     { id: 'block', get heading() { return texts().kinds.block; } },
-    { id: 'list', get heading() { return texts().kinds.list; } },
+    { id: 'list', get heading() { return texts().kinds.blueskyList; } },
     { id: 'mute', get heading() { return texts().kinds.mute; }, needsOld: true },
     { id: 'feed', get heading() { return texts().kinds.feed; }, needsOld: true },
   ],

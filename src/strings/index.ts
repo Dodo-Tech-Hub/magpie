@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { vi } from '@/strings/vi';
 import { en } from '@/strings/en';
 
 // The texts of the app in the current language (specs/022-localization/contracts/texts.md).
@@ -7,7 +8,10 @@ export type Texts = typeof en;
 export type Language = { code: string; name: string; texts: Texts };
 
 // Adding a language is one file with its texts and one entry here. UK English comes first: it is the fallback.
-export const LANGUAGES: Language[] = [{ code: 'en', name: 'English', texts: en }];
+export const LANGUAGES: Language[] = [
+  { code: 'en', name: 'English', texts: en },
+  { code: 'vi', name: 'Tiếng Việt', texts: vi },
+];
 
 // A text that is missing or empty shows in UK English (FR-007). The compiler finds these first.
 export function withFallback<T extends object>(base: T, over: Partial<T> | undefined): T {

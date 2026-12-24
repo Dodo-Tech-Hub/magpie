@@ -52,10 +52,10 @@ description: "Task list for App Languages"
 
 **Independent Test**: Quickstart device check 1.
 
-- [ ] T014 [US1] Install `expo-localization` with `npx expo install`. Add its plugin to `app.config.ts` with `supportedLocales: ['en', 'vi']` and `supportsRTL: false`. Add `tests/mocks/expoLocalization.ts` and register it in `jest.setup.ts`.
-- [ ] T015 [P] [US1] Write `tests/unit/strings.test.ts`: every row of the FR-011 table, regions, Traditional and Simplified Chinese phones, plural forms for 0, 1, and 2, the fallback, and `supportedLocales` equal to `LANGUAGES`.
-- [ ] T016 [US1] Write `src/strings/vi.ts` from the word list in contracts/texts.md, and add it to `LANGUAGES`.
-- [ ] T017 [US1] Create `src/strings/LanguageProvider.tsx` and use it in `App.tsx`. In this phase it follows the phone only.
+- [X] T014 [US1] Install `expo-localization` with `npx expo install`. Add its plugin to `app.config.ts` with `supportedLocales: ['en', 'vi']` and `supportsRTL: false`. Add `tests/mocks/expoLocalization.ts` and register it in `jest.setup.ts`.
+- [X] T015 [P] [US1] Write `tests/unit/strings.test.ts`: every row of the FR-011 table, regions, Traditional and Simplified Chinese phones, plural forms for 0, 1, and 2, the fallback, and `supportedLocales` equal to `LANGUAGES`.
+- [X] T016 [US1] Write `src/strings/vi.ts` from the word list in contracts/texts.md, and add it to `LANGUAGES`.
+- [X] T017 [US1] Create `src/strings/LanguageProvider.tsx` and use it in `App.tsx`. In this phase it follows the phone only.
 - [ ] T018 [US1] The project owner reviews `src/strings/vi.ts` (FR-004).
 
 ## Phase 4: User Story 2, pick a language by hand (P2)

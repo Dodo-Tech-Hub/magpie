@@ -154,6 +154,7 @@ export const en = {
     playlist: 'Playlists',
     repo: 'Stars',
     list: 'Lists',
+    blueskyList: 'Lists',
     gist: 'Gists',
     person: 'People',
     block: 'Blocked',
@@ -214,7 +215,7 @@ export const en = {
   videoCount: (n: number) => plural(n, 'video'),
   videosDone: (done: number, total: number) => `${done} of ${plural(total, 'video')}`,
   // The sign-in code panel. The hint is for the second sign-in, when the browser may remember the first account.
-  signInCodeHint: (role: 'old' | 'new') =>
+  signInCodeHint: (role: 'old' | 'new'): string =>
     role === 'new'
       ? "GitHub may show your old account. Tap your picture, then 'Switch account', to use your new one."
       : "GitHub may show your new account. Tap your picture, then 'Switch account', to use your old one.",

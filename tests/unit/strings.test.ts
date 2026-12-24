@@ -1,0 +1,48 @@
+import config from '../../app.config';
+import { LANGUAGES, withFallback } from '@/strings';
+import { localeCode, resolveLanguage } from '@/strings/LanguageProvider';
+import { en } from '@/strings/en';
+import { vi } from '@/strings/vi';
+
+const locale = (languageCode: string, languageRegionCode: string, languageScriptCode: string | null = null) =>
+  ({ languageCode, languageRegionCode, languageScriptCode });
+
+const english = locale('en', 'US');
+const vietnamese = locale('vi', 'VN');
+const unsupported = locale('de', 'DE');
+
+it('uses a supported choice before the ordered phone languages', () => {
+  expect(resolveLanguage('en', [vietnamese])).toBe('en');
+  expect(resolveLanguage('vi', [english])).toBe('vi');
+  expect(resolveLanguage('auto', [unsupported, vietnamese, english])).toBe('vi');
+  expect(resolveLanguage('auto', [english, vietnamese])).toBe('en');
+  expect(resolveLanguage('unknown', [vietnamese])).toBe('vi');
+  expect(resolveLanguage('auto', [unsupported])).toBe('en');
+});
+
+it('uses Chinese script before region and skips Simplified Chinese', () => {
+  for (const region of ['HK', 'TW', 'MO']) {
+    expect(localeCode(locale('zh', region))).toBe('zh-Hant');
+    expect(localeCode(locale('zh', region, 'Hans'))).toBeNull();
+  }
+  expect(localeCode(locale('zh', 'CN', 'Hant'))).toBe('zh-Hant');
+  expect(resolveLanguage('auto', [locale('zh', 'CN'), vietnamese])).toBe('vi');
+});
+
+it('uses each language’s count forms', () => {
+  expect([0, 1, 2].map(en.videoCount)).toEqual(['0 videos', '1 video', '2 videos']);
+  expect([0, 1, 2].map(vi.videoCount)).toEqual(['0 video', '1 video', '2 video']);
+});
+
+it('falls back for empty and missing texts', () => {
+  const result = withFallback(en, { settings: '' });
+  expect(result.settings).toBe(en.settings);
+  expect(result.videoCount(2)).toBe('2 videos');
+});
+
+it('declares the same languages in native settings', () => {
+  expect(config.plugins).toContainEqual(['expo-localization', {
+    supportedLocales: LANGUAGES.map(({ code }) => code),
+    supportsRTL: false,
+  }]);
+});
