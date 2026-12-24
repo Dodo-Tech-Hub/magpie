@@ -2,6 +2,8 @@ import * as Crypto from 'expo-crypto';
 import { DID, PUBLIC, blueskyServer, fetchWithin, isRecord, picture } from '@/auth/blueskyLookup';
 import { DriverError, type Outcome, type Pacer } from '@/platforms/driver';
 import type { NewItem, StoredItem } from '@/store/progressStore';
+import { texts } from '@/strings';
+import type { Reason } from '@/strings/reason';
 
 // Every Bluesky call that reads or writes lists and records. Contract: specs/013-bluesky-platform/contracts/bluesky-api.md
 // Public reads need no sign-in. Answers are untrusted: every shape is checked, and an account ID or an address that
@@ -258,8 +260,7 @@ export async function readFeeds(f: Fetcher): Promise<NewItem[]> {
 // The signed-in fetch of a session. It sends the request to the account's own server, with the token and a fresh proof.
 export type Fetcher = (path: string, init?: RequestInit) => Promise<Response>;
 
-const GENERIC = "Bluesky didn't allow this one.";
-const PAUSED = "Bluesky paused your account's activity. Try again later.";
+const GENERIC: Reason[] = [{ key: 'blueskyRefused' }];
 const PAUSED_ERRORS = ['AccountTakedown', 'AccountDeactivated', 'RepoTakendown', 'RepoDeactivated'];
 const SIGN_IN_ERRORS = ['ExpiredToken', 'InvalidToken'];
 const MAX_WAIT_MS = 60_000;
@@ -278,9 +279,9 @@ export function mapAnswer(res: { status: number; headers: { get(name: string): s
     return ms <= MAX_WAIT_MS ? { kind: 'wait', ms: Math.max(ms, 1000) } : { kind: 'later', resumeAt: reset * 1000 };
   }
   if (res.status >= 500) return { kind: 'retry' };
-  if (PAUSED_ERRORS.includes(error)) return { kind: 'stop', notice: PAUSED };
-  if (res.status === 404) return { kind: 'couldnt_move', reason: 'Account was deleted.' };
-  if (res.status === 403) return { kind: 'couldnt_move', reason: "Magpie doesn't have access for this." };
+  if (PAUSED_ERRORS.includes(error)) return { kind: 'stop', notice: texts().blueskyPaused };
+  if (res.status === 404) return { kind: 'couldnt_move', reason: [{ key: 'accountDeleted' }] };
+  if (res.status === 403) return { kind: 'couldnt_move', reason: [{ key: 'blueskyNoAccess' }] };
   return { kind: 'couldnt_move', reason: GENERIC };
 }
 
@@ -393,7 +394,7 @@ export async function addList(f: Fetcher, repo: string, item: StoredItem, pacer?
     if (out.kind === 'couldnt_move') leftOut += 1;
     else if (out.kind !== 'moved') return out;
   }
-  return leftOut > 0 ? { kind: 'moved', reason: `${leftOut} left out` } : { kind: 'moved' };
+  return leftOut > 0 ? { kind: 'moved', reason: [{ key: 'leftOut', n: leftOut }] } : { kind: 'moved' };
 }
 
 export async function muteActor(f: Fetcher, subject: string): Promise<Outcome> {

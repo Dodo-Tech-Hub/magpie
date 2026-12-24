@@ -22,7 +22,8 @@ export type State = {
   moveState: MoveState;
   notice: string | null;
   // The code a sign-in is waiting on. The account card shows it in place. Native sign-ins never set it.
-  signInCode: { role: 'old' | 'new'; code: string; hint: string | null } | null;
+  // showHint: another account is signed in, so the browser may remember it.
+  signInCode: { role: 'old' | 'new'; code: string; showHint: boolean } | null;
   // Kinds the new account has access for, from the platform.
   granted: string[];
   // Kinds that need an old-account sign-in and were read in this app run. ponytail: not saved, so after a restart an

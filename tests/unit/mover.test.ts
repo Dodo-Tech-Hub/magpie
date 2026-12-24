@@ -62,15 +62,15 @@ describe('runMove', () => {
   });
 
   it('marks a failing channel and keeps going', async () => {
-    add.mockResolvedValueOnce({ kind: 'couldnt_move', reason: '' }).mockResolvedValue({ kind: 'moved' });
+    add.mockResolvedValueOnce({ kind: 'couldnt_move', reason: [] }).mockResolvedValue({ kind: 'moved' });
     expect(await run()).toBe('done');
     expect(await statuses()).toEqual({ a: 'couldnt_move', b: 'moved', c: 'moved' });
   });
 
   it('saves the reason of a failed item', async () => {
-    add.mockResolvedValueOnce({ kind: 'couldnt_move', reason: 'Account was deleted.' }).mockResolvedValue({ kind: 'moved' });
+    add.mockResolvedValueOnce({ kind: 'couldnt_move', reason: [{ key: 'accountDeleted' }] }).mockResolvedValue({ kind: 'moved' });
     await run();
-    expect((await getItems(pid)).find((i) => i.itemId === 'a')!.reason).toBe('Account was deleted.');
+    expect((await getItems(pid)).find((i) => i.itemId === 'a')!.reason).toBe('[{"key":"accountDeleted"}]');
   });
 
   it('stops and asks to sign in again on an auth outcome', async () => {

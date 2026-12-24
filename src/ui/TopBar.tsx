@@ -2,32 +2,33 @@ import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp, type State, type Step } from '@/state/AppState';
-import { strings } from '@/strings';
+import { useTexts, type Texts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { layout, TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 
 type Icon = keyof typeof Ionicons.glyphMap;
-type StepState = 'current' | 'done' | 'locked' | 'not started';
+type StepState = keyof Texts['stepStates'];
 
-const STEPS: { step: Step; label: string; icon: Icon }[] = [
-  { step: 'from', label: strings.stepFrom, icon: 'person-outline' },
-  { step: 'pick', label: strings.stepPick, icon: 'list-outline' },
-  { step: 'to', label: strings.stepTo, icon: 'person-add-outline' },
+const STEPS: { step: Step; label: 'stepFrom' | 'stepPick' | 'stepTo'; icon: Icon }[] = [
+  { step: 'from', label: 'stepFrom', icon: 'person-outline' },
+  { step: 'pick', label: 'stepPick', icon: 'list-outline' },
+  { step: 'to', label: 'stepTo', icon: 'person-add-outline' },
 ];
 
 // Current wins over done and locked so the user always sees where they are.
 // While Settings is open no step is current.
 function stateOf(step: Step, s: State): StepState {
   if (s.step === step && !s.settingsOpen) return 'current';
-  if (step === 'from') return s.oldAccount ? 'done' : 'not started';
-  if (step === 'to') return s.newAccount ? 'done' : 'not started';
+  if (step === 'from') return s.oldAccount ? 'done' : 'notStarted';
+  if (step === 'to') return s.newAccount ? 'done' : 'notStarted';
   if (!s.oldAccount) return 'locked';
-  return s.moveState === 'done' ? 'done' : 'not started';
+  return s.moveState === 'done' ? 'done' : 'notStarted';
 }
 
 export function TopBar() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // As wide as the two panes below it, when they show.
   const wide = useTwoPane() && !state.settingsOpen;
@@ -54,14 +55,14 @@ export function TopBar() {
                 key={step}
                 style={[styles.step, current && styles.current]}
                 accessibilityRole="tab"
-                accessibilityLabel={label}
-                accessibilityValue={{ text: st }}
+                accessibilityLabel={strings[label]}
+                accessibilityValue={{ text: strings.stepStates[st] }}
                 accessibilityState={{ selected: current }}
                 onPress={() => dispatch({ type: 'setStep', step })}
               >
                 <Ionicons name={shown} size={22} color={color} />
                 <Text style={[styles.label, { color }, current && styles.labelCurrent]} numberOfLines={1}>
-                  {label}
+                  {strings[label]}
                 </Text>
               </Pressable>
             );

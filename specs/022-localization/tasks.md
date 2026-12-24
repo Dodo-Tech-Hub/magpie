@@ -25,24 +25,24 @@ description: "Task list for App Languages"
 
 ## Phase 1: Setup (pull request A)
 
-- [ ] T001 Run `npm run typecheck`, `npm run lint`, and `npm test` before any code change. Write down the test count.
-- [ ] T002 Set the `**Status**:` line in `specs/022-localization/spec.md` to `In progress`.
-- [ ] T003 Amend `.specify/memory/constitution.md` to 1.10.0, in its own commit: user-facing text lives in `src/strings/`, one file per language, with every text in every supported language. The project owner approves it by merging pull request A.
+- [x] T001 Run `npm run typecheck`, `npm run lint`, and `npm test` before any code change. Write down the test count. (965 tests passed.)
+- [x] T002 Set the `**Status**:` line in `specs/022-localization/spec.md` to `In progress`.
+- [x] T003 Amend `.specify/memory/constitution.md` to 1.10.0, in its own commit: user-facing text lives in `src/strings/`, one file per language, with every text in every supported language. The project owner approves it by merging pull request A.
 
 ## Phase 2: Foundational, text structure (pull request A)
 
 **Purpose**: Every text is read when it is shown, from one object per language. The app looks and works as before.
 
-- [ ] T004 Create `src/strings/en.ts` with every text of `src/strings.ts` and those listed in research R9, plus the spoken step states in `src/ui/TopBar.tsx`. Joined labels and the agreement line become whole sentences (contracts/texts.md). Delete `src/strings.ts`.
-- [ ] T005 Create `src/strings/index.ts` with `Texts`, `LANGUAGES`, `texts()`, `useTexts()`, and `setLanguage()`, with the UK English fallback (research R2).
-- [ ] T006 Create `src/strings/reason.ts` and `tests/unit/reason.test.ts`: every key of data-model.md, two reasons joined, an old sentence unchanged, damaged values skipped.
-- [ ] T007 Change `Outcome.reason` to a list of reasons in `src/platforms/driver.ts`, `src/api/github.ts`, `src/api/bluesky.ts`, the drivers, and `src/platforms/youtubePlaylist.ts`. Save them in `src/move/mover.ts`. Show them in `src/ui/ItemRow.tsx`.
-- [ ] T008 Make `words` and `heading` getters in the three drivers (research R3). Make `tests/components/patchDriver.ts` copy property descriptors.
-- [ ] T009 Use `texts()` in `src/state/flows.ts`, `src/state/reloadFlow.ts`, and `src/reminders/reminder.ts`. Change `signInCode.hint` to `showHint`.
-- [ ] T010 Use `useTexts()` in every component in `src/ui/` that shows text. No text is read when a module loads.
-- [ ] T011 Update the unit tests that check a reason value. Component tests keep their English texts unchanged: they prove that nothing visible changed.
-- [ ] T012 Add `tests/components/noHardCodedText.test.tsx` (research R10): in a trial language, no visible text or spoken label is hard-coded, and a change of language redraws the open screen.
-- [ ] T013 Run typecheck, lint, and all tests.
+- [x] T004 Create `src/strings/en.ts` with every text of `src/strings.ts` and those listed in research R9, plus the spoken step states in `src/ui/TopBar.tsx`. Joined labels and the agreement line become whole sentences (contracts/texts.md). Delete `src/strings.ts`.
+- [x] T005 Create `src/strings/index.ts` with `Texts`, `LANGUAGES`, `texts()`, `useTexts()`, and `setLanguage()`, with the UK English fallback (research R2).
+- [x] T006 Create `src/strings/reason.ts` and `tests/unit/reason.test.ts`: every key of data-model.md, two reasons joined, an old sentence unchanged, damaged values skipped.
+- [x] T007 Change `Outcome.reason` to a list of reasons in `src/platforms/driver.ts`, `src/api/github.ts`, `src/api/bluesky.ts`, the drivers, and `src/platforms/youtubePlaylist.ts`. Save them in `src/move/mover.ts`. Show them in `src/ui/ItemRow.tsx`.
+- [x] T008 Make `words` and `heading` getters in the three drivers (research R3). Make `tests/components/patchDriver.ts` copy property descriptors.
+- [x] T009 Use `texts()` in `src/state/flows.ts`, `src/state/reloadFlow.ts`, and `src/reminders/reminder.ts`. Change `signInCode.hint` to `showHint`.
+- [x] T010 Use `useTexts()` in every component in `src/ui/` that shows text. No text is read when a module loads.
+- [x] T011 Update the unit tests that check a reason value. Component tests keep their English texts unchanged: they prove that nothing visible changed.
+- [x] T012 Add `tests/components/noHardCodedText.test.tsx` (research R10): in a trial language, no visible text or spoken label is hard-coded, and a change of language redraws the open screen.
+- [x] T013 Run typecheck, lint, and all tests. (982 tests passed.)
 
 **Checkpoint**: pull request A is ready for review.
 

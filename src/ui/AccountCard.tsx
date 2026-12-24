@@ -3,7 +3,8 @@ import { Image, Linking, Pressable, StyleSheet, Text, TextInput, View } from 're
 import { Ionicons } from '@expo/vector-icons';
 import type { Words } from '@/platforms/driver';
 import type { AccountInfo } from '@/store/progressStore';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
+import { PRIVACY_POLICY_NAME, PRIVACY_POLICY_URL } from '@/strings/names';
 import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 import { SignInCodeBox } from '@/ui/SignInCodeBox';
@@ -24,7 +25,7 @@ type Props = {
   // The signed-in button says this instead of Switch or Sign out (the old account holds no sign-in).
   changeLabel?: string;
   // The code a sign-in is waiting on. Shown in place of the Sign in button.
-  code?: { code: string; hint: string | null } | null;
+  code?: { role: 'old' | 'new'; code: string; showHint: boolean } | null;
   onCancel?: () => void;
   // The Switch button signs out instead (the platform cannot switch in place).
   signsOut?: boolean;
@@ -34,6 +35,7 @@ type Props = {
 
 export function AccountCard({ title, words, hint, account, onSignIn, handleInput, handleOptional, changeLabel, code, onCancel, signsOut, onSwitch, disabled }: Props) {
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // Kept here, so the text survives a notice, a fold, or a rotation.
   const [handle, setHandle] = useState('');
@@ -56,7 +58,7 @@ export function AccountCard({ title, words, hint, account, onSignIn, handleInput
         <Pressable
           style={[styles.button, disabled && styles.off]}
           accessibilityRole="button"
-          accessibilityLabel={`${changeLabel ?? (signsOut ? strings.signOut : strings.switchAccount)} ${title}`}
+          accessibilityLabel={strings.accountAction(changeLabel ?? (signsOut ? strings.signOut : strings.switchAccount), title)}
           accessibilityState={{ disabled: !!disabled }}
           disabled={disabled}
           onPress={onSwitch ?? (() => onSignIn())}
@@ -97,7 +99,7 @@ export function AccountCard({ title, words, hint, account, onSignIn, handleInput
         <Pressable
           style={[styles.signIn, (disabled || empty) && styles.off]}
           accessibilityRole="button"
-          accessibilityLabel={`${words.signIn}: ${title}`}
+          accessibilityLabel={strings.signInFor(words.signIn, title)}
           accessibilityState={{ disabled: !!(disabled || empty) }}
           disabled={disabled || empty}
           onPress={signIn}
@@ -107,10 +109,11 @@ export function AccountCard({ title, words, hint, account, onSignIn, handleInput
         </Pressable>
         {words.terms && (
           <View style={styles.agree}>
-            <Text style={styles.agreeText}>{strings.agreeStart}</Text>
-            <Link label={words.terms.name} url={words.terms.url} style={styles.link} />
-            <Text style={styles.agreeText}>{strings.agreeAnd}</Text>
-            <Link label={strings.privacyPolicyName} url={strings.privacyPolicyUrl} style={styles.link} />
+            {strings.agree.split(/(\{\w+\})/).map((part, i) => {
+              const link = { '{terms}': words.terms, '{privacy}': { name: PRIVACY_POLICY_NAME, url: PRIVACY_POLICY_URL } }[part];
+              if (link) return <Link key={part} label={link.name} url={link.url} style={styles.link} />;
+              return part.trim() ? <Text key={i} style={styles.agreeText}>{part.trim()}</Text> : null;
+            })}
           </View>
         )}
       </View>

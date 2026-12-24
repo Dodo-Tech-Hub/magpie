@@ -1,12 +1,13 @@
 import type { AccountInfo, NewItem, StoredItem } from '@/store/progressStore';
+import type { Reason } from '@/strings/reason';
 
 // What every Automatic platform provides. Contract: specs/008-github-platform/contracts/platform-driver.md
 
 export type Role = 'old' | 'new';
 
 export type Outcome =
-  | { kind: 'moved'; reason?: string } // reason: a note for the row, e.g. how many a list left out
-  | { kind: 'couldnt_move'; reason: string } // plain words, shown on the row
+  | { kind: 'moved'; reason?: Reason[] } // reason: notes for the row, e.g. how many a list left out
+  | { kind: 'couldnt_move'; reason: Reason[] } // shown on the row
   | { kind: 'later'; resumeAt: number } // stop the move, remind at this time
   | { kind: 'wait'; ms: number } // short wait, then try the same item again
   | { kind: 'auth' } // sign-in ran out
@@ -67,6 +68,8 @@ export type Words = {
   // Texts used instead of the ones above when the list has at least one item of that kind (see wordsFor).
   withKind?: Record<string, Partial<Omit<Words, 'withKind'>>>;
 };
+// The part of Words that a language file holds. The driver adds the icon and the platform's own document.
+export type WordTexts = Omit<Words, 'signInIcon' | 'terms'>;
 
 // optional: never asked on the first new-account sign-in. needsOld: read only after an old-account sign-in ("Allow" on Pick).
 // startUnpicked: rows of this kind are saved unpicked the first time they are read.
@@ -74,6 +77,7 @@ export type Kind = { id: string; heading: string; optional?: boolean; needsOld?:
 
 export type Driver = {
   id: string;
+  // A getter, like Kind.heading: it reads the current language, so read it when it is shown and never keep it.
   words: Words;
   // In the order Pick shows them. One kind with an empty heading means a plain list.
   kinds: Kind[];

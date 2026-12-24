@@ -97,7 +97,7 @@ describe('copyPlaylist: one pass', () => {
     const bad = { ...playlist([]), data: 'not json' };
     expect(await copyPlaylist(bad, save)).toEqual({
       kind: 'couldnt_move',
-      reason: "YouTube didn't allow this playlist.",
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(make).not.toHaveBeenCalled();
   });
@@ -196,7 +196,7 @@ describe('copyPlaylist: stops and Continue', () => {
     add.mockResolvedValue({ kind: 'not_found' });
     expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
       kind: 'couldnt_move',
-      reason: "YouTube didn't allow this playlist.",
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(make).toHaveBeenCalledTimes(2);
   });
@@ -206,7 +206,7 @@ describe('copyPlaylist: videos that cannot be added', () => {
   it('counts the dead videos from the start, sends no add for them, and says how many at the end', async () => {
     expect(await copyPlaylist(playlist(ids(8), { dead: 2 }), save)).toEqual({
       kind: 'moved',
-      reason: "2 videos couldn't be added",
+      reason: [{ key: 'videosSkipped', n: 2 }],
     });
     expect(add).toHaveBeenCalledTimes(8);
     expect(saved[0]).toEqual({ name: 'Music', done: 0, skipped: 2 });
@@ -215,20 +215,20 @@ describe('copyPlaylist: videos that cannot be added', () => {
 
   it('skips a video YouTube refuses, goes on with the rest in order, and counts it', async () => {
     add.mockImplementation(async (_t: string, _pl: string, v: string) => ({ kind: v === 'v2' ? 'refused' : 'ok' }));
-    expect(await copyPlaylist(playlist(ids(4)), save)).toEqual({ kind: 'moved', reason: "1 video couldn't be added" });
+    expect(await copyPlaylist(playlist(ids(4)), save)).toEqual({ kind: 'moved', reason: [{ key: 'videosSkipped', n: 1 }] });
     expect(add.mock.calls.map((c) => c[2])).toEqual(ids(4));
     expect(saved.at(-1)).toMatchObject({ done: 4, skipped: 1 });
   });
 
   it('counts every video left as skipped, with no more requests, when the playlist is full', async () => {
     add.mockImplementation(async (_t: string, _pl: string, v: string) => ({ kind: v === 'v3' ? 'full' : 'ok' }));
-    expect(await copyPlaylist(playlist(ids(10)), save)).toEqual({ kind: 'moved', reason: "8 videos couldn't be added" });
+    expect(await copyPlaylist(playlist(ids(10)), save)).toEqual({ kind: 'moved', reason: [{ key: 'videosSkipped', n: 8 }] });
     expect(add.mock.calls.map((c) => c[2])).toEqual(['v1', 'v2', 'v3']);
     expect(saved.at(-1)).toMatchObject({ done: 10, skipped: 8 });
   });
 
   it('moves a playlist where every video is dead', async () => {
-    expect(await copyPlaylist(playlist([], { dead: 3 }), save)).toEqual({ kind: 'moved', reason: "3 videos couldn't be added" });
+    expect(await copyPlaylist(playlist([], { dead: 3 }), save)).toEqual({ kind: 'moved', reason: [{ key: 'videosSkipped', n: 3 }] });
     expect(make).toHaveBeenCalledTimes(1);
     expect(add).not.toHaveBeenCalled();
   });
@@ -237,7 +237,7 @@ describe('copyPlaylist: videos that cannot be added', () => {
     make.mockResolvedValue({ kind: 'refused' });
     expect(await copyPlaylist(playlist(ids(3)), save)).toEqual({
       kind: 'couldnt_move',
-      reason: "YouTube didn't allow this playlist.",
+      reason: [{ key: 'youtubePlaylistRefused' }],
     });
     expect(add).not.toHaveBeenCalled();
   });
@@ -248,7 +248,7 @@ describe('copyPlaylist: names on the new account', () => {
 
   it('reads the names right before making the copy and gives a taken name the lowest free number', async () => {
     titles('Music', 'Music (2)', 'Jazz');
-    expect(await copyPlaylist(playlist(ids(1)), save)).toEqual({ kind: 'moved', reason: 'Moved as Music (3)' });
+    expect(await copyPlaylist(playlist(ids(1)), save)).toEqual({ kind: 'moved', reason: [{ key: 'movedAs', name: 'Music (3)' }] });
     expect(make).toHaveBeenCalledWith('tok1', expect.objectContaining({ title: 'Music (3)' }));
     expect(saved[0]).toEqual({ name: 'Music (3)', done: 0, skipped: 0 });
     expect(log.indexOf('make')).toBeGreaterThan(-1);
@@ -264,7 +264,7 @@ describe('copyPlaylist: names on the new account', () => {
     titles('Music');
     expect(await copyPlaylist(playlist(ids(2), { dead: 2 }), save)).toEqual({
       kind: 'moved',
-      reason: "Moved as Music (2) · 2 videos couldn't be added",
+      reason: [{ key: 'movedAs', name: 'Music (2)' }, { key: 'videosSkipped', n: 2 }],
     });
   });
 

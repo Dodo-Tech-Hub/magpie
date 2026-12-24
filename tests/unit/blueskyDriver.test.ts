@@ -301,7 +301,7 @@ describe('the Bluesky driver, adding', () => {
   it('follows, blocks, and makes lists in the new account with its own session', async () => {
     mocked(api.followPerson).mockResolvedValue({ kind: 'moved' });
     mocked(api.blockPerson).mockResolvedValue({ kind: 'moved' });
-    mocked(api.addList).mockResolvedValue({ kind: 'moved', reason: '1 left out' });
+    mocked(api.addList).mockResolvedValue({ kind: 'moved', reason: [{ key: 'leftOut', n: 1 }] });
     expect(await driver.add(fol, [fol])).toEqual({ kind: 'moved' });
     expect(api.followPerson).toHaveBeenCalledWith(fetcher, ALICE, did(101));
     const blk = row('block', 'q', { did: did(102), handle: 'q.bsky.social', seq: 0 });
@@ -309,7 +309,7 @@ describe('the Bluesky driver, adding', () => {
     expect(api.blockPerson).toHaveBeenCalledWith(fetcher, ALICE, did(102));
     const lst = row('list', 'l', { purpose: 'curatelist', description: '', members: [], seq: 0 });
     const pacer = { beforeAdd: jest.fn() };
-    expect(await driver.add(lst, [lst], pacer)).toEqual({ kind: 'moved', reason: '1 left out' });
+    expect(await driver.add(lst, [lst], pacer)).toEqual({ kind: 'moved', reason: [{ key: 'leftOut', n: 1 }] });
     expect(api.addList).toHaveBeenCalledWith(fetcher, ALICE, lst, pacer);
   });
 
@@ -322,7 +322,7 @@ describe('the Bluesky driver, adding', () => {
   it('says it could not move an item whose saved data is wrong, and makes no call', async () => {
     for (const data of [null, { did: 'did:web:x' }, { did: 5 }]) {
       const bad = row('person', 'p', data);
-      expect(await driver.add(bad, [bad])).toEqual({ kind: 'couldnt_move', reason: "Bluesky didn't allow this one." });
+      expect(await driver.add(bad, [bad])).toEqual({ kind: 'couldnt_move', reason: [{ key: 'blueskyRefused' }] });
     }
     expect(api.followPerson).not.toHaveBeenCalled();
     const odd = row('gist', 'g');

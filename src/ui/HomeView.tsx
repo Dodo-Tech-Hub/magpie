@@ -3,7 +3,7 @@ import { FlatList, PixelRatio, ScrollView, StyleSheet, Text, useWindowDimensions
 import { PLATFORMS, readyBySection, type Platform } from '@/platforms/platforms';
 import { useApp } from '@/state/AppState';
 import { leaveFlowFor, openLimits, openProgress, purgeExpired } from '@/state/flows';
-import { strings } from '@/strings';
+import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { columnsFor } from '@/ui/gridColumns';
 import { MAX_CONTENT_WIDTH } from '@/ui/layout';
@@ -15,6 +15,7 @@ type Unfinished = { left: number; ids: string[] };
 export function HomeView({ platforms = PLATFORMS }: { platforms?: Platform[] }) {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const columns = columnsFor(Math.min(useWindowDimensions().width, MAX_CONTENT_WIDTH), PixelRatio.getFontScale());
   const [unfinished, setUnfinished] = useState<Record<string, Unfinished>>({});

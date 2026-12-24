@@ -187,7 +187,7 @@ describe('adding to a list', () => {
   it('says it could not make the list when GraphQL answers with errors', async () => {
     mockGithub({ [`POST ${API}/graphql`]: { json: { errors: [{ message: 'no' }], data: null } } });
     const res = await findOrCreateList('t', want, [], 0);
-    expect(res.outcome).toEqual({ kind: 'couldnt_move', reason: "GitHub couldn't make this list." });
+    expect(res.outcome).toEqual({ kind: 'couldnt_move', reason: [{ key: 'githubListFailed' }] });
   });
 
   it('sends the union of the lists the repository is already in and the target, so none is dropped (FR-GH-009)', async () => {
@@ -234,12 +234,12 @@ describe('answer to outcome', () => {
   });
 
   it('404 says why, and says it differently for a person', () => {
-    expect(map(404).outcome).toEqual({ kind: 'couldnt_move', reason: 'It was deleted or is private.' });
-    expect(map(404, {}, null, { person: true }).outcome).toEqual({ kind: 'couldnt_move', reason: 'Account was deleted.' });
+    expect(map(404).outcome).toEqual({ kind: 'couldnt_move', reason: [{ key: 'deletedOrPrivate' }] });
+    expect(map(404, {}, null, { person: true }).outcome).toEqual({ kind: 'couldnt_move', reason: [{ key: 'accountDeleted' }] });
   });
 
   it('422 is couldnt_move', () => {
-    expect(map(422).outcome).toEqual({ kind: 'couldnt_move', reason: "GitHub didn't allow this one." });
+    expect(map(422).outcome).toEqual({ kind: 'couldnt_move', reason: [{ key: 'githubRefused' }] });
   });
 
   it.each([403, 429])('%i with retry-after of 60 or less is a wait', (status) => {
@@ -266,7 +266,7 @@ describe('answer to outcome', () => {
 
   it('a 403 that is not a rate limit is couldnt_move, and the third in a row stops the move', () => {
     const first = map(403, {}, { message: 'Forbidden' });
-    expect(first).toEqual({ outcome: { kind: 'couldnt_move', reason: "GitHub didn't allow this one." }, strikes: 1 });
+    expect(first).toEqual({ outcome: { kind: 'couldnt_move', reason: [{ key: 'githubRefused' }] }, strikes: 1 });
     const second = map(403, {}, null, { strikes: 1 });
     expect(second.strikes).toBe(2);
     const third = map(403, {}, null, { strikes: 2 });

@@ -23,7 +23,7 @@ import {
   type NewItem,
   type StoredItem,
 } from '@/store/progressStore';
-import { dontSave, signInCodeHint, signInTo, strings, wrongAccount } from '@/strings';
+import { texts } from '@/strings';
 import type { Action, State } from '@/state/AppState';
 
 type D = Dispatch<Action>;
@@ -41,10 +41,10 @@ export const pickOrder = (driver: Driver) => driver.kinds.map((k) => k.id);
 
 export function noticeFor(e: unknown, driver: Driver, items: StoredItem[] = []): string {
   if (e instanceof DriverError) {
-    if (e.kind === 'retry') return strings.offline;
+    if (e.kind === 'retry') return texts().offline;
     if (e.kind === 'later') return wordsFor(driver, items).limitReached;
   }
-  return strings.signInFailed;
+  return texts().signInFailed;
 }
 
 // A kind that starts unpicked (Kind.startUnpicked) is saved unpicked the first time its rows are read.
@@ -77,7 +77,7 @@ export async function signInAs(state: State, dispatch: D, role: Role, kinds: str
       (c) => {
         dispatch({
           type: 'setSignInCode',
-          code: c ? { role, code: c.code, hint: other ? signInCodeHint(role) : null } : null,
+          code: c ? { role, code: c.code, showHint: !!other } : null,
         });
         if (c) {
           void Clipboard.setStringAsync(c.code);
@@ -96,11 +96,11 @@ export async function signInAs(state: State, dispatch: D, role: Role, kinds: str
 // The line to show when a sign-in did not end with an account. A cancel shows nothing.
 export function failNotice(reason: Extract<SignInResult, { ok: false }>['reason']): string | null {
   if (reason === 'cancelled') return null;
-  if (reason === 'email') return strings.notEmail;
-  if (reason === 'not_found') return strings.notFound;
-  if (reason === 'not_supported') return strings.notSupported;
-  if (reason === 'unavailable') return strings.unavailable;
-  return strings.signInFailed;
+  if (reason === 'email') return texts().notEmail;
+  if (reason === 'not_found') return texts().notFound;
+  if (reason === 'not_supported') return texts().notSupported;
+  if (reason === 'unavailable') return texts().unavailable;
+  return texts().signInFailed;
 }
 
 // The kinds the new account is asked for: the picked ones, never an optional one (FR-GH-020).
@@ -126,7 +126,7 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
   }
   if (state.newAccount && res.account.id === state.newAccount.id) {
     await driver.signOut('old');
-    dispatch({ type: 'setNotice', notice: strings.sameAsNew });
+    dispatch({ type: 'setNotice', notice: texts().sameAsNew });
     return;
   }
   dispatch({ type: 'setLoading', loading: true });
@@ -145,7 +145,7 @@ export async function signInOld(state: State, dispatch: D, handle?: string): Pro
     if (keepNew) await openPair(driver, dispatch, progressId);
     else dispatch({ type: 'setProgress', progressId, items: await getItems(progressId, pickOrder(driver)) });
     dispatch({ type: 'setStep', step: 'pick' });
-    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
+    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: texts().loadPartial });
   } catch (e) {
     dispatch({ type: 'setNotice', notice: noticeFor(e, driver) });
   } finally {
@@ -177,13 +177,13 @@ async function runSignInNew(state: State, dispatch: D, handle?: string): Promise
   }
   if (state.expectedNew && res.account.id !== state.expectedNew.id) {
     await driver.signOut('new');
-    dispatch({ type: 'setNotice', notice: wrongAccount(state.expectedNew.handle) });
+    dispatch({ type: 'setNotice', notice: texts().wrongAccount(state.expectedNew.handle) });
     return;
   }
   const old = state.oldAccount;
   if (old && res.account.id === old.id) {
     await driver.signOut('new');
-    dispatch({ type: 'setNotice', notice: strings.sameAsOld });
+    dispatch({ type: 'setNotice', notice: texts().sameAsOld });
     return;
   }
   const granted = await driver.granted();
@@ -269,7 +269,7 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
   }
   if (res.account.id !== oldAccount.id) {
     await driver.signOut('old');
-    dispatch({ type: 'setNotice', notice: strings.allowOldOther });
+    dispatch({ type: 'setNotice', notice: texts().allowOldOther });
     return;
   }
   dispatch({ type: 'setLoading', loading: true });
@@ -281,7 +281,7 @@ export async function allowOld(state: State, dispatch: D): Promise<void> {
     dispatch({ type: 'setOldRead', kinds: [...state.oldRead, ...kinds.filter((k) => !missing.includes(k))] });
     if (state.newAccount) await openPair(driver, dispatch, progressId);
     else await reload(progressId, driver, dispatch);
-    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: strings.loadPartial });
+    if (missing.length > 0 || partial.length > 0) dispatch({ type: 'setNotice', notice: texts().loadPartial });
   } catch (e) {
     dispatch({ type: 'setNotice', notice: noticeFor(e, driver, state.items) });
   } finally {
@@ -306,7 +306,7 @@ async function runAllowKind(state: State, dispatch: D, kind: string): Promise<vo
   }
   // The driver kept the old token for a different account, so there is nothing to undo.
   if (res.account.id !== newAccount.id) {
-    dispatch({ type: 'setNotice', notice: strings.allowOtherAccount });
+    dispatch({ type: 'setNotice', notice: texts().allowOtherAccount });
     return;
   }
   const granted = await driver.granted();
@@ -341,7 +341,7 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
   // With one step on screen, the user is taken to To. The message goes after the step change, which clears it.
   const askForNew = () => {
     if (!twoPane) dispatch({ type: 'setStep', step: 'to' });
-    dispatch({ type: 'setNotice', notice: strings.needNewAccount });
+    dispatch({ type: 'setNotice', notice: texts().needNewAccount });
   };
   dispatch({ type: 'setNotice', notice: null });
   if (!newAccount || !progressId) {
@@ -391,9 +391,9 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
   await reload(progressId, driver, d);
   if (result === 'auth') {
     d({ type: 'setNew', account: null });
-    d({ type: 'setNotice', notice: strings.signInAgain });
+    d({ type: 'setNotice', notice: texts().signInAgain });
   }
-  if (result === 'offline') d({ type: 'setNotice', notice: strings.offline });
+  if (result === 'offline') d({ type: 'setNotice', notice: texts().offline });
   if (result === 'stopped') d({ type: 'setNotice', notice: stopNotice });
   if (result === 'limit') {
     const words = wordsFor(driver, state.items);
@@ -441,18 +441,18 @@ export async function openProgress(dispatch: D, progressId: string): Promise<voi
   dispatch({ type: 'setNew', account: null });
   dispatch({ type: 'setExpectedNew', account: saved.newAccount });
   dispatch({ type: 'setStep', step: 'to' });
-  dispatch({ type: 'setNotice', notice: signInTo(saved.newAccount.handle) });
+  dispatch({ type: 'setNotice', notice: texts().signInTo(saved.newAccount.handle) });
 }
 
 const askToSave = (name: string) =>
   new Promise<'save' | 'discard' | 'cancel'>((resolve) =>
     Alert.alert(
-      strings.saveProgressTitle(name),
+      texts().saveProgressTitle(name),
       undefined,
       [
-        { text: strings.save, onPress: () => resolve('save') },
-        { text: dontSave, style: 'destructive', onPress: () => resolve('discard') },
-        { text: strings.cancel, style: 'cancel', onPress: () => resolve('cancel') },
+        { text: texts().save, onPress: () => resolve('save') },
+        { text: texts().dontSave, style: 'destructive', onPress: () => resolve('discard') },
+        { text: texts().cancel, style: 'cancel', onPress: () => resolve('cancel') },
       ],
       { cancelable: true, onDismiss: () => resolve('cancel') },
     ),

@@ -80,6 +80,7 @@ A search found user-facing English in these places. All move to the language fil
 | `src/api/bluesky.ts`, `src/platforms/blueskyDriver.ts` | Refused, deleted, no access, paused, "left out" |
 | The three drivers | Section headings: Channels, Playlists, Stars, Lists, Gists, People, Blocked, Mutes, Feeds |
 | `AccountCard`, `PickStep`, `FromStep` | Spoken labels joined from two parts, such as "Allow" plus a heading |
+| `TopBar` | The state of a step that a screen reader says: current, done, locked, not started |
 | `AccountCard` | The agreement sentence, built from fixed fragments that only fit English word order |
 
 Platform names, "Magpie", and web addresses are not translated. They become constants outside the language files, so a translator cannot change them.

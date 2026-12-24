@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: In progress
 
 **Input**: User description: "The feature is to add localization system. Initially, this app supports UK English and Vietnamese."
 
@@ -147,7 +147,7 @@ The new block sits directly below Look. It is a list that opens in place, becaus
 
 ```text
 +------------------------------------------+
-| <                                        |
+|                                        < |
 +------------------------------------------+
 | Settings                                 |
 |------------------------------------------|
