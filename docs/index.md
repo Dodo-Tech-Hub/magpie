@@ -44,10 +44,10 @@ Items that already moved stay moved, and no item moves twice.
 - [GitHub limits](https://dodotechhub.dev/magpie/limits/github)
 - [Bluesky limits](https://dodotechhub.dev/magpie/limits/bluesky)
 
-## Privacy
+## Privacy and terms
 
 Your lists and your sign-in stay on your phone.
-Read the [privacy policy](https://dodotechhub.dev/magpie/privacy-policy).
+Read the [privacy policy](https://dodotechhub.dev/magpie/privacy-policy) and [terms of service](https://dodotechhub.dev/magpie/terms-of-service).
 
 ## Help
 
