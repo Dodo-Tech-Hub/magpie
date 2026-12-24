@@ -30,7 +30,7 @@ Work in progress.
 
 | 1. Choose | 2. Old account | 3. Pick | 4. New account | 5. Move |
 |:-:|:-:|:-:|:-:|:-:|
-| <img src="https://dodo-tech-hub.github.io/magpie/assets/step-1-home.webp" width="160" alt="Home screen with YouTube and GitHub cards"> | <img src="https://dodo-tech-hub.github.io/magpie/assets/step-2-old-account.webp" width="160" alt="Sign in to your old account"> | <img src="https://dodo-tech-hub.github.io/magpie/assets/step-3-pick.webp" width="160" alt="List of channels with all picked"> | <img src="https://dodo-tech-hub.github.io/magpie/assets/step-4-new-account.webp" width="160" alt="Sign in to your new account"> | <img src="https://dodo-tech-hub.github.io/magpie/assets/step-5-moving.webp" width="160" alt="Move in progress with the daily limit reached"> |
+| <img src="https://dodotechhub.dev/magpie/assets/step-1-home.webp" width="160" alt="Home screen with YouTube and GitHub cards"> | <img src="https://dodotechhub.dev/magpie/assets/step-2-old-account.webp" width="160" alt="Sign in to your old account"> | <img src="https://dodotechhub.dev/magpie/assets/step-3-pick.webp" width="160" alt="List of channels with all picked"> | <img src="https://dodotechhub.dev/magpie/assets/step-4-new-account.webp" width="160" alt="Sign in to your new account"> | <img src="https://dodotechhub.dev/magpie/assets/step-5-moving.webp" width="160" alt="Move in progress with the daily limit reached"> |
 
 If the platform asks Magpie to wait, the move pauses. Open Magpie later and tap Continue.
 
@@ -40,14 +40,14 @@ If the platform asks Magpie to wait, the move pauses. Open Magpie later and tap 
 Each platform limits how fast an app can work, so a large move can take more than one day.
 Items that already moved stay moved, and no item moves twice.
 
-- [YouTube limits](https://dodo-tech-hub.github.io/magpie/limits/youtube)
-- [GitHub limits](https://dodo-tech-hub.github.io/magpie/limits/github)
-- [Bluesky limits](https://dodo-tech-hub.github.io/magpie/limits/bluesky)
+- [YouTube limits](https://dodotechhub.dev/magpie/limits/youtube)
+- [GitHub limits](https://dodotechhub.dev/magpie/limits/github)
+- [Bluesky limits](https://dodotechhub.dev/magpie/limits/bluesky)
 
 ## Privacy
 
 Your lists and your sign-in stay on your phone.
-Read the [privacy policy](https://dodo-tech-hub.github.io/magpie/privacy-policy).
+Read the [privacy policy](https://dodotechhub.dev/magpie/privacy-policy).
 
 ## Help
 
