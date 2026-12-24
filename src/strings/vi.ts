@@ -183,7 +183,7 @@ export const vi: Texts = {
     noItems: 'Tài khoản này chưa theo dõi mục nào',
     needPick: 'Chọn ít nhất 1 mục',
     later: 'Để sau',
-    limitReached: 'Bluesky giới hạn số mục Magpie có thể chuyển mỗi giờ và mỗi ngày. Magpie cần đợi một chút.',
+    limitReached: 'Bluesky giới hạn số mục Magpie có thể chuyển mỗi giờ và mỗi ngày. Bạn vui lòng đợi một chút.',
     reminderBody: 'Bây giờ bạn có thể chuyển các mục còn lại.',
     moveButton: (n) => `Chuyển ${n} mục`,
     notAffiliated: 'Magpie không do Bluesky phát triển và không liên kết với Bluesky. Tên Bluesky và biểu tượng con bướm thuộc về Bluesky Social PBC.',
