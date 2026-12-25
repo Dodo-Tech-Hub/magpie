@@ -1,6 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 import { migrate } from '@/store/migrate';
 
+jest.unmock('@/store/migrate');
+
 // Today's schema (version 0), copied as it was before the platform driver.
 const V0 = `
 PRAGMA foreign_keys = ON;
@@ -58,6 +60,7 @@ describe('migrate', () => {
     const db = await open();
     await seedV0(db);
     await migrate(db);
+    expect(await db.getFirstAsync("SELECT value FROM setting WHERE key = 'languageChoice'")).toBeNull();
     expect(await version(db)).toBe(4);
 
     const p = await db.getFirstAsync<Record<string, unknown>>('SELECT * FROM progress');
@@ -101,6 +104,11 @@ describe('migrate', () => {
     await migrate(db);
     expect(await version(db)).toBe(4);
     expect(await db.getAllAsync('SELECT * FROM progress')).toEqual([]);
+    const choice = () => db.getFirstAsync("SELECT value FROM setting WHERE key = 'languageChoice'");
+    expect(await choice()).toEqual({ value: 'pending' });
+    await db.execAsync("UPDATE setting SET value = 'vi' WHERE key = 'languageChoice'");
+    await migrate(db);
+    expect(await choice()).toEqual({ value: 'vi' });
   });
 
   it('keeps the rules of version 2', async () => {

@@ -6,7 +6,8 @@ import { initReminders, onReminderTapped } from '@/reminders/reminder';
 import { AppStateProvider, useApp } from '@/state/AppState';
 import { openProgress } from '@/state/flows';
 import { initStore } from '@/store/progressStore';
-import { LanguageProvider } from '@/strings/LanguageProvider';
+import { FirstLanguageScreen } from '@/ui/FirstLanguageScreen';
+import { LanguageProvider, useLanguage } from '@/strings/LanguageProvider';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 import { FlowView } from '@/ui/FlowView';
 import { HomeBar } from '@/ui/HomeBar';
@@ -46,10 +47,11 @@ function Screen() {
 
 function Shell() {
   const { colors, look } = useTheme();
+  const { choice } = useLanguage();
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]}>
       <StatusBar style={look === 'dark' ? 'light' : 'dark'} />
-      <Screen />
+      {choice === 'pending' ? <FirstLanguageScreen /> : <Screen />}
     </SafeAreaView>
   );
 }
