@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { hi } from '@/strings/hi';
 import { pt } from '@/strings/pt';
 import { fr } from '@/strings/fr';
 import { es } from '@/strings/es';
@@ -17,6 +18,7 @@ export const LANGUAGES: Language[] = [
   { code: 'es', name: 'Español', texts: es },
   { code: 'fr', name: 'Français', texts: fr },
   { code: 'pt', name: 'Português (Brasil)', texts: pt },
+  { code: 'hi', name: 'हिन्दी', texts: hi },
 ];
 
 // A text that is missing or empty shows in UK English (FR-007). The compiler finds these first.

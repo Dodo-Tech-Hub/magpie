@@ -92,7 +92,7 @@ Each task: write `src/strings/<code>.ts`, have two independent AI agents from di
 - [X] T029 [P] Spanish, `es`
 - [X] T030 [P] French, `fr`
 - [X] T031 [P] Brazilian Portuguese, `pt`
-- [ ] T032 [P] Hindi, `hi`
+- [X] T032 [P] Hindi, `hi`
 - [ ] T033 [P] Traditional Chinese, `zh-Hant`, with Taiwan wording
 
 ## Dependencies

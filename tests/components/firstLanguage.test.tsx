@@ -17,6 +17,7 @@ it.each([
   ['Español', 'es', 'Ajustes'],
   ['Français', 'fr', 'Paramètres'],
   ['Português (Brasil)', 'pt', 'Configurações'],
+  ['हिन्दी', 'hi', 'सेटिंग्स'],
   ['Tự động', 'auto', 'Cài đặt'],
 ])('offers %s before Home and skips selection on reopen', async (name, code, settings) => {
   await render(<App />);
