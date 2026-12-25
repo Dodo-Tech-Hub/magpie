@@ -4,6 +4,7 @@ import { localeCode, resolveLanguage } from '@/strings/LanguageProvider';
 import { en } from '@/strings/en';
 import { es } from '@/strings/es';
 import { fr } from '@/strings/fr';
+import { pt } from '@/strings/pt';
 import { vi } from '@/strings/vi';
 
 const locale = (languageCode: string, languageRegionCode: string, languageScriptCode: string | null = null) =>
@@ -30,6 +31,10 @@ it.each(['FR', 'CA', 'BE', 'SN'])('uses French for fr-%s before Vietnamese in Au
   expect(resolveLanguage('auto', [unsupported, locale('fr', region), vietnamese])).toBe('fr');
 });
 
+it.each(['BR', 'PT', 'AO'])('uses Brazilian Portuguese for pt-%s in Auto', (region) => {
+  expect(resolveLanguage('auto', [unsupported, locale('pt', region), english])).toBe('pt');
+});
+
 it('uses Chinese script before region and skips Simplified Chinese', () => {
   for (const region of ['HK', 'TW', 'MO']) {
     expect(localeCode(locale('zh', region))).toBe('zh-Hant');
@@ -45,6 +50,8 @@ it('uses each language’s count forms', () => {
   expect(es.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('Mover 2 canales y 1 lista de reproducción');
   expect([0, 1, 2].map(fr.videoCount)).toEqual(['0 vidéo', '1 vidéo', '2 vidéos']);
   expect(fr.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('Transférer 2 chaînes et 1 playlist');
+  expect([0, 1, 2].map(pt.videoCount)).toEqual(['0 vídeo', '1 vídeo', '2 vídeos']);
+  expect(pt.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('Mover 2 canais e 1 playlist');
   expect([0, 1, 2].map(vi.videoCount)).toEqual(['0 video', '1 video', '2 video']);
 });
 
