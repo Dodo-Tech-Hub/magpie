@@ -95,7 +95,10 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
       if (v === 3) await db.execAsync(V3_TO_V4);
       else if (v === 2) await db.execAsync(`${V2_TO_V3}\n${V3_TO_V4}`);
       else if (v === 1) await db.execAsync(`${V1_TO_V2}\n${V2_TO_V3}\n${V3_TO_V4}`);
-      else await db.execAsync(`${old ? V0_TO_V3 : SCHEMA}\n${V3_TO_V4}`);
+      else {
+        await db.execAsync(`${old ? V0_TO_V3 : SCHEMA}\n${V3_TO_V4}`);
+        if (!old) await db.execAsync("INSERT INTO setting (key, value) VALUES ('languageChoice', 'pending');");
+      }
     });
   } finally {
     await db.execAsync('PRAGMA foreign_keys = ON;');

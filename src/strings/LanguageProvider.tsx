@@ -19,8 +19,10 @@ export function resolveLanguage(choice: string, locales: PhoneLocale[]): string 
   return locales.map(localeCode).find(supported) ?? 'en';
 }
 
-const parseLanguage = (value: string | null) =>
-  LANGUAGES.find((language) => language.code === value)?.code ?? 'auto';
+function parseLanguage(value: string | null) {
+  if (value === 'pending') return value;
+  return LANGUAGES.find((language) => language.code === value)?.code ?? 'auto';
+}
 
 const LanguageContext = createContext<ReturnType<typeof useSavedChoice<string>> | null>(null);
 

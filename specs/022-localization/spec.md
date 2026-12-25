@@ -140,6 +140,7 @@ A user changes the language while a move is running or while a progress is saved
 - **FR-020**: Every screen MUST meet the adaptive layout rules in every offered language, including a 320-point-wide window and the largest system text size. The open list shows one language per row and scrolls with Settings. The default centred column applies in every size class and orientation.
 - **FR-021**: The feature MUST behave the same on Android and iOS, apart from the differences listed under Platform notes.
 - **FR-022**: All languages MUST ship inside the app and work offline. The feature MUST NOT add a network call, a device permission, or any data collection.
+- **FR-023**: On a fresh installation, show the language picker after the splash screen and before Home. Offer Auto and each language by its native name without flags. A tap saves the choice and opens Home. Repeat the prompt only if the app closed before a choice was made. Existing installations skip this step.
 
 ### Settings layout
 

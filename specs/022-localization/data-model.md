@@ -6,7 +6,9 @@ No SQLite schema change. One new key in `setting`, and a new form for the values
 
 | Key | Values | Missing or unknown |
 | --- | --- | --- |
-| `languageChoice` | `auto`, `en`, `vi`, `es`, `fr`, `pt`, `hi`, `zh-Hant` | `auto` |
+| `languageChoice` | `pending`, `auto`, `en`, `vi`, `es`, `fr`, `pt`, `hi`, `zh-Hant` | `auto` |
+
+`pending` is written only when creating a new database. It shows the first-launch picker in the phone language until the user selects an option. Upgrades and data resets do not add it.
 
 `auto` means the app follows the phone's languages, as in "Which language shows" below. Only the word `auto` is saved, never the language it leads to, so a later change of the phone's language still takes effect.
 
