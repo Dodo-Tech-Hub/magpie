@@ -4,7 +4,7 @@ import { getSetting, setSetting } from '@/store/progressStore';
 import { texts } from '@/strings';
 import { APP_NAME } from '@/strings/names';
 
-const idFor = (progressId: string) => `progress-${progressId}`;
+export const idFor = (progressId: string) => `progress-${progressId}`;
 
 export function initReminders(): void {
   Notifications.setNotificationHandler({
@@ -41,6 +41,7 @@ export async function askOnce(reason: string): Promise<boolean> {
 // The reminder carries only the progress ID; everything else is looked up on the phone.
 export async function scheduleReminder(progressId: string, at: Date, body: string): Promise<void> {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
+  if (at.getTime() <= Date.now()) return;
   await Notifications.scheduleNotificationAsync({
     identifier: idFor(progressId),
     content: { title: APP_NAME, body, data: { progressId } },

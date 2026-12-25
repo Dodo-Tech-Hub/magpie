@@ -64,7 +64,7 @@ description: "Task list for App Languages"
 
 **Independent Test**: Quickstart device check 2.
 
-- [ ] T019 [P] [US2] Write `tests/components/language.test.tsx` as listed in quickstart.md, apart from the running move.
+- [X] T019 [P] [US2] Write `tests/components/language.test.tsx` as listed in quickstart.md, apart from the running move.
 - [X] T020 [US2] Move the load, save, and reset logic of `src/theme/theme.tsx` to `src/store/useSavedChoice.ts` and use it there. The theme tests pass unchanged.
 - [X] T021 [US2] Use `useSavedChoice` in `LanguageProvider`. Draw nothing until the choice is read (FR-012).
 - [X] T022 [US2] Create `src/ui/LanguagePicker.tsx` and add it to `src/ui/SettingsView.tsx` below Look. "Delete all my data" resets it (FR-014).
@@ -75,14 +75,14 @@ description: "Task list for App Languages"
 
 **Independent Test**: Quickstart device checks 3 and 6.
 
-- [ ] T023 [P] [US3] Extend `tests/components/language.test.tsx`: a running move goes on, each item is added once, and rows show the new language.
-- [ ] T024 [P] [US3] Write `tests/unit/refreshReminders.test.ts` as listed in quickstart.md.
-- [ ] T025 [US3] Add the `languageChanged` action to `src/state/AppState.tsx` (research R7).
-- [ ] T026 [US3] Create `src/state/refreshReminders.ts` and run it at app start and after each change (research R8).
+- [X] T023 [P] [US3] Extend `tests/components/language.test.tsx`: a running move goes on, each item is added once, and rows show the new language.
+- [X] T024 [P] [US3] Write `tests/unit/refreshReminders.test.ts` as listed in quickstart.md.
+- [X] T025 [US3] Add the `languageChanged` action to `src/state/AppState.tsx` (research R7).
+- [X] T026 [US3] Create `src/state/refreshReminders.ts` and run it at app start and after each change (research R8).
 
 ## Phase 6: Finish pull request B
 
-- [ ] T027 Run typecheck, lint, and all tests.
+- [X] T027 Run typecheck, lint, and all tests.
 - [ ] T028 Make a new native build and run the device checks in quickstart.md on Android, then on iOS.
 
 ## Phase 7: More languages, one pull request each
