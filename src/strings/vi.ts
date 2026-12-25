@@ -59,6 +59,7 @@ export const vi: Texts = {
   home: 'Trang chủ',
   sectionAutomatic: 'Tự động',
   sectionGuided: 'Có hướng dẫn',
+  language: 'Ngôn ngữ',
   look: 'Giao diện',
   light: 'Sáng',
   dark: 'Tối',

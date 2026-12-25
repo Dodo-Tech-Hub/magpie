@@ -7,6 +7,8 @@ import { useApp } from '@/state/AppState';
 import { deleteAll, listUnfinished } from '@/store/progressStore';
 import { useTexts } from '@/strings';
 import { PRIVACY_POLICY_URL } from '@/strings/names';
+import { useLanguage } from '@/strings/LanguageProvider';
+import { LanguagePicker } from '@/ui/LanguagePicker';
 import { AccessNote } from '@/ui/AccessNote';
 import { useTheme, type Colors, type ThemeChoice } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
@@ -23,6 +25,7 @@ const CHOICES: { choice: ThemeChoice; label: 'light' | 'dark' | 'auto'; icon: Ic
 export function SettingsView() {
   const { dispatch } = useApp();
   const { colors, choice, setChoice, resetChoice } = useTheme();
+  const { resetChoice: resetLanguage } = useLanguage();
   const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
@@ -37,6 +40,7 @@ export function SettingsView() {
           await deleteAll();
           for (const p of PLATFORMS) await p.driver.signOut();
           resetChoice();
+          resetLanguage();
           dispatch({ type: 'reset' });
         },
       },
@@ -66,6 +70,9 @@ export function SettingsView() {
             );
           })}
         </View>
+      </View>
+      <View style={styles.block}>
+        <LanguagePicker />
       </View>
       <View style={styles.block}>
         <Pressable

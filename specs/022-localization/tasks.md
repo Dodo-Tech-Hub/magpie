@@ -65,9 +65,9 @@ description: "Task list for App Languages"
 **Independent Test**: Quickstart device check 2.
 
 - [ ] T019 [P] [US2] Write `tests/components/language.test.tsx` as listed in quickstart.md, apart from the running move.
-- [ ] T020 [US2] Move the load, save, and reset logic of `src/theme/theme.tsx` to `src/store/useSavedChoice.ts` and use it there. The theme tests pass unchanged.
-- [ ] T021 [US2] Use `useSavedChoice` in `LanguageProvider`. Draw nothing until the choice is read (FR-012).
-- [ ] T022 [US2] Create `src/ui/LanguagePicker.tsx` and add it to `src/ui/SettingsView.tsx` below Look. "Delete all my data" resets it (FR-014).
+- [X] T020 [US2] Move the load, save, and reset logic of `src/theme/theme.tsx` to `src/store/useSavedChoice.ts` and use it there. The theme tests pass unchanged.
+- [X] T021 [US2] Use `useSavedChoice` in `LanguageProvider`. Draw nothing until the choice is read (FR-012).
+- [X] T022 [US2] Create `src/ui/LanguagePicker.tsx` and add it to `src/ui/SettingsView.tsx` below Look. "Delete all my data" resets it (FR-014).
 
 ## Phase 5: User Story 3, change language during a move (P2)
 

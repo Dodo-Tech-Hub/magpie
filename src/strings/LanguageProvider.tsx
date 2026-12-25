@@ -1,5 +1,6 @@
 import { useLocales, type Locale } from 'expo-localization';
-import React, { useLayoutEffect } from 'react';
+import { useSavedChoice } from '@/store/useSavedChoice';
+import React, { createContext, useContext, useLayoutEffect } from 'react';
 import { LANGUAGES, setLanguage } from '@/strings';
 
 type PhoneLocale = Pick<Locale, 'languageCode' | 'languageScriptCode' | 'languageRegionCode'>;
@@ -18,10 +19,27 @@ export function resolveLanguage(choice: string, locales: PhoneLocale[]): string 
   return locales.map(localeCode).find(supported) ?? 'en';
 }
 
+const parseLanguage = (value: string | null) =>
+  LANGUAGES.find((language) => language.code === value)?.code ?? 'auto';
+
+const LanguageContext = createContext<ReturnType<typeof useSavedChoice<string>> | null>(null);
+
+export function useLanguage() {
+  const value = useContext(LanguageContext);
+  if (!value) throw new Error('useLanguage must be used inside LanguageProvider');
+  return value;
+}
+
 export function LanguageProvider({ children }: React.PropsWithChildren) {
-  const code = resolveLanguage('auto', useLocales());
+  const locales = useLocales();
+  // Apply the saved language before the first screen mounts.
+  const saved = useSavedChoice('languageChoice', parseLanguage, 'auto', (choice) => {
+    setLanguage(resolveLanguage(choice, locales));
+  });
+  const code = resolveLanguage(saved.choice, locales);
   useLayoutEffect(() => {
-    setLanguage(code);
-  }, [code]);
-  return children;
+    if (saved.loaded) setLanguage(code);
+  }, [code, saved.loaded]);
+  if (!saved.loaded) return null;
+  return <LanguageContext.Provider value={saved}>{children}</LanguageContext.Provider>;
 }

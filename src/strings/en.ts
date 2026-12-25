@@ -130,6 +130,7 @@ export const en = {
   home: 'Home',
   sectionAutomatic: 'Automatic',
   sectionGuided: 'Guided',
+  language: 'Language',
   look: 'Look',
   light: 'Light',
   dark: 'Dark',

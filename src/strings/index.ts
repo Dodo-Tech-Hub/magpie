@@ -22,6 +22,7 @@ export function withFallback<T extends object>(base: T, over: Partial<T> | undef
   return Object.fromEntries(entries) as T;
 }
 
+let currentCode = 'en';
 let current: Texts = en;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -36,7 +37,9 @@ export const texts = (): Texts => current;
 export const useTexts = (): Texts => useSyncExternalStore(subscribe, texts);
 
 export function setLanguage(code: string): void {
+  if (code === currentCode) return;
   const found = LANGUAGES.find((l) => l.code === code);
+  currentCode = found?.code ?? 'en';
   current = found ? withFallback(en, found.texts) : en;
   listeners.forEach((listener) => listener());
 }
