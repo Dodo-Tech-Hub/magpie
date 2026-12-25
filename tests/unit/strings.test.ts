@@ -1,12 +1,13 @@
 import config from '../../app.config';
 import { LANGUAGES, withFallback } from '@/strings';
-import { localeCode, resolveLanguage } from '@/strings/LanguageProvider';
+import { resolveLanguage } from '@/strings/LanguageProvider';
 import { en } from '@/strings/en';
 import { es } from '@/strings/es';
 import { fr } from '@/strings/fr';
 import { hi } from '@/strings/hi';
 import { pt } from '@/strings/pt';
 import { vi } from '@/strings/vi';
+import { zhHant } from '@/strings/zh-Hant';
 
 const locale = (languageCode: string, languageRegionCode: string, languageScriptCode: string | null = null) =>
   ({ languageCode, languageRegionCode, languageScriptCode });
@@ -42,10 +43,10 @@ it.each(['IN', 'NP', 'US'])('uses Hindi for hi-%s in Auto', (region) => {
 
 it('uses Chinese script before region and skips Simplified Chinese', () => {
   for (const region of ['HK', 'TW', 'MO']) {
-    expect(localeCode(locale('zh', region))).toBe('zh-Hant');
-    expect(localeCode(locale('zh', region, 'Hans'))).toBeNull();
+    expect(resolveLanguage('auto', [locale('zh', region), english])).toBe('zh-Hant');
+    expect(resolveLanguage('auto', [locale('zh', region, 'Hans'), vietnamese])).toBe('vi');
   }
-  expect(localeCode(locale('zh', 'CN', 'Hant'))).toBe('zh-Hant');
+  expect(resolveLanguage('auto', [locale('zh', 'CN', 'Hant'), english])).toBe('zh-Hant');
   expect(resolveLanguage('auto', [locale('zh', 'CN'), vietnamese])).toBe('vi');
 });
 
@@ -59,6 +60,8 @@ it('uses each language’s count forms', () => {
   expect([0, 1, 2].map(hi.continueLeft)).toEqual(['जारी रखें, 0 बाकी है', 'जारी रखें, 1 बाकी है', 'जारी रखें, 2 बाकी हैं']);
   expect([0, 1, 2].map(pt.videoCount)).toEqual(['0 vídeo', '1 vídeo', '2 vídeos']);
   expect(pt.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('Mover 2 canais e 1 playlist');
+  expect([0, 1, 2].map(zhHant.videoCount)).toEqual(['0 部影片', '1 部影片', '2 部影片']);
+  expect(zhHant.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('移轉 2 個頻道和 1 份播放清單');
   expect([0, 1, 2].map(vi.videoCount)).toEqual(['0 video', '1 video', '2 video']);
 });
 
