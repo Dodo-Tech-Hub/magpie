@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { es } from '@/strings/es';
 import { vi } from '@/strings/vi';
 import { en } from '@/strings/en';
 
@@ -11,6 +12,7 @@ export type Language = { code: string; name: string; texts: Texts };
 export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', texts: en },
   { code: 'vi', name: 'Tiếng Việt', texts: vi },
+  { code: 'es', name: 'Español', texts: es },
 ];
 
 // A text that is missing or empty shows in UK English (FR-007). The compiler finds these first.
