@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { vi } from '@/strings/vi';
 import { en } from '@/strings/en';
 
 // The texts of the app in the current language (specs/022-localization/contracts/texts.md).
@@ -7,7 +8,10 @@ export type Texts = typeof en;
 export type Language = { code: string; name: string; texts: Texts };
 
 // Adding a language is one file with its texts and one entry here. UK English comes first: it is the fallback.
-export const LANGUAGES: Language[] = [{ code: 'en', name: 'English', texts: en }];
+export const LANGUAGES: Language[] = [
+  { code: 'en', name: 'English', texts: en },
+  { code: 'vi', name: 'Tiếng Việt', texts: vi },
+];
 
 // A text that is missing or empty shows in UK English (FR-007). The compiler finds these first.
 export function withFallback<T extends object>(base: T, over: Partial<T> | undefined): T {
@@ -18,6 +22,7 @@ export function withFallback<T extends object>(base: T, over: Partial<T> | undef
   return Object.fromEntries(entries) as T;
 }
 
+let currentCode = 'en';
 let current: Texts = en;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -32,7 +37,9 @@ export const texts = (): Texts => current;
 export const useTexts = (): Texts => useSyncExternalStore(subscribe, texts);
 
 export function setLanguage(code: string): void {
+  if (code === currentCode) return;
   const found = LANGUAGES.find((l) => l.code === code);
+  currentCode = found?.code ?? 'en';
   current = found ? withFallback(en, found.texts) : en;
   listeners.forEach((listener) => listener());
 }

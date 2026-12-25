@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
-import { getSetting, setSetting } from '@/store/progressStore';
+import { useSavedChoice } from '@/store/useSavedChoice';
 
 export type ThemeChoice = 'light' | 'dark' | 'system';
 export type Look = 'light' | 'dark';
@@ -69,35 +69,13 @@ type Value = {
 const Ctx = createContext<Value | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [choice, setChoiceState] = useState<ThemeChoice>('system');
-  const [loaded, setLoaded] = useState(false);
+  const { choice, loaded, setChoice, resetChoice } = useSavedChoice(KEY, parseChoice, 'system');
   const phone = useColorScheme();
-
-  useEffect(() => {
-    let live = true;
-    getSetting(KEY)
-      .then((v) => parseChoice(v))
-      .catch(() => 'system' as const)
-      .then((c) => {
-        if (!live) return;
-        setChoiceState(c);
-        setLoaded(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
 
   // Forcing the scheme makes native pieces (dialogs, status bar) follow the choice too.
   useEffect(() => {
     if (loaded) Appearance.setColorScheme(schemeFor(choice));
   }, [choice, loaded]);
-
-  const setChoice = useCallback((next: ThemeChoice) => {
-    setChoiceState(next);
-    void setSetting(KEY, next);
-  }, []);
-  const resetChoice = useCallback(() => setChoiceState('system'), []);
 
   const look: Look = choice === 'system' ? (phone === 'dark' ? 'dark' : 'light') : choice;
   const value = useMemo(

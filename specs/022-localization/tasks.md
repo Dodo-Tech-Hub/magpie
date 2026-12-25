@@ -52,10 +52,10 @@ description: "Task list for App Languages"
 
 **Independent Test**: Quickstart device check 1.
 
-- [ ] T014 [US1] Install `expo-localization` with `npx expo install`. Add its plugin to `app.config.ts` with `supportedLocales: ['en', 'vi']` and `supportsRTL: false`. Add `tests/mocks/expoLocalization.ts` and register it in `jest.setup.ts`.
-- [ ] T015 [P] [US1] Write `tests/unit/strings.test.ts`: every row of the FR-011 table, regions, Traditional and Simplified Chinese phones, plural forms for 0, 1, and 2, the fallback, and `supportedLocales` equal to `LANGUAGES`.
-- [ ] T016 [US1] Write `src/strings/vi.ts` from the word list in contracts/texts.md, and add it to `LANGUAGES`.
-- [ ] T017 [US1] Create `src/strings/LanguageProvider.tsx` and use it in `App.tsx`. In this phase it follows the phone only.
+- [X] T014 [US1] Install `expo-localization` with `npx expo install`. Add its plugin to `app.config.ts` with `supportedLocales: ['en', 'vi']` and `supportsRTL: false`. Add `tests/mocks/expoLocalization.ts` and register it in `jest.setup.ts`.
+- [X] T015 [P] [US1] Write `tests/unit/strings.test.ts`: every row of the FR-011 table, regions, Traditional and Simplified Chinese phones, plural forms for 0, 1, and 2, the fallback, and `supportedLocales` equal to `LANGUAGES`.
+- [X] T016 [US1] Write `src/strings/vi.ts` from the word list in contracts/texts.md, and add it to `LANGUAGES`.
+- [X] T017 [US1] Create `src/strings/LanguageProvider.tsx` and use it in `App.tsx`. In this phase it follows the phone only.
 - [ ] T018 [US1] The project owner reviews `src/strings/vi.ts` (FR-004).
 
 ## Phase 4: User Story 2, pick a language by hand (P2)
@@ -65,9 +65,9 @@ description: "Task list for App Languages"
 **Independent Test**: Quickstart device check 2.
 
 - [ ] T019 [P] [US2] Write `tests/components/language.test.tsx` as listed in quickstart.md, apart from the running move.
-- [ ] T020 [US2] Move the load, save, and reset logic of `src/theme/theme.tsx` to `src/store/useSavedChoice.ts` and use it there. The theme tests pass unchanged.
-- [ ] T021 [US2] Use `useSavedChoice` in `LanguageProvider`. Draw nothing until the choice is read (FR-012).
-- [ ] T022 [US2] Create `src/ui/LanguagePicker.tsx` and add it to `src/ui/SettingsView.tsx` below Look. "Delete all my data" resets it (FR-014).
+- [X] T020 [US2] Move the load, save, and reset logic of `src/theme/theme.tsx` to `src/store/useSavedChoice.ts` and use it there. The theme tests pass unchanged.
+- [X] T021 [US2] Use `useSavedChoice` in `LanguageProvider`. Draw nothing until the choice is read (FR-012).
+- [X] T022 [US2] Create `src/ui/LanguagePicker.tsx` and add it to `src/ui/SettingsView.tsx` below Look. "Delete all my data" resets it (FR-014).
 
 ## Phase 5: User Story 3, change language during a move (P2)
 
