@@ -4,6 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { initReminders, onReminderTapped } from '@/reminders/reminder';
 import { AppStateProvider, useApp } from '@/state/AppState';
+import { refreshReminders } from '@/state/refreshReminders';
+import { useTexts } from '@/strings';
 import { openProgress } from '@/state/flows';
 import { initStore } from '@/store/progressStore';
 import { FirstLanguageScreen } from '@/ui/FirstLanguageScreen';
@@ -19,6 +21,13 @@ import { SettingsView } from '@/ui/SettingsView';
 function Screen() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
+  const strings = useTexts();
+  const previous = React.useRef(strings);
+  useEffect(() => {
+    if (previous.current !== strings) dispatch({ type: 'languageChanged' });
+    previous.current = strings;
+    void refreshReminders();
+  }, [strings, dispatch]);
   // Tapping a reminder opens that progress. Unknown IDs are ignored (constitution III.8).
   useEffect(() => onReminderTapped((id) => void openProgress(dispatch, id)), [dispatch]);
   // Android back: close Settings, else go Home, else let the system handle it (FR-010).

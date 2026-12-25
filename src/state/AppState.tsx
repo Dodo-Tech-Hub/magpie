@@ -58,6 +58,7 @@ export type Action =
   | { type: 'setItems'; items: StoredItem[] }
   | { type: 'setExpectedNew'; account: AccountInfo | null }
   | { type: 'setMoveState'; moveState: MoveState }
+  | { type: 'languageChanged' }
   | { type: 'setNotice'; notice: string | null }
   | { type: 'setSignInCode'; code: State['signInCode'] }
   | { type: 'setGranted'; kinds: string[] }
@@ -134,6 +135,8 @@ export function reducer(state: State, action: Action): State {
       return { ...state, expectedNew: action.account };
     case 'setMoveState':
       return { ...state, moveState: action.moveState };
+    case 'languageChanged':
+      return { ...state, notice: null, reloadNote: null };
     case 'setNotice':
       return { ...state, notice: action.notice };
     case 'setSignInCode':

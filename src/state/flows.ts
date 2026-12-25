@@ -399,7 +399,7 @@ export async function startMove(state: State, dispatch: D, twoPane: boolean): Pr
     const words = wordsFor(driver, state.items);
     if (await askOnce(words.limitReached)) {
       const resumeAt = (await getProgress(progressId))?.resumeAt ?? Date.now() + 3_600_000;
-      await scheduleReminder(progressId, new Date(resumeAt), words.reminderBody);
+      await scheduleReminder(progressId, new Date(resumeAt), wordsFor(driver, state.items).reminderBody);
     }
   } else if (result === 'done') {
     await cancelReminder(progressId);
