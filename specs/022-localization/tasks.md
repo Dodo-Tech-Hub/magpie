@@ -90,7 +90,7 @@ description: "Task list for App Languages"
 Each task: write `src/strings/<code>.ts`, have two independent AI agents from different providers review it, ask for a translation back to English of the delete and agreement texts for the project owner, fix the findings, then add the language to `LANGUAGES` and to `supportedLocales`.
 
 - [X] T029 [P] Spanish, `es`
-- [ ] T030 [P] French, `fr`
+- [X] T030 [P] French, `fr`
 - [ ] T031 [P] Brazilian Portuguese, `pt`
 - [ ] T032 [P] Hindi, `hi`
 - [ ] T033 [P] Traditional Chinese, `zh-Hant`, with Taiwan wording

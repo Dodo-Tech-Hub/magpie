@@ -70,7 +70,7 @@ A user changes the language while a move is running or while a progress is saved
 
 ### Edge Cases
 
-- **Several phone languages**: in Auto, the app uses the first language in the phone's ordered list that it supports. French first and Vietnamese second gives Vietnamese.
+- **Several phone languages**: in Auto, the app uses the first language in the phone's ordered list that it supports. French first and Vietnamese second gives French.
 - **Regions**: any English (US, Australia, and others) gives UK English. The same rule holds for Vietnamese, Spanish, French, Portuguese, and Hindi. All Portuguese gives Brazilian Portuguese.
 - **Chinese**: Chinese in the Traditional script, or from Taiwan, Hong Kong, or Macau with no script named, gives Traditional Chinese. Simplified Chinese is not supported, so the app goes on to the next language in the phone's list.
 - **Phone language changes while the app is in Auto**: the app uses the new language when the user returns to it. A reminder that was already planned keeps its old language until the app is next opened.
