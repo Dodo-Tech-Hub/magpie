@@ -2,6 +2,7 @@ import config from '../../app.config';
 import { LANGUAGES, withFallback } from '@/strings';
 import { localeCode, resolveLanguage } from '@/strings/LanguageProvider';
 import { en } from '@/strings/en';
+import { es } from '@/strings/es';
 import { vi } from '@/strings/vi';
 
 const locale = (languageCode: string, languageRegionCode: string, languageScriptCode: string | null = null) =>
@@ -20,6 +21,10 @@ it('uses a supported choice before the ordered phone languages', () => {
   expect(resolveLanguage('auto', [unsupported])).toBe('en');
 });
 
+it.each(['ES', 'MX', 'AR'])('uses Spanish for es-%s in Auto', (region) => {
+  expect(resolveLanguage('auto', [unsupported, locale('es', region), english])).toBe('es');
+});
+
 it('uses Chinese script before region and skips Simplified Chinese', () => {
   for (const region of ['HK', 'TW', 'MO']) {
     expect(localeCode(locale('zh', region))).toBe('zh-Hant');
@@ -31,7 +36,14 @@ it('uses Chinese script before region and skips Simplified Chinese', () => {
 
 it('uses each language’s count forms', () => {
   expect([0, 1, 2].map(en.videoCount)).toEqual(['0 videos', '1 video', '2 videos']);
+  expect([0, 1, 2].map(es.videoCount)).toEqual(['0 videos', '1 video', '2 videos']);
+  expect(es.youtube.moveButton(3, { channel: 2, playlist: 1 })).toBe('Mover 2 canales y 1 lista de reproducción');
   expect([0, 1, 2].map(vi.videoCount)).toEqual(['0 video', '1 video', '2 video']);
+});
+
+it.each(LANGUAGES)('keeps both agreement links exactly once in $code', ({ texts }) => {
+  expect(texts.agree.split('{terms}')).toHaveLength(2);
+  expect(texts.agree.split('{privacy}')).toHaveLength(2);
 });
 
 it('falls back for empty and missing texts', () => {
