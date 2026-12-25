@@ -36,7 +36,7 @@ const config: ExpoConfig = {
       ? ['@react-native-google-signin/google-signin', { iosUrlScheme }]
       : '@react-native-google-signin/google-signin',
     'expo-sqlite',
-    ['expo-localization', { supportedLocales: ['en', 'vi', 'es', 'fr'], supportsRTL: false }],
+    ['expo-localization', { supportedLocales: ['en', 'vi', 'es', 'fr', 'pt'], supportsRTL: false }],
     './plugins/withNoDbBackup',
     // R8 in release builds, kept across prebuild --clean (Google Play requires it).
     ['expo-build-properties', { android: { enableMinifyInReleaseBuilds: true, enableShrinkResourcesInReleaseBuilds: true } }],
