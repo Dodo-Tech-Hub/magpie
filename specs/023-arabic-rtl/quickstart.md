@@ -79,3 +79,9 @@ A clean Expo prebuild generated the same eight locales for both platforms. Typec
 On the Android 14 emulator at 320 points and text scale 2.0, a cold start with Arabic showed the RTL language picker. After selecting Auto, background changes from Arabic to Vietnamese and back moved Settings between the left and right edges in the same process. Android Settings listed all eight languages under All languages. Selecting Arabic and Egypt set `ar-EG`. A cold restart reopened Home in Arabic with Settings on the left.
 
 The iOS 17.5 simulator build declared all eight locales. Cold starts with AppleLanguages overrides showed Arabic with mirrored rows and chevrons, English for Hebrew and Vietnamese for Vietnamese. These checks did not exercise the iOS Settings picker or a physical foreground change. The remaining physical checks in both specs are open.
+
+## Native picker follow-up on 2026-12-26
+
+Used isolated virtual devices for the owner's requested switch and restart checks. With Magpie in Auto, the Android 14 emulator and iOS 17.5 iPhone 15 simulator both listed all eight languages in the system app settings. Selecting Arabic moved the Settings button to the left and changed its label to الإعدادات. Returning to English restored Settings on the right. Both choices persisted after terminating and reopening Magpie on both platforms. No physical phone settings changed.
+
+One separate Android command-line check switched to English and immediately resumed a warm activity that still showed Arabic. A cold start showed English. Repeating the rapid switches in both directions passed, as did switching through Android Settings. The cause of the first result is unknown. These checks do not establish screen-reader behaviour.
