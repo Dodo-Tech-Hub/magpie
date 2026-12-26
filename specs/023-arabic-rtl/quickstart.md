@@ -66,4 +66,6 @@ Before the fixes, large controls pushed the list off the iPhone screen. Long sea
 
 With Auto selected, the Android emulator switched the per-app locale in the background between Vietnamese, Arabic, Hebrew and English. The process ID stayed the same and Pick returned with the six sample items selected. Arabic used RTL and Hebrew fell back to English LTR. Launching the iOS simulator with Vietnamese, French, Arabic and Hebrew language arguments gave the expected display languages and directions. These overrides test locale resolution independently of the public system picker.
 
-A clean local Expo prebuild generated matching seven-language native lists, disabled phone-driven RTL and included Android locale and layout direction changes. The local native projects were brought into sync. The physical Magpie Test installations predate these large-text fixes. Screen-reader checks and the rest of the physical device matrix remain open.
+A clean local Expo prebuild generated matching seven-language native lists, disabled phone-driven RTL and included Android locale and layout direction changes. The local native projects were brought into sync.
+
+The owner’s earlier test preceded the large-text fixes. After the fixes, signed Magpie Test updates with the same sample accounts were installed and launched on the Pixel 8 Pro and iPhone 12 Pro Max. Arabic remains available only in the test app’s language picker. TalkBack, VoiceOver and the remaining physical device checks are still open.
