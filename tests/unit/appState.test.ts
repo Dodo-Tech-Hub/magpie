@@ -105,3 +105,13 @@ describe('reload fields (spec 020)', () => {
     },
   );
 });
+
+it('keeps a target draft through initial source sign-in and clears drafts on account replacement or reset', () => {
+  const drafts = { old: 'sample', new: 'target', search: 'query' };
+  const account = { id: 'old', name: 'Sample', handle: 'sample', photoUrl: null };
+  const signedIn = reducer({ ...initialState, drafts }, { type: 'setOld', account, items: [] });
+  expect(signedIn.drafts).toEqual({ old: '', new: 'target', search: '' });
+  expect(reducer(signedIn, { type: 'setNew', account: { ...account, id: 'target' } }).drafts).toEqual(initialState.drafts);
+  expect(reducer(signedIn, { type: 'setOld', account: null, items: [] }).drafts).toEqual(initialState.drafts);
+  expect(reducer({ ...signedIn, drafts }, { type: 'reset' }).drafts).toEqual(initialState.drafts);
+});

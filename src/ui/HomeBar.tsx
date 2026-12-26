@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import { useApp } from '@/state/AppState';
 import { useTexts } from '@/strings';
 import { APP_NAME } from '@/strings/names';
@@ -30,7 +30,7 @@ export function HomeBar() {
           accessibilityLabel={state.settingsOpen ? strings.back : strings.settings}
           onPress={() => dispatch({ type: state.settingsOpen ? 'closeSettings' : 'openSettings' })}
         >
-          <Ionicons name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
+          <DirectionalIcon name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
         </Pressable>
       </View>
     </View>

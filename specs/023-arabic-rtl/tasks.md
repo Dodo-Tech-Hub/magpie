@@ -10,48 +10,48 @@ Use [the plan](plan.md), [presentation contract](contracts/direction.md) and [de
 ## Phase 2. Decide the native approach
 
 - [X] T003 [P] Record the owner's iPhone trial result in `specs/023-arabic-rtl/quickstart.md`.
-- [ ] T004 [P] Run the same trial on physical Android. Record device, native configuration, switch behaviour and duplicate count in `specs/023-arabic-rtl/quickstart.md`.
+- [X] T004 [P] Run the same trial on physical Android. Record device, native configuration, switch behaviour and duplicate count in `specs/023-arabic-rtl/quickstart.md`.
 - [ ] T005 Verify trial input, pane and screen-reader behaviour on both platforms using the direct switch in `specs/023-arabic-rtl/quickstart.md`. Record the working configuration in `specs/023-arabic-rtl/research.md`. If a reproducible failure remains, follow decision 3 before further implementation.
 
 ## Phase 3. US1 — Use Arabic (P1)
 
 Start with Arabic in a test build. Open on an Arabic phone and compare the first frame, Home, Settings and a complete sample move with the wireframes.
 
-- [ ] T006 [P] [US1] Cover every FR-003 boundary and count-bearing function in `tests/unit/arabic.test.ts`, including mixed kinds, time estimates, summaries and skipped videos.
-- [ ] T007 [P] [US1] Test first-frame direction, directional icons, tabs, cards, rows and expanded panes in `tests/components/rtl.test.tsx`. Cover 360 and 700 points per changed screen and 840 for two panes.
-- [ ] T008 [US1] Add simple modern standard Arabic in `src/strings/ar.ts` with Arabic punctuation, digits 0–9, all six count forms and both agreement markers. Use test registration only.
-- [ ] T009 [US1] Publish effective texts and direction together from `src/strings/index.ts`. Resolve the initial choice in `src/strings/LanguageProvider.tsx` before mounting either screen in `App.tsx`.
-- [ ] T010 [US1] Mirror the first-launch list, Home, Settings, picker, corner buttons and bars in `src/ui/` using logical edges. Keep logos, photos and non-directional icons unchanged.
-- [ ] T011 [US1] Mirror `src/ui/FlowView.tsx`, step content, rows and actions. Keep keys stable and match `src/ui/ItemRow.tsx` heights with the offsets in `src/ui/PickStep.tsx`.
+- [X] T006 [P] [US1] Cover every FR-003 boundary and count-bearing function in `tests/unit/arabic.test.ts`, including mixed kinds, time estimates, summaries and skipped videos.
+- [X] T007 [P] [US1] Test first-frame direction, directional icons, tabs, cards, rows and expanded panes in `tests/components/rtl.test.tsx`. Cover 360 and 700 points per changed screen and 840 for two panes.
+- [X] T008 [US1] Add simple modern standard Arabic in `src/strings/ar.ts` with Arabic punctuation, digits 0–9, all six count forms and both agreement markers. Use test registration only.
+- [X] T009 [US1] Publish effective texts and direction together from `src/strings/index.ts`. Resolve the initial choice in `src/strings/LanguageProvider.tsx` before mounting either screen in `App.tsx`.
+- [X] T010 [US1] Mirror the first-launch list, Home, Settings, picker, corner buttons and bars in `src/ui/` using logical edges. Keep logos, photos and non-directional icons unchanged.
+- [X] T011 [US1] Mirror `src/ui/FlowView.tsx`, step content, rows and actions. Keep keys stable and match `src/ui/ItemRow.tsx` heights with the offsets in `src/ui/PickStep.tsx`.
 
 ## Phase 4. US2 — Preserve name and code order (P1)
 
 Compare 20 names in English and Arabic and verify that copied codes, sent handles and new playlist names retain the intended characters.
 
-- [ ] T012 [P] [US2] Add mixed-script and punctuation fixtures to `tests/unit/direction.test.ts`. Include the English fallback, numbers, names at either end and pasted direction controls.
-- [ ] T013 [P] [US2] Verify copying, sign-in and playlist creation with mocked boundaries in `tests/components/rtlValues.test.tsx`.
-- [ ] T014 [US2] Apply display-only isolates from `src/strings/direction.ts` to dynamic names, Latin codes, notifications and alerts. Check first-letter avatars, ellipses and sentence endings.
-- [ ] T015 [US2] Align editable text and hints in `src/ui/AccountCard.tsx` and `src/ui/PickStep.tsx`. Strip direction controls from username submissions only. Copy raw codes in `src/ui/SignInCodeBox.tsx`.
+- [X] T012 [P] [US2] Add mixed-script and punctuation fixtures to `tests/unit/direction.test.ts`. Include the English fallback, numbers, names at either end and pasted direction controls.
+- [X] T013 [P] [US2] Verify copying, sign-in and playlist creation with mocked boundaries in `tests/components/rtlValues.test.tsx`.
+- [X] T014 [US2] Apply display-only isolates from `src/strings/direction.ts` to dynamic names, Latin codes, notifications and alerts. Check first-letter avatars, ellipses and sentence endings.
+- [X] T015 [US2] Align editable text and hints in `src/ui/AccountCard.tsx` and `src/ui/PickStep.tsx`. Strip direction controls from username submissions only. Copy raw codes in `src/ui/SignInCodeBox.tsx`.
 
 ## Phase 5. US3 — Switch during a move (P2)
 
 Change direction twice during a held request. Verify one coherent update within one second, unchanged picks and drafts, and one add per ID.
 
-- [ ] T016 [P] [US3] Extend `tests/components/language.test.tsx` for Settings and background Auto changes during a move, including draft restoration, stable steps and no new sign-ins.
-- [ ] T017 [P] [US3] Extend `tests/unit/refreshReminders.test.ts` for both directions, checking body, identifier and original delivery time.
-- [ ] T018 [US3] Keep draft and selection state across Settings in `App.tsx` and `src/state/AppState.tsx` where required. Clear drafts on account replacement or reset. Keep language changes independent of the move worker.
+- [X] T016 [P] [US3] Extend language coverage in `tests/components/rtl.test.tsx` for Settings and background Auto changes during a move, including draft restoration, stable steps and no new sign-ins.
+- [X] T017 [P] [US3] Extend `tests/unit/refreshReminders.test.ts` for both directions, checking body, identifier and original delivery time.
+- [X] T018 [US3] Keep draft and selection state across Settings in `App.tsx` and `src/state/AppState.tsx` where required. Clear drafts on account replacement or reset. Keep language changes independent of the move worker.
 
 ## Phase 6. US4 — Respect the selected language on RTL phones (P3)
 
 Open in Auto with Hebrew, Persian or Urdu only. Expect English LTR. Repeat with Arabic later in the list, then override with English.
 
-- [ ] T019 [P] [US4] Test ordered locales, Arabic regions, manual override and reset in `tests/unit/strings.test.ts`.
-- [ ] T020 [P] [US4] Cover manual English on an Arabic phone, manual Arabic on an English phone and Auto on a Hebrew phone in `tests/components/firstLanguage.test.tsx`.
+- [X] T019 [P] [US4] Test ordered locales, Arabic regions, manual override and reset in `tests/unit/arabic.test.ts` and `tests/components/rtl.test.tsx`.
+- [X] T020 [P] [US4] Cover manual English on an Arabic phone, manual Arabic on an English phone and Auto on a Hebrew phone in `tests/components/rtl.test.tsx`.
 - [ ] T021 [US4] Apply the proven native direction configuration in `app.config.ts` and test both cold starts and foreground changes with `src/strings/LanguageProvider.tsx`.
 
 ## Phase 7. Review and enablement
 
-- [ ] T022 Obtain independent reviews of `src/strings/ar.ts` from two providers that did not author it. Check counts, punctuation, Latin-leading sentences and back-translations of deletion and agreement. Resolve disagreements with the owner and close all findings before registration.
+- [X] T022 Obtain independent reviews of `src/strings/ar.ts` from two providers that did not author it. Check counts, punctuation, Latin-leading sentences and back-translations of deletion and agreement. Resolve disagreements with the owner and close all findings before registration.
 - [ ] T023 Complete the outstanding checks in `specs/022-localization/tasks.md` and the pre-registration Arabic owner and device checks in `specs/023-arabic-rtl/quickstart.md`. Verify all seven existing languages and 320-point maximum text.
 - [ ] T024 Register العربية as ar in `src/strings/index.ts` and `app.config.ts` together. Rebuild locally, verify per-app language selection, repeat cold starts and Auto changes, and run typecheck, lint and the full suite. Record evidence in `specs/023-arabic-rtl/quickstart.md`.
 

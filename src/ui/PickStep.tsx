@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import { driverFor, PLATFORMS } from '@/platforms/platforms';
 import { wordsFor } from '@/platforms/wordsFor';
 import { useApp } from '@/state/AppState';
@@ -8,11 +9,11 @@ import type { StoredItem } from '@/store/progressStore';
 import { allowKind, allowOld, cancelSignIn, isMovable, openLimits, startMove, togglePick } from '@/state/flows';
 import { reloadKind, reloadOld } from '@/state/reloadFlow';
 import { timeLeft } from '@/move/pacer';
-import { useTexts } from '@/strings';
+import { useDirection, useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { AccessNote } from '@/ui/AccessNote';
 import { ItemRow, rowHeight } from '@/ui/ItemRow';
-import { TOUCH_TARGET, useTwoPane } from '@/ui/layout';
+import { MAX_CONTENT_WIDTH, SIDE_PANE_WIDTH, TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 import { LimitNote } from '@/ui/LimitNote';
 import { ReloadButton } from '@/ui/ReloadButton';
 import { SignInCodeBox } from '@/ui/SignInCodeBox';
@@ -32,12 +33,21 @@ export function PickStep() {
   const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // Known heights that grow with the system text size (spec 010, FR-010).
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width } = useWindowDimensions();
   const twoPane = useTwoPane();
-  const rowH = rowHeight(fontScale);
+  const rtl = useDirection() === 'rtl';
+  const rowH = rowHeight(fontScale, rtl);
   const lockedH = LOCKED_HEIGHT * Math.max(1, fontScale);
-  const heightOf = (r: Row) => ('item' in r || !r.locked ? rowH : lockedH);
-  const [query, setQuery] = useState('');
+  const paneWidth = Math.min(MAX_CONTENT_WIDTH, twoPane ? width - SIDE_PANE_WIDTH : width);
+  // Reserve a second line for section actions when large text would squeeze out the heading.
+  const narrow = rtl && paneWidth / Math.max(1, fontScale) < 400;
+  const stackActions = (r: Extract<Row, { heading: string }>) => narrow && (r.again || (!r.locked && r.pickable.length > 0 && fontScale > 1));
+  const heightOf = (r: Row) => {
+    if ('item' in r) return rowH;
+    if (r.locked) return lockedH;
+    return stackActions(r) ? rowH + TOUCH_TARGET * Math.max(1, fontScale) : rowH;
+  };
+  const query = state.drafts.search;
   // Collapsed kinds. Not saved: every section is open each time Pick opens (FR-GH-023).
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const toggleKind = (kind: string) =>
@@ -134,14 +144,14 @@ export function PickStep() {
     <View style={styles.flex}>
       <View style={styles.tools}>
         <View style={styles.searchRow}>
-          <View style={styles.search}>
+          <View style={[styles.search, narrow && styles.fullWidth]}>
             <Ionicons name="search" size={18} color={colors.muted} />
             <TextInput
-              style={styles.input}
+              style={[styles.input, { textAlign: rtl ? 'right' : 'left' }]}
               value={query}
               onChangeText={(text) => {
                 dispatch({ type: 'setReloadNote', note: null });
-                setQuery(text);
+                dispatch({ type: 'setDraft', field: 'search', value: text });
               }}
               placeholder={words.searchPlaceholder}
               placeholderTextColor={colors.muted}
@@ -197,15 +207,15 @@ export function PickStep() {
             <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} disabled={state.reloading} onToggle={onToggle} />
           ) : (
             <View style={[r.locked ? styles.lockedSection : styles.sectionBox, { height: heightOf(r) }]}>
-              <View style={styles.sectionLine}>
+              <View style={[styles.sectionLine, stackActions(r) && styles.wrap]}>
                 <Pressable
-                  style={styles.sectionRow}
+                  style={[styles.sectionRow, stackActions(r) && styles.fullWidth]}
                   accessibilityRole="button"
                   accessibilityLabel={r.count > 0 ? `${r.heading}, ${r.count}` : r.heading}
                   accessibilityState={{ expanded: isOpen(r.kind) }}
                   onPress={() => toggleKind(r.kind)}
                 >
-                  <Ionicons name={isOpen(r.kind) ? 'chevron-down' : 'chevron-forward'} size={20} color={colors.text} />
+                  <DirectionalIcon name={isOpen(r.kind) ? 'chevron-down' : 'chevron-forward'} size={20} color={colors.text} />
                   <Text style={styles.section}>{r.heading}</Text>
                   {r.count > 0 && <Text style={styles.sectionCount}>{r.count}</Text>}
                 </Pressable>
@@ -296,7 +306,7 @@ export function PickStep() {
               void startMove(state, dispatch, twoPane);
             }}
           >
-            <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
+            <DirectionalIcon name="arrow-forward" size={18} color={colors.onPrimary} />
             <Text style={styles.moveText}>
               {moveLabel}
             </Text>
@@ -319,18 +329,20 @@ const makeStyles = (c: Colors) =>
     all: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET },
     sectionBox: { justifyContent: 'center' },
     lockedSection: { justifyContent: 'center', gap: 6, opacity: 1 },
+    wrap: { flexWrap: 'wrap' },
+    fullWidth: { flex: 0, width: '100%' },
     sectionLine: { flexDirection: 'row', alignItems: 'center' },
     sectionRow: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
     sectionAllow: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
     codeBox: { paddingHorizontal: 14, paddingBottom: 8 },
     sectionAll: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 12 },
     // The same text style as the section headings on Home.
-    section: { color: c.text, fontSize: 18, fontWeight: '600' },
+    section: { flexShrink: 1, color: c.text, fontSize: 18, fontWeight: '600' },
     sectionCount: { fontSize: 13, color: c.muted },
     lockedText: { paddingHorizontal: 14, fontSize: 13, color: c.text },
     allow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginHorizontal: 14, padding: 8, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
     allowText: { fontSize: 13, color: c.text },
-    counter: { fontSize: 13, color: c.muted },
+    counter: { flexShrink: 1, fontSize: 13, color: c.muted },
     locked: { alignItems: 'center', padding: 32, gap: 8 },
     empty: { padding: 24, textAlign: 'center', color: c.muted },
     bar: { padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.border },
@@ -338,6 +350,6 @@ const makeStyles = (c: Colors) =>
     timeLeft: { fontSize: 13, color: c.muted, marginBottom: 8 },
     error: { fontSize: 13, color: c.danger, marginBottom: 8 },
     move: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: TOUCH_TARGET, paddingVertical: 8, borderRadius: 8, backgroundColor: c.primary },
-    moveText: { color: c.onPrimary, fontSize: 15 },
+    moveText: { flexShrink: 1, color: c.onPrimary, fontSize: 15 },
     off: { opacity: 0.5 },
   });

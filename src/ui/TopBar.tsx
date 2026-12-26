@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import { useApp, type State, type Step } from '@/state/AppState';
 import { useTexts, type Texts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -60,7 +61,7 @@ export function TopBar() {
                 accessibilityState={{ selected: current }}
                 onPress={() => dispatch({ type: 'setStep', step })}
               >
-                <Ionicons name={shown} size={22} color={color} />
+                <DirectionalIcon name={shown} size={22} color={color} />
                 <Text style={[styles.label, { color }, current && styles.labelCurrent]} numberOfLines={1}>
                   {strings[label]}
                 </Text>
@@ -74,7 +75,7 @@ export function TopBar() {
           accessibilityLabel={state.settingsOpen ? strings.back : strings.settings}
           onPress={() => dispatch({ type: state.settingsOpen ? 'closeSettings' : 'openSettings' })}
         >
-          <Ionicons name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
+          <DirectionalIcon name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
         </Pressable>
       </View>
     </View>

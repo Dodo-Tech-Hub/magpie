@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LANGUAGES, useTexts } from '@/strings';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
+import { LANGUAGES, useDirection, useTexts } from '@/strings';
 import { useLanguage } from '@/strings/LanguageProvider';
 import { useTheme } from '@/theme/theme';
 import { layout, TOUCH_TARGET } from '@/ui/layout';
@@ -10,10 +11,11 @@ export function FirstLanguageScreen() {
   const { colors } = useTheme();
   const { setChoice } = useLanguage();
   const strings = useTexts();
+  const direction = useDirection();
   const options = [{ code: 'auto', name: strings.auto }, ...LANGUAGES];
 
   return (
-    <ScrollView style={layout.column} contentContainerStyle={styles.content}>
+    <ScrollView testID="language-screen" style={[layout.column, { direction }]} contentContainerStyle={styles.content}>
       <Ionicons name="language-outline" size={40} color={colors.primary} />
       <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{strings.chooseLanguage}</Text>
       <Text style={[styles.subtitle, { color: colors.muted }]}>{strings.changeLanguageLater}</Text>
@@ -30,7 +32,7 @@ export function FirstLanguageScreen() {
             <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
             {code === 'auto' && <Text style={{ color: colors.muted }}>{strings.followPhone}</Text>}
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          <DirectionalIcon name="chevron-forward" size={20} color={colors.muted} />
         </Pressable>
       ))}
     </ScrollView>

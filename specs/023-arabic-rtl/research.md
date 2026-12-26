@@ -6,6 +6,10 @@ The current store exposes text through `useSyncExternalStore`. Use one stable sn
 
 Keep Expo's existing `supportsRTL: false` for the first experiment to prevent phone-driven mirroring. Test explicit `direction` on the app content independently of native defaults. If ignored, try a local rebuild with native support enabled and explicit direction in both modes. Check a left-to-right app on a right-to-left phone for double mirroring. Record which configuration works. Do not infer native behaviour from a Jest style assertion.
 
+## Trial decision on 2026-12-26
+
+Proceed with live switching in the integrated test build. The owner reported successful offline trials on an iPhone 12 Pro Max and a Pixel 8 Pro. Keep native phone-driven mirroring disabled and set direction on the first-launch and main content roots. Let native text inherit the starting edge. Forcing a right-aligned paragraph in an RTL container would reverse alignment again. Android and iOS inputs need separate native checks. Retain the public language list until the device and accessibility checks in the [trial log](quickstart.md#trial-log) are complete.
+
 ## Evidence from the current code
 
 | Site | Consequence |

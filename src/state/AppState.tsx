@@ -13,6 +13,7 @@ export type State = {
   flowPlatform: PlatformId | null;
   step: Step;
   settingsOpen: boolean;
+  drafts: { old: string; new: string; search: string };
   oldAccount: AccountInfo | null;
   newAccount: AccountInfo | null;
   items: StoredItem[];
@@ -50,6 +51,7 @@ export type Action =
   | { type: 'forProgress'; progressId: string; action: Action }
   | { type: 'setStep'; step: Step }
   | { type: 'setSigningIn'; signingIn: Role | null }
+  | { type: 'setDraft'; field: keyof State['drafts']; value: string }
   | { type: 'openSettings' }
   | { type: 'closeSettings' }
   | { type: 'setOld'; account: AccountInfo | null; items: StoredItem[] }
@@ -74,6 +76,7 @@ export const initialState: State = {
   flowPlatform: null,
   step: 'from',
   settingsOpen: false,
+  drafts: { old: '', new: '', search: '' },
   oldAccount: null,
   newAccount: null,
   items: [],
@@ -103,6 +106,8 @@ export function reducer(state: State, action: Action): State {
       return { ...state, platform: null, settingsOpen: false };
     case 'setStep':
       return { ...state, step: action.step, settingsOpen: false, notice: null, reloadNote: null };
+    case 'setDraft':
+      return { ...state, drafts: { ...state.drafts, [action.field]: action.value } };
     case 'openSettings':
       return { ...state, settingsOpen: true };
     case 'closeSettings':
@@ -112,6 +117,7 @@ export function reducer(state: State, action: Action): State {
       return {
         ...state,
         oldAccount: action.account,
+        drafts: !state.oldAccount && action.account ? { ...initialState.drafts, new: state.drafts.new } : initialState.drafts,
         items: action.items,
         progressId: null,
         expectedNew: null,
@@ -124,6 +130,7 @@ export function reducer(state: State, action: Action): State {
       return {
         ...state,
         newAccount: action.account,
+        drafts: { ...state.drafts, new: '' },
         accessEnded: action.account ? false : state.accessEnded,
         notice: action.keepNotice ? state.notice : null,
       };

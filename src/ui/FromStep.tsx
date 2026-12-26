@@ -7,11 +7,15 @@ import { useApp } from '@/state/AppState';
 import { cancelSignIn, switchAccount, openProgress, signInOld } from '@/state/flows';
 import { deleteProgress, listUnfinished, type AccountInfo, type UnfinishedProgress } from '@/store/progressStore';
 import { useTexts } from '@/strings';
+import { nameInLtr } from '@/strings/direction';
 import { useTheme, type Colors } from '@/theme/theme';
 import { AccountCard } from '@/ui/AccountCard';
 
 // An email shows without its domain.
-const nameOf = (account: AccountInfo) => account.handle.split('@')[0];
+function nameOf({ handle }: AccountInfo) {
+  const at = handle.indexOf('@');
+  return nameInLtr(at > 0 ? handle.slice(0, at) : handle);
+}
 
 export function FromStep() {
   const { state, dispatch } = useApp();
@@ -42,6 +46,7 @@ export function FromStep() {
   return (
     <View>
       <AccountCard
+        role="old"
         title={strings.oldTitle}
         words={driver.words}
         hint={driver.words.oldHint}

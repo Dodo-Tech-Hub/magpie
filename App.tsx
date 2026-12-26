@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { initReminders, onReminderTapped } from '@/reminders/reminder';
 import { AppStateProvider, useApp } from '@/state/AppState';
 import { refreshReminders } from '@/state/refreshReminders';
-import { useTexts } from '@/strings';
+import { useDirection, useTexts } from '@/strings';
 import { openProgress } from '@/state/flows';
 import { initStore } from '@/store/progressStore';
 import { FirstLanguageScreen } from '@/ui/FirstLanguageScreen';
@@ -22,6 +22,7 @@ function Screen() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
   const strings = useTexts();
+  const direction = useDirection();
   const previous = React.useRef(strings);
   useEffect(() => {
     if (previous.current !== strings) dispatch({ type: 'languageChanged' });
@@ -41,7 +42,7 @@ function Screen() {
     return () => sub.remove();
   }, [state.settingsOpen, state.platform, dispatch]);
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]} testID="root">
+    <View style={[styles.flex, { backgroundColor: colors.background, direction }]} testID="root">
       {state.platform === null ? <HomeBar /> : <TopBar />}
       {state.platform !== null && !state.settingsOpen ? (
         <FlowView />

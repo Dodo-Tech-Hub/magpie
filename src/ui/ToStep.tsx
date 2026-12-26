@@ -16,6 +16,7 @@ export function ToStep() {
   return (
     <View>
       <AccountCard
+        role="new"
         title={strings.newTitle}
         words={{
           ...driver.words,

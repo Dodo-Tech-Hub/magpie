@@ -1,3 +1,6 @@
+import '../arabicTrial';
+import { ar } from '@/strings/ar';
+import { en } from '@/strings/en';
 import { refreshReminders } from '@/state/refreshReminders';
 import { closeStore, getOrCreateProgress, saveItems, setLimitHit } from '@/store/progressStore';
 import { setLanguage } from '@/strings';
@@ -81,5 +84,21 @@ it('still updates another reminder when one replacement fails', async () => {
   getPermissionsAsync.mockResolvedValueOnce(permission).mockResolvedValueOnce(permission);
   scheduleNotificationAsync.mockRejectedValueOnce(new Error('Unavailable'));
   await refreshReminders();
+  expect(scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the same reminder and time when switching to Arabic and back', async () => {
+  const id = await progress('arabic', at);
+  for (const [code, language] of [['ar', ar], ['en', en]] as const) {
+    getAllScheduledNotificationsAsync.mockResolvedValueOnce([planned(id)]);
+    getPermissionsAsync.mockResolvedValueOnce({ granted: true, canAskAgain: true });
+    setLanguage(code);
+    await refreshReminders();
+    expect(scheduleNotificationAsync).toHaveBeenLastCalledWith({
+      identifier: `progress-${id}`,
+      content: expect.objectContaining({ body: language.youtube.withKind!.playlist!.reminderBody, data: { progressId: id } }),
+      trigger: { type: 'date', date: new Date(at) },
+    });
+  }
   expect(scheduleNotificationAsync).toHaveBeenCalledTimes(2);
 });

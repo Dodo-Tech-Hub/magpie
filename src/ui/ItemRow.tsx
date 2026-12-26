@@ -8,7 +8,7 @@ import { useTheme, type Colors } from '@/theme/theme';
 
 export const ROW_HEIGHT = 56;
 // Rows keep a known height so the list stays fast, and grow with the system text size (spec 010, FR-010).
-export const rowHeight = (fontScale: number) => ROW_HEIGHT * Math.max(1, fontScale);
+export const rowHeight = (fontScale: number, rtl = false) => (rtl ? 68 : ROW_HEIGHT) * Math.max(1, fontScale);
 
 const TAGS: Partial<Record<Status, { text: 'moving' | 'moved' | 'alreadyThere' | 'couldntMove'; icon: keyof typeof Ionicons.glyphMap; color: keyof Colors }>> = {
   moving: { text: 'moving', icon: 'time-outline', color: 'muted' },
@@ -52,7 +52,7 @@ function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Pro
         <Image testID="row-picture" source={{ uri: item.thumbnailUrl }} style={styles.avatar} onError={() => setPictureFailed(true)} />
       ) : (
         <View style={[styles.avatar, styles.fallback]}>
-          <Text style={styles.name}>{item.title[0]?.toUpperCase()}</Text>
+          <Text style={styles.name}>{Array.from(item.title)[0]?.toUpperCase()}</Text>
         </View>
       )}
       <View style={styles.flex}>
@@ -86,7 +86,7 @@ const makeStyles = (c: Colors) =>
     fallback: { backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
     flex: { flex: 1 },
     greyed: { opacity: 0.5 },
-    name: { fontSize: 15, color: c.text },
+    name: { writingDirection: 'auto', fontSize: 15, color: c.text },
     reason: { fontSize: 12, color: c.muted },
     tag: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '40%' },
     tagText: { fontSize: 12, flexShrink: 1 },

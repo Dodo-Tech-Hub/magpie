@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import type { Driver } from '@/platforms/driver';
 import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -25,7 +25,7 @@ export function AccessNote({ driver }: { driver: Driver }) {
           accessibilityLabel={accessButton}
           onPress={() => void Linking.openURL(url)}
         >
-          <Ionicons name="open-outline" size={18} color={colors.text} />
+          <DirectionalIcon name="open-outline" size={18} color={colors.text} />
           <Text style={styles.buttonText}>{accessButton}</Text>
         </Pressable>
       )}

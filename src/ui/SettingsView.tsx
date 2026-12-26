@@ -120,9 +120,9 @@ const makeStyles = (c: Colors) =>
     choices: { flexDirection: 'row', gap: 8 },
     choice: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: TOUCH_TARGET, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: c.border },
     chosen: { backgroundColor: c.primary, borderColor: c.primary },
-    choiceText: { fontSize: 14 },
+    choiceText: { flexShrink: 1, fontSize: 14 },
     deleteAll: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: TOUCH_TARGET },
     notice: { fontSize: 13, color: c.muted },
-    deleteText: { color: c.danger, fontSize: 14 },
-    linkText: { color: c.text, fontSize: 14 },
+    deleteText: { flexShrink: 1, color: c.danger, fontSize: 14 },
+    linkText: { flexShrink: 1, color: c.text, fontSize: 14 },
   });
