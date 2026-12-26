@@ -8,7 +8,7 @@ Keep Expo's existing `supportsRTL: false` for the first experiment to prevent ph
 
 ## Trial decision on 2026-12-26
 
-Proceed with live switching in the integrated test build. The owner reported successful offline trials on an iPhone 12 Pro Max and a Pixel 8 Pro. Keep native phone-driven mirroring disabled and set direction on the first-launch and main content roots. Let native text inherit the starting edge. Forcing a right-aligned paragraph in an RTL container would reverse alignment again. Android and iOS inputs need separate native checks. Retain the public language list until the device and accessibility checks in the [trial log](quickstart.md#trial-log) are complete.
+Proceed with live switching in the integrated test build. The owner reported successful offline trials on an iPhone 12 Pro Max and a Pixel 8 Pro. Keep native phone-driven mirroring disabled and set direction on the first-launch and main content roots. Let native text inherit the starting edge. Forcing a right-aligned paragraph in an RTL container would reverse alignment again. Android and iOS inputs need separate native checks. The draft branch registers Arabic in both lists to exercise native language selection. Keep release approval separate from these [device checks](quickstart.md#trial-log). The owner skipped manual TalkBack and VoiceOver checks. Both remain unverified.
 
 ## Evidence from the current code
 

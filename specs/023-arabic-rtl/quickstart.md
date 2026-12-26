@@ -56,7 +56,7 @@ Two independent translation reviews verified Arabic plurals, punctuation, platfo
 
 The owner reported that the integrated sample build worked after installation on the Pixel 8 Pro and iPhone 12 Pro Max. The owner confirmed that neither TalkBack nor VoiceOver had been tested. The sample build did not exercise system language registration for Arabic.
 
-The automated checks cover first launch, locale ordering, reset, active moves, reminder times, mixed names, copying codes, submitting handles and creating playlists. The component tests simulate locale changes. Physical foreground changes, timing, cursor behaviour, VoiceOver, TalkBack, the complete screen matrix and the outstanding checks in spec 022 still need verification before public registration.
+The automated checks cover first launch, locale ordering, reset, active moves, reminder times, mixed names, copying codes, submitting handles and creating playlists. The component tests simulate locale changes. Physical foreground changes, timing, cursor behaviour, VoiceOver, TalkBack, the complete screen matrix and the outstanding checks in spec 022 were still unverified at the end of the sample trial.
 
 ## Large text and native locale checks on 2026-12-26
 
@@ -68,4 +68,14 @@ With Auto selected, the Android emulator switched the per-app locale in the back
 
 A clean local Expo prebuild generated matching seven-language native lists, disabled phone-driven RTL and included Android locale and layout direction changes. The local native projects were brought into sync.
 
-The owner’s earlier test preceded the large-text fixes. After the fixes, signed Magpie Test updates with the same sample accounts were installed and launched on the Pixel 8 Pro and iPhone 12 Pro Max. Arabic remains available only in the test app’s language picker. TalkBack, VoiceOver and the remaining physical device checks are still open.
+The owner’s earlier test preceded the large-text fixes. After the fixes, signed Magpie Test updates with the same sample accounts were installed and launched on the Pixel 8 Pro and iPhone 12 Pro Max. Those builds offered Arabic only in the test app’s language picker. TalkBack, VoiceOver and the remaining physical device checks are still open.
+
+## Draft registration on 2026-12-26
+
+The owner skipped manual TalkBack and VoiceOver testing. Neither has a pass result. The draft branch registers Arabic in the normal entry point so both native builds can be checked before merge. The separate sample installations on the phones were unchanged.
+
+A clean Expo prebuild generated the same eight locales for both platforms. Typecheck, lint and 1,094 tests in 82 suites passed, excluding the unrelated checkout under `.claude/worktrees`. First-launch tests now save Arabic and reopen the app using the real language list.
+
+On the Android 14 emulator at 320 points and text scale 2.0, a cold start with Arabic showed the RTL language picker. After selecting Auto, background changes from Arabic to Vietnamese and back moved Settings between the left and right edges in the same process. Android Settings listed all eight languages under All languages. Selecting Arabic and Egypt set `ar-EG`. A cold restart reopened Home in Arabic with Settings on the left.
+
+The iOS 17.5 simulator build declared all eight locales. Cold starts with AppleLanguages overrides showed Arabic with mirrored rows and chevrons, English for Hebrew and Vietnamese for Vietnamese. These checks did not exercise the iOS Settings picker or a physical foreground change. The remaining physical checks in both specs are open.

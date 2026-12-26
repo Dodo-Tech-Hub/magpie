@@ -57,6 +57,6 @@ Open in Auto with Hebrew, Persian or Urdu only. Expect English LTR. Repeat with 
 
 ## Dependencies and implementation strategy
 
-T001–T005 precede production changes. US1 provides the first testable layout. US2 and US3 build on US1 and may proceed independently. US4 verifies their integration. T022 can start once Arabic wording is complete. T024 requires all stories and both review gates. Keep public Arabic selection disabled until then.
+T001–T005 precede production changes. US1 provides the first testable layout. US2 and US3 build on US1 and may proceed independently. US4 verifies their integration. T022 can start once Arabic wording is complete. T024 requires all stories and both review gates. Test registration on the draft branch. Keep public release pending the remaining checks. The owner skipped manual VoiceOver and TalkBack checks, which remain unverified.
 
 Within each story run the independent test work in parallel where practical. The pairs are T006/T007, T012/T013, T016/T017 and T019/T020. Run device trials independently and compare results before deciding the native configuration.

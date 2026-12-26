@@ -1,4 +1,3 @@
-import '../arabicTrial';
 import React from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -236,7 +235,7 @@ it('gives search and the section heading full rows with large text in a narrow A
   expect(screen.getByLabelText(ar.allOfKind(ar.kinds.mute))).toBeTruthy();
 });
 
-it.each([...strings.LANGUAGES, { code: 'ar', texts: ar }])('preserves search labels and stacks appearance choices at large text sizes in $code', async ({ code, texts }) => {
+it.each(strings.LANGUAGES)('preserves search labels and stacks appearance choices at large text sizes in $code', async ({ code, texts }) => {
   setWindow(320, 640, 3.57);
   await setSetting('languageChoice', code);
   listMock.mockResolvedValueOnce([ch('a', 'Atlas + أطلس')]);

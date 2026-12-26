@@ -1,9 +1,8 @@
-import '../arabicTrial';
 import { en } from '@/strings/en';
 import { ar, arabicPlural } from '@/strings/ar';
 import { resolveLanguage } from '@/strings/LanguageProvider';
 
-describe('Arabic in the trial build', () => {
+describe('Arabic language selection', () => {
   const locale = (languageCode: string, languageRegionCode: string) => ({ languageCode, languageRegionCode, languageScriptCode: null });
   const english = locale('en', 'GB');
   const unsupported = [locale('he', 'IL'), locale('fa', 'IR'), locale('ur', 'PK')];

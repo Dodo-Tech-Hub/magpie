@@ -1,4 +1,3 @@
-import '../arabicTrial';
 import { ar } from '@/strings/ar';
 import { en } from '@/strings/en';
 import { refreshReminders } from '@/state/refreshReminders';
