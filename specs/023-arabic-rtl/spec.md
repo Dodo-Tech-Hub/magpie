@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: In progress
+**Status**: Implemented
 
 **Input**: User description: "Add Arabic to Magpie, with a layout that reads from right to left, as its own feature after the app languages feature. The owner has no experience with right-to-left design and wants to be guided carefully."
 
