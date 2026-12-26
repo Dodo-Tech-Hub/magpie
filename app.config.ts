@@ -24,6 +24,11 @@ const config: ExpoConfig = {
     package: 'io.github.dodotechhub.magpie',
     versionCode: 5,
     allowBackup: false,
+    blockedPermissions: [
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
     adaptiveIcon: {
       backgroundColor: '#1F1F1F',
       foregroundImage: './assets/android-icon-foreground.png',
