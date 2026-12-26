@@ -28,7 +28,7 @@ Work in progress.
 
 ## Choose a language
 
-If your version shows a language picker on first launch, choose **Auto** or one of eight languages. You can change your choice later in **Settings** under **Language**, even during a move.
+Starting with Magpie 0.4.0, choose **Auto** or one of eight languages. You can change your choice later in **Settings** under **Language**, even during a move.
 
 **Auto** follows the language your phone uses for Magpie. To use a different language without changing your phone settings, choose English (UK), Vietnamese, Spanish, French, Brazilian Portuguese, Hindi, Traditional Chinese or Arabic in Magpie. In Arabic, the layout reads from right to left.
 
