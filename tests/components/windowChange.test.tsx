@@ -67,7 +67,7 @@ describe('keep my place', () => {
     expect(screen.getByLabelText('Sign in with Google: New account')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Settings'));
     await windowChange();
-    expect(screen.getByLabelText('Delete all my data')).toBeTruthy();
+    expect(screen.getByLabelText('Delete Magpie data on this device')).toBeTruthy();
   });
 
   it('keeps the picks and the search text on Pick', async () => {

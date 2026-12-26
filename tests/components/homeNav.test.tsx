@@ -92,7 +92,7 @@ describe('Settings from Home', () => {
     await render(<App />);
     expect(await screen.findByText('Continue: 2 left')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Settings'));
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await act(async () => undefined);
     expect(await listUnfinished()).toEqual([]);
     expect(screen.queryByText(/Continue:/)).toBeNull();
@@ -104,7 +104,7 @@ describe('Settings from Home', () => {
     answerAlert(jest.spyOn(Alert, 'alert'), 'Delete');
     await renderApp();
     await fireEvent.press(screen.getByLabelText('Settings'));
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await act(async () => undefined);
     expect(screen.getByRole('tab', { name: 'From' })).toBeTruthy();
     expect(screen.queryByText('Automatic')).toBeNull();

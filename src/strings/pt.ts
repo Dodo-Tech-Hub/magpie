@@ -25,6 +25,7 @@ export const pt: Texts = {
   goOn: 'Continuar',
   allowAgainHint: 'Entra na sua conta antiga para ler esses itens de novo.',
   copyCode: 'Copiar código',
+  browserCountdown: (n: number) => `O navegador abrirá em ${n} s`,
   waitingForYou: 'Aguardando sua autorização no navegador…',
   signInFailed: 'Não foi possível entrar. Tente de novo.',
   needsOldLine: 'Entre na conta antiga para mover esses itens.',
@@ -48,7 +49,7 @@ export const pt: Texts = {
   continueMove: 'Continuar',
   unfinished: 'Transferências não concluídas',
   deleteProgress: 'Excluir',
-  deleteAll: 'Excluir todos os meus dados',
+  deleteAll: 'Excluir dados do Magpie neste dispositivo',
   privacyPolicy: 'Política de privacidade',
   deleteAllAsk: 'Isso apaga tudo o que o app salvou neste celular. Não é possível desfazer essa ação.',
   cancel: 'Cancelar',
@@ -141,6 +142,7 @@ export const pt: Texts = {
   codeLabel: (code) => `Código ${code.split('').map((c) => (c === '-' ? 'traço' : c)).join(' ')}`,
 
   youtube: {
+    accessButton: 'Gerenciar acesso ao YouTube na Conta do Google',
     signIn: 'Entrar com o Google',
     oldHint: 'Onde estão seus canais agora',
     newHint: 'Para onde vão seus canais',
@@ -180,7 +182,7 @@ export const pt: Texts = {
     moveButton: (n) => `Mover ${plural(n, 'item', 'itens')}`,
     notAffiliated: 'O Magpie não foi criado pelo GitHub e não tem vínculo com ele. GitHub é uma marca da GitHub, Inc.',
     accessNote: 'O acesso do Magpie termina automaticamente em até 8 horas. Para encerrar o acesso agora, abra as configurações do GitHub.',
-    accessButton: 'Abrir configurações do GitHub',
+    accessButton: 'Gerenciar acesso do Magpie no GitHub',
   },
   bluesky: {
     signIn: 'Entrar com o Bluesky',

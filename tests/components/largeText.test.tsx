@@ -46,7 +46,7 @@ describe('a 320-point window with the largest text', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'To' }));
     expect(scrolls(screen.getByLabelText('Sign in with Google: New account'))).toBe(true);
     await fireEvent.press(screen.getByLabelText('Settings'));
-    expect(scrolls(screen.getByLabelText('Delete all my data'))).toBe(true);
+    expect(scrolls(screen.getByLabelText('Delete Magpie data on this device'))).toBe(true);
   });
 
   it('keeps a long name and its tag on one line, with the checkbox still there', async () => {
@@ -74,7 +74,7 @@ describe('a 320-point window with the largest text', () => {
     await renderApp();
     tall(screen.getByLabelText('Sign in with Google: Old account'));
     await fireEvent.press(screen.getByLabelText('Settings'));
-    tall(screen.getByLabelText('Delete all my data'));
+    tall(screen.getByLabelText('Delete Magpie data on this device'));
     for (const choice of screen.getAllByRole('radio')) tall(choice);
     await fireEvent.press(screen.getByLabelText('Back'));
     listMock.mockResolvedValueOnce([ch('b', 'Beta')]);

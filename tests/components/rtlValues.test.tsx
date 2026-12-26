@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 it('displays the isolated sign-in code and copies exactly the original', async () => {
-  await render(<ThemeProvider><SignInCodeBox code={{ role: 'new', code: 'ABC-123', showHint: true }} /></ThemeProvider>);
+  await render(<ThemeProvider><SignInCodeBox code={{ role: 'new', code: 'ABC-123', seconds: 0, showHint: true }} /></ThemeProvider>);
   expect(await screen.findByText('\u2066ABC-123\u2069')).toHaveProp('accessibilityLabel', ar.codeLabel('ABC-123'));
   await fireEvent.press(screen.getByLabelText(ar.copyCode));
   expect(setStringAsync).toHaveBeenCalledWith('ABC-123');

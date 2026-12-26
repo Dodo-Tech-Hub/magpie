@@ -7,7 +7,7 @@
 - Magpie has no server. Everything it saves stays on your phone.
 - Your information goes only to the platforms you connect (YouTube, GitHub, Bluesky), so Magpie can read your list and add it to your other account.
 - We, the people who make Magpie, never receive your information. We don't sell it, share it, or use it for ads or AI.
-- You can delete everything at any time: in Magpie, open Settings and tap "Delete all my data".
+- You can delete everything at any time: in Magpie, open Settings and tap "Delete Magpie data on this device".
 
 The rest of this page gives the details.
 
@@ -64,7 +64,7 @@ When you open a help page from Magpie (for example about a platform's daily limi
 
 ## How do I delete my information or stop Magpie's access?
 
-- **Everything:** in Magpie, open Settings and tap "Delete all my data". Magpie deletes everything it saved, cancels its reminders, and signs out of every platform. Where the platform allows it, Magpie also cancels its access there.
+- **Everything:** in Magpie, open Settings and tap "Delete Magpie data on this device". Magpie deletes everything it saved, cancels its reminders, and signs out of every platform. Where the platform allows it, Magpie also cancels its access there.
 - **One move:** delete it from the list in Magpie.
 - **Uninstall Magpie:** your phone deletes everything Magpie saved.
 - **On the platform itself:** you can remove Magpie's access at any time in your account settings. See "Platform details" below for the link.
@@ -87,7 +87,7 @@ If you allow it, Magpie reminds you when a platform's limit resets and you can m
 
 ## Children
 
-Magpie is not made for children under 13. You must also be old enough to have an account on each platform you connect, under that platform's rules. If you think a child used Magpie, use "Delete all my data" on that phone.
+Magpie is not made for children under 13. You must also be old enough to have an account on each platform you connect, under that platform's rules. If you think a child used Magpie, use "Delete Magpie data on this device" on that phone.
 
 ## Changes to this policy
 
@@ -104,7 +104,7 @@ Questions or complaints about privacy: email ndtu1991@gmail.com. For questions t
 - Magpie uses **YouTube API Services**. By using Magpie with YouTube, you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms). Google's handling of your information is covered by the [Google Privacy Policy](http://www.google.com/policies/privacy).
 - Permissions: read-only access to your YouTube account for the old account (`youtube.readonly`), and access to manage your YouTube account for the new account (`youtube`), which Magpie uses only to subscribe to the channels you pick, and to make the playlists you pick and add their videos.
 - Magpie's use and transfer of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
-- To remove Magpie's access to your Google account: https://security.google.com/settings/security/permissions. Magpie also cancels its Google access when you tap "Delete all my data".
+- To remove Magpie's access to your Google account: https://myaccount.google.com/connections. Magpie also cancels its Google access when you tap "Delete Magpie data on this device".
 
 ### GitHub
 

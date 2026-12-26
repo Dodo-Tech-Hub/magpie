@@ -8,7 +8,7 @@ import { useTheme, type Colors } from '@/theme/theme';
 import { TOUCH_TARGET } from '@/ui/layout';
 
 // The code a device sign-in waits on, with Copy and Cancel. Used on the account cards and on Pick (spec 020, research R7).
-type Props = { title?: string; code: { role: 'old' | 'new'; code: string; showHint: boolean }; onCancel?: () => void };
+type Props = { title?: string; code: { role: 'old' | 'new'; code: string; showHint: boolean; seconds: number }; onCancel?: () => void };
 
 export function SignInCodeBox({ title, code, onCancel }: Props) {
   const { colors } = useTheme();
@@ -22,7 +22,7 @@ export function SignInCodeBox({ title, code, onCancel }: Props) {
         {rtl ? ltr(code.code) : code.code}
       </Text>
       {code.showHint && <Text style={styles.hint}>{strings.signInCodeHint(code.role)}</Text>}
-      <Text style={styles.hint}>{strings.waitingForYou}</Text>
+      <Text style={styles.hint}>{code.seconds ? strings.browserCountdown(code.seconds) : strings.waitingForYou}</Text>
       <View style={styles.buttons}>
         <Pressable
           style={styles.button}

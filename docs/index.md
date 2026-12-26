@@ -1,11 +1,19 @@
 # Magpie
 
-Magpie transfers what you follow from one account to another account on the same platform.
+Magpie is a mobile app that copies subscriptions, playlists, and other saved lists between two accounts you control on the same platform.
 It works with:
 
 - YouTube: subscriptions and playlists.
 - GitHub: stars, star lists, starred gists, and the people you follow.
 - Bluesky: follows, blocks, mutes, lists, and saved feeds.
+
+## How Magpie uses Google and YouTube
+
+Sign in with Google to let Magpie read your YouTube subscriptions and playlists through the YouTube Data API. Choose the channels and playlists you want to copy, then sign in to your new Google account and confirm the move.
+
+Magpie subscribes to the selected channels and creates copies of the selected playlists in your new account. It adds links to existing YouTube videos and leaves your old account unchanged. It does not download, generate, or edit videos or images. Magpie does not use Google data for AI training or content generation.
+
+Read the [privacy policy](https://dodotechhub.dev/magpie/privacy-policy) to learn what Magpie saves on your phone and how to remove access.
 
 ## Get the app
 

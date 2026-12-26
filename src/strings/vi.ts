@@ -22,6 +22,7 @@ export const vi: Texts = {
   goOn: 'Tiếp tục',
   allowAgainHint: 'Đăng nhập vào tài khoản cũ để đọc lại các mục này.',
   copyCode: 'Sao chép mã',
+  browserCountdown: (n: number) => `Trình duyệt sẽ mở sau ${n} giây`,
   waitingForYou: 'Đang chờ bạn cấp quyền trong trình duyệt…',
   signInFailed: 'Đăng nhập chưa hoàn tất. Hãy thử lại.',
   needsOldLine: 'Đăng nhập vào tài khoản cũ để chuyển các mục này.',
@@ -45,7 +46,7 @@ export const vi: Texts = {
   continueMove: 'Tiếp tục',
   unfinished: 'Chưa xong',
   deleteProgress: 'Xóa',
-  deleteAll: 'Xóa tất cả dữ liệu của tôi',
+  deleteAll: 'Xóa dữ liệu Magpie trên thiết bị này',
   privacyPolicy: 'Chính sách quyền riêng tư',
   deleteAllAsk: 'Thao tác này sẽ xóa mọi dữ liệu ứng dụng đã lưu trên điện thoại này. Bạn không thể hoàn tác.',
   cancel: 'Hủy',
@@ -138,6 +139,7 @@ export const vi: Texts = {
   codeLabel: (code) => `Mã ${code.split('').map((c) => (c === '-' ? 'gạch ngang' : c)).join(' ')}`,
 
   youtube: {
+    accessButton: 'Quản lý quyền truy cập YouTube trong Tài khoản Google',
     signIn: 'Đăng nhập bằng Google',
     oldHint: 'Tài khoản đang theo dõi các kênh',
     newHint: 'Tài khoản bạn muốn chuyển các kênh sang',
@@ -177,7 +179,7 @@ export const vi: Texts = {
     moveButton: (n) => `Chuyển ${n} mục`,
     notAffiliated: 'Magpie không do GitHub phát triển và không liên kết với GitHub. GitHub là nhãn hiệu của GitHub, Inc.',
     accessNote: 'Quyền truy cập của Magpie sẽ tự hết hạn trong vòng 8 giờ. Để thu hồi quyền ngay, hãy mở phần cài đặt GitHub.',
-    accessButton: 'Mở cài đặt GitHub',
+    accessButton: 'Quản lý quyền của Magpie trên GitHub',
   },
   bluesky: {
     signIn: 'Đăng nhập bằng Bluesky',

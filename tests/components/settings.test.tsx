@@ -131,7 +131,7 @@ describe('Settings keeps the user place', () => {
   it('does not show Delete all on the From step any more', async () => {
     await renderApp();
     await ready();
-    expect(screen.queryByLabelText('Delete all my data')).toBeNull();
+    expect(screen.queryByLabelText('Delete Magpie data on this device')).toBeNull();
   });
 
   it('keeps picks and the counter after opening and closing Settings', async () => {
@@ -191,7 +191,7 @@ describe('Delete all signs out of every platform', () => {
     await renderApp();
     await ready();
     await openSettings();
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await waitFor(() => spies.forEach((s) => expect(s).toHaveBeenCalledTimes(1)));
   });
 });

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% seo %}
+    <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+    <style>
+      body { margin: 0; }
+      .page { max-width: 56rem; margin: auto; padding: 0 1.25rem 3rem; }
+      nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 1rem 0; margin-bottom: 2rem; border-bottom: 1px solid #d0d7de; }
+      nav a:first-child { margin-right: auto; font-weight: 600; color: inherit; }
+      .markdown-body { overflow-wrap: anywhere; }
+      .markdown-body code { white-space: normal; }
+      .markdown-body table img { min-width: 8rem; }
+    </style>
+  </head>
+  <body>
+    <div class="page markdown-body">
+      <nav aria-label="Main">
+        <a href="{{ '/' | relative_url }}">Magpie</a>
+        <a href="{{ '/privacy-policy' | relative_url }}">Privacy policy</a>
+        <a href="{{ '/terms-of-service' | relative_url }}">Terms of service</a>
+      </nav>
+      <main>{{ content }}</main>
+    </div>
+  </body>
+</html>

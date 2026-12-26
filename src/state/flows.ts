@@ -69,26 +69,41 @@ export async function signInAs(state: State, dispatch: D, role: Role, kinds: str
   const driver = driverOf(state);
   const ctl = new AbortController();
   waiting = ctl;
+  let countdown: ReturnType<typeof setInterval> | undefined;
   const other = role === 'old' ? state.newAccount : state.oldAccount;
   try {
     return await driver.signIn(
       role,
       kinds,
       (c) => {
-        dispatch({
-          type: 'setSignInCode',
-          code: c ? { role, code: c.code, showHint: !!other } : null,
-        });
-        if (c) {
-          void Clipboard.setStringAsync(c.code);
-          void Linking.openURL(c.url);
+        clearInterval(countdown);
+        if (!c) {
+          dispatch({ type: 'setSignInCode', code: null });
+          return;
         }
+        void Clipboard.setStringAsync(c.code);
+        let seconds = 3;
+        const showCode = () => dispatch({ type: 'setSignInCode', code: { role, code: c.code, showHint: !!other, seconds } });
+        showCode();
+        countdown = setInterval(() => {
+          if (ctl.signal.aborted || waiting !== ctl) {
+            clearInterval(countdown);
+            return;
+          }
+          seconds -= 1;
+          showCode();
+          if (!seconds) {
+            clearInterval(countdown);
+            void Linking.openURL(c.url);
+          }
+        }, 1000);
       },
       ctl.signal,
       handle,
       only,
     );
   } finally {
+    clearInterval(countdown);
     if (waiting === ctl) waiting = null;
   }
 }

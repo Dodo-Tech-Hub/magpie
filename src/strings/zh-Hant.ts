@@ -22,6 +22,7 @@ export const zhHant: Texts = {
   goOn: '繼續',
   allowAgainHint: '登入舊帳號，重新讀取這些項目。',
   copyCode: '複製代碼',
+  browserCountdown: (n: number) => `將在 ${n} 秒後開啟瀏覽器`,
   waitingForYou: '正在等你在瀏覽器中授權…',
   signInFailed: '登入未完成，請再試一次。',
   needsOldLine: '請登入舊帳號才能移轉這些項目。',
@@ -45,7 +46,7 @@ export const zhHant: Texts = {
   continueMove: '繼續',
   unfinished: '未完成',
   deleteProgress: '刪除',
-  deleteAll: '刪除我的所有資料',
+  deleteAll: '刪除此裝置上的 Magpie 資料',
   privacyPolicy: '隱私權政策',
   deleteAllAsk: '這會刪除此應用程式在這支手機上儲存的所有資料。刪除後無法復原。',
   cancel: '取消',
@@ -142,6 +143,7 @@ export const zhHant: Texts = {
   codeLabel: (code) => `代碼 ${code.split('').map((c) => (c === '-' ? '連字號' : c)).join(' ')}`,
 
   youtube: {
+    accessButton: '在 Google 帳戶中管理 YouTube 存取權',
     signIn: '使用 Google 帳號登入',
     oldHint: '目前訂閱頻道的帳號',
     newHint: '頻道訂閱要移轉到的帳號',
@@ -182,7 +184,7 @@ export const zhHant: Texts = {
     moveButton: (n) => `移轉 ${n} 項`,
     notAffiliated: 'Magpie 並非由 GitHub 開發，也與 GitHub 無關。GitHub 是 GitHub, Inc. 的商標。',
     accessNote: 'Magpie 的存取權會在 8 小時內自動失效。如要立即撤銷，請開啟 GitHub 設定。',
-    accessButton: '開啟 GitHub 設定',
+    accessButton: '在 GitHub 管理 Magpie 存取權',
   },
 
   bluesky: {

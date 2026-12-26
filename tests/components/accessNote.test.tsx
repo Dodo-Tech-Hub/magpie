@@ -74,7 +74,7 @@ describe.each([
   beforeEach(() => setWindow(width));
 
   it('shows the line alone after Sign out when the platform could not cancel and has no page to end it', async () => {
-    patch();
+    patch({ removeAccessUrl: undefined });
     signOut.mockResolvedValue(false);
     await signInBoth();
     await signOutNew();
