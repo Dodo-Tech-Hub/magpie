@@ -78,6 +78,7 @@ async function readPlaylists(): Promise<{ items: NewItem[]; failed: boolean; par
 
 export const youtubeDriver: Driver = {
   id: 'youtube',
+  removeAccessUrl: 'https://myaccount.google.com/connections',
   get words() {
     return { ...texts().youtube, signInIcon: 'logo-google', terms: { name: 'YouTube Terms of Service', url: 'https://www.youtube.com/t/terms' } };
   },

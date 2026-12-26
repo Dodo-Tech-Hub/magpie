@@ -123,7 +123,7 @@ describe('Delete all', () => {
     mockClient.offline = true;
     await fireEvent.press(screen.getByLabelText('Settings'));
     answerReminder('Delete');
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await seconds(1);
     expect(__dump()).toEqual({});
     expect(await listUnfinished()).toEqual([]);

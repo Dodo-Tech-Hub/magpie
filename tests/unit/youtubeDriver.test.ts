@@ -238,6 +238,6 @@ describe('shape', () => {
     expect(en.youtube.later).toBe('Tomorrow');
     expect(en.youtube.signIn).toBe('Sign in with Google');
     expect(youtubeDriver.pace).toBeUndefined();
-    expect(youtubeDriver.removeAccessUrl).toBeUndefined();
+    expect(youtubeDriver.removeAccessUrl).toBe('https://myaccount.google.com/connections');
   });
 });

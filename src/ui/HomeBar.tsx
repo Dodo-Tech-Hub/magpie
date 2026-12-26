@@ -10,7 +10,7 @@ import { layout } from '@/ui/layout';
 // Top bar for Home: the app icon, and the gear (or a back arrow while Settings is open).
 export function HomeBar() {
   const { state, dispatch } = useApp();
-  const { colors } = useTheme();
+  const { colors, look } = useTheme();
   const strings = useTexts();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   return (
@@ -18,8 +18,8 @@ export function HomeBar() {
       <View style={[layout.column, styles.row]} testID="bar-content">
         <View style={styles.title} accessible accessibilityRole="header" accessibilityLabel={APP_NAME}>
           <Image
-            source={require('../../assets/icon.png')}
-            style={styles.icon}
+            source={require('../../assets/android-icon-monochrome.png')}
+            style={[styles.icon, { tintColor: look === 'dark' ? '#fff' : '#000' }]}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
           />
@@ -42,7 +42,7 @@ const makeStyles = (c: Colors) =>
     bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border },
     // flex 0 cancels the column's flex 1, so the bar keeps its own height.
     row: { flex: 0, flexDirection: 'row', alignItems: 'center' },
-    title: { flex: 1, paddingHorizontal: 16, paddingVertical: 8, alignItems: 'flex-start' },
-    icon: { width: 36, height: 36, borderRadius: 8 },
+    title: { flex: 1, paddingHorizontal: 16, alignItems: 'flex-start' },
+    icon: { width: 100, height: 100, margin: -10 },
     gear: { width: 52, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   });

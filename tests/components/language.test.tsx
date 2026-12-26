@@ -62,7 +62,7 @@ it('switches in Settings, remembers the choice and resets to Auto after deletion
   jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) =>
     buttons?.find((button) => button.style === 'destructive')?.onPress?.(),
   );
-  await fireEvent.press(screen.getByLabelText('Delete all my data'));
+  await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
   await fireEvent.press(await screen.findByLabelText('Cài đặt'));
   expect(screen.getByLabelText('Ngôn ngữ: Tự động')).toBeTruthy();
   expect(await getSetting('languageChoice')).toBeNull();

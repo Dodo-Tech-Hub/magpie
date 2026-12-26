@@ -24,6 +24,7 @@ export const hi: Texts = {
   goOn: 'आगे बढ़ें',
   allowAgainHint: 'इन्हें फिर से पढ़ने के लिए आपके पुराने खाते में साइन इन होगा।',
   copyCode: 'कोड कॉपी करें',
+  browserCountdown: (n: number) => `ब्राउज़र ${n} सेकंड में खुलेगा`,
   waitingForYou: 'ब्राउज़र में आपकी अनुमति का इंतज़ार है…',
   signInFailed: 'साइन इन नहीं हो पाया। फिर कोशिश करें।',
   needsOldLine: 'इन्हें ट्रांसफ़र करने के लिए अपने पुराने खाते में साइन इन करें।',
@@ -47,7 +48,7 @@ export const hi: Texts = {
   continueMove: 'जारी रखें',
   unfinished: 'अधूरा काम',
   deleteProgress: 'मिटाएँ',
-  deleteAll: 'मेरा सारा डेटा मिटाएँ',
+  deleteAll: 'इस डिवाइस से Magpie का डेटा मिटाएँ',
   privacyPolicy: 'निजता नीति',
   deleteAllAsk: 'ऐप ने इस फ़ोन पर जो भी डेटा सेव किया है, वह सब मिट जाएगा। आप उसे वापस नहीं ला सकेंगे।',
   cancel: 'रद्द करें',
@@ -143,6 +144,7 @@ export const hi: Texts = {
   codeLabel: (code) => `कोड ${code.split('').map((c) => (c === '-' ? 'डैश' : c)).join(' ')}`,
 
   youtube: {
+    accessButton: 'Google खाते में YouTube की अनुमति बदलें',
     signIn: 'Google से साइन इन करें',
     oldHint: 'जिस खाते में अभी आपके चैनल हैं',
     newHint: 'जिस खाते में आप चैनल चाहते हैं',
@@ -182,7 +184,7 @@ export const hi: Texts = {
     moveButton: (n) => `${n} आइटम ट्रांसफ़र करें`,
     notAffiliated: 'GitHub ने Magpie नहीं बनाया है और इसका Magpie से कोई संबंध नहीं है। GitHub, GitHub, Inc. का ट्रेडमार्क है।',
     accessNote: 'Magpie की अनुमति 8 घंटे के अंदर अपने आप खत्म हो जाएगी। अभी अनुमति हटाने के लिए GitHub की सेटिंग्स खोलें।',
-    accessButton: 'GitHub की सेटिंग्स खोलें',
+    accessButton: 'GitHub पर Magpie की अनुमति बदलें',
   },
   bluesky: {
     signIn: 'Bluesky से साइन इन करें',

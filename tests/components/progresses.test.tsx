@@ -114,7 +114,7 @@ describe('saved progresses', () => {
     await renderApp();
     await screen.findByLabelText('old.me → new.me · 2 left');
     await fireEvent.press(screen.getByLabelText('Settings'));
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await act(async () => undefined);
     expect(await listUnfinished()).toEqual([]);
     expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledTimes(2);
@@ -133,7 +133,7 @@ describe('saved progresses', () => {
     await renderApp();
     await screen.findByLabelText('old.me → new.me · 2 left');
     await fireEvent.press(screen.getByLabelText('Settings'));
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await act(async () => undefined);
     expect((await listUnfinished()).length).toBe(1);
   });

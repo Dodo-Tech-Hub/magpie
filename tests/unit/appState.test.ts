@@ -34,7 +34,7 @@ describe('platform field', () => {
 
 describe('sign-in code and granted kinds', () => {
   it('sets and clears the code', () => {
-    const code = { role: 'new' as const, code: 'ABCD-1234', showHint: false };
+    const code = { role: 'new' as const, code: 'ABCD-1234', seconds: 0, showHint: false };
     const next = reducer(busy, { type: 'setSignInCode', code });
     expect(next.signInCode).toEqual(code);
     expect(reducer(next, { type: 'setSignInCode', code: null }).signInCode).toBeNull();
@@ -43,7 +43,7 @@ describe('sign-in code and granted kinds', () => {
   it('sets the granted kinds, reset clears both, and setOld leaves granted alone', () => {
     const s = reducer(
       reducer(busy, { type: 'setGranted', kinds: ['repo'] }),
-      { type: 'setSignInCode', code: { role: 'old', code: 'X', showHint: true } },
+      { type: 'setSignInCode', code: { role: 'old', code: 'X', seconds: 0, showHint: true } },
     );
     expect(s.granted).toEqual(['repo']);
     expect(reducer(s, { type: 'setOld', account: null, items: [] }).granted).toEqual(['repo']);

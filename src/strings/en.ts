@@ -7,6 +7,7 @@ import type { WordTexts } from '@/platforms/driver';
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 const youtube: WordTexts = {
+  accessButton: 'Manage YouTube access in Google Account',
   signIn: 'Sign in with Google',
   oldHint: 'Where your channels are now',
   newHint: 'Where your channels should go',
@@ -48,7 +49,7 @@ const github: WordTexts = {
   moveButton: (n) => `Move ${n} item${n === 1 ? '' : 's'}`,
   notAffiliated: 'Magpie is not made by or linked with GitHub. GitHub is a trademark of GitHub, Inc.',
   accessNote: "Magpie's access ends on its own within 8 hours. To end it now, open GitHub settings.",
-  accessButton: 'Open GitHub settings',
+  accessButton: 'Manage Magpie access on GitHub',
 };
 
 const bluesky: WordTexts = {
@@ -93,6 +94,7 @@ export const en = {
   goOn: 'Go on',
   allowAgainHint: 'Signs in to your old account to read these again.',
   copyCode: 'Copy code',
+  browserCountdown: (n: number) => `Browser opens in ${n} s`,
   waitingForYou: 'Waiting for you to allow it in the browser…',
   signInFailed: "Sign-in didn't finish. Try again.",
   needsOldLine: 'Sign in to your old account to move these.',
@@ -116,7 +118,7 @@ export const en = {
   continueMove: 'Continue',
   unfinished: 'Unfinished',
   deleteProgress: 'Delete',
-  deleteAll: 'Delete all my data',
+  deleteAll: 'Delete Magpie data on this device',
   privacyPolicy: 'Privacy policy',
   deleteAllAsk: 'This removes everything the app saved on this phone. It cannot be undone.',
   cancel: 'Cancel',

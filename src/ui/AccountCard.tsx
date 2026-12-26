@@ -29,7 +29,7 @@ type Props = {
   // The signed-in button says this instead of Switch or Sign out (the old account holds no sign-in).
   changeLabel?: string;
   // The code a sign-in is waiting on. Shown in place of the Sign in button.
-  code?: { role: 'old' | 'new'; code: string; showHint: boolean } | null;
+  code?: { role: 'old' | 'new'; code: string; showHint: boolean; seconds: number } | null;
   onCancel?: () => void;
   // The Switch button signs out instead (the platform cannot switch in place).
   signsOut?: boolean;

@@ -26,6 +26,11 @@ describe('the code', () => {
     await seconds(0);
     expect(await screen.findByText('ABCD-1234')).toBeTruthy();
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('ABCD-1234');
+    expect(screen.getByText('Browser opens in 3 s')).toBeTruthy();
+    await seconds(2);
+    expect(screen.getByText('Browser opens in 1 s')).toBeTruthy();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+    await seconds(1);
     expect(Linking.openURL).toHaveBeenCalledWith('https://github.com/login/device');
   });
 
@@ -157,7 +162,10 @@ describe('when it does not finish', () => {
     await signInOld();
     await seconds(2);
     await screen.findByText('ABCD-1234');
+    (Linking.openURL as jest.Mock).mockClear();
     await fireEvent.press(screen.getByLabelText('Cancel'));
+    await seconds(1);
+    expect(Linking.openURL).not.toHaveBeenCalled();
     await seconds(2);
     expect(screen.queryByText('ABCD-1234')).toBeNull();
     expect(screen.getByLabelText('Sign in with GitHub: Old account')).toBeTruthy();

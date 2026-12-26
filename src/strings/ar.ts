@@ -50,6 +50,7 @@ export const ar: Texts = {
   goOn: 'متابعة',
   allowAgainHint: 'يسجّل التطبيق الدخول إلى حسابك القديم لقراءة هذه العناصر مرة أخرى.',
   copyCode: 'نسخ الرمز',
+  browserCountdown: (n: number) => `يفتح المتصفح بعد ${n} ث`,
   waitingForYou: 'في انتظار موافقتك في المتصفّح…',
   signInFailed: 'لم يكتمل تسجيل الدخول. حاول مرة أخرى.',
   needsOldLine: 'سجّل الدخول إلى حسابك القديم لنقل هذه العناصر.',
@@ -73,7 +74,7 @@ export const ar: Texts = {
   continueMove: 'متابعة',
   unfinished: 'عمليات نقل غير مكتملة',
   deleteProgress: 'حذف',
-  deleteAll: 'حذف كل بياناتي',
+  deleteAll: 'حذف بيانات Magpie على هذا الجهاز',
   privacyPolicy: 'سياسة الخصوصية',
   deleteAllAsk: 'سيُحذف كل ما حفظه التطبيق على هذا الهاتف. لا يمكن التراجع عن هذا الإجراء.',
   cancel: 'إلغاء',
@@ -175,6 +176,7 @@ export const ar: Texts = {
   codeLabel: (code) => `الرمز ${ltr(code.split('').map((c) => c === '-' ? 'شرطة' : c).join(' '))}`,
 
   youtube: {
+    accessButton: 'إدارة إذن الوصول إلى YouTube في حساب Google',
     signIn: 'تسجيل الدخول باستخدام Google',
     oldHint: 'الحساب الذي تتابع منه قنواتك الآن',
     newHint: 'الحساب الذي تريد نقل قنواتك إليه',
@@ -214,7 +216,7 @@ export const ar: Texts = {
     moveButton: (n) => `نقل ${items(n)}`,
     notAffiliated: `تطبيق Magpie ليس من تطوير GitHub ولا يرتبط به. تملك شركة ${ltr('GitHub, Inc.')} علامة GitHub التجارية.`,
     accessNote: 'ينتهي إذن وصول Magpie تلقائيًا خلال 8 ساعات. لإنهائه الآن، افتح إعدادات GitHub.',
-    accessButton: 'فتح إعدادات GitHub',
+    accessButton: 'إدارة إذن وصول Magpie على GitHub',
   },
   bluesky: {
     signIn: 'تسجيل الدخول باستخدام Bluesky',

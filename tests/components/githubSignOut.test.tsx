@@ -88,7 +88,7 @@ describe('Sign out', () => {
     expect(screen.queryByText(NOTE)).toBeNull();
     await fireEvent.press(screen.getByLabelText('Sign out New account'));
     expect(await screen.findByText(NOTE)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Open GitHub settings'));
+    await fireEvent.press(screen.getByLabelText('Manage Magpie access on GitHub'));
     expect(openUrl).toHaveBeenCalledWith('https://github.com/settings/applications');
   });
 
@@ -110,7 +110,7 @@ describe('the summary and Settings', () => {
     await move('Move 1 item');
     await eventually('1 moved');
     expect(screen.getByText(NOTE)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Open GitHub settings'));
+    await fireEvent.press(screen.getByLabelText('Manage Magpie access on GitHub'));
     expect(openUrl).toHaveBeenCalledWith('https://github.com/settings/applications');
   });
 
@@ -118,8 +118,10 @@ describe('the summary and Settings', () => {
     await renderGithub();
     await fireEvent.press(screen.getByLabelText('Settings'));
     expect(screen.getByText(NOTE)).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Open GitHub settings'));
+    await fireEvent.press(screen.getByLabelText('Manage Magpie access on GitHub'));
     expect(openUrl).toHaveBeenCalledWith('https://github.com/settings/applications');
+    await fireEvent.press(screen.getByLabelText('Manage YouTube access in Google Account'));
+    expect(openUrl).toHaveBeenCalledWith('https://myaccount.google.com/connections');
   });
 
   it('Delete all leaves no GitHub account, token, list, progress, or add log', async () => {
@@ -134,7 +136,7 @@ describe('the summary and Settings', () => {
     expect((await addsSince('github:2', 0)).length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByLabelText('Settings'));
     answerReminder('Delete');
-    await fireEvent.press(screen.getByLabelText('Delete all my data'));
+    await fireEvent.press(screen.getByLabelText('Delete Magpie data on this device'));
     await seconds(1);
     expect(__dump()).toEqual({});
     expect(await listUnfinished()).toEqual([]);
