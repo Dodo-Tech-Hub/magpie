@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import type { Driver } from '@/platforms/driver';
 import { useTexts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
@@ -23,7 +23,7 @@ export function LimitNote({ driver, reason, name, onLearnMore }: Props) {
           accessibilityLabel={strings.learnMoreLabel(name)}
           onPress={() => onLearnMore(url)}
         >
-          <Ionicons name="open-outline" size={18} color={colors.text} />
+          <DirectionalIcon name="open-outline" size={18} color={colors.text} />
           <Text style={styles.buttonText}>{strings.learnMore}</Text>
         </Pressable>
       )}

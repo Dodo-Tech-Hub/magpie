@@ -25,14 +25,14 @@ export function ReloadButton({ busy, disabled, hint, onPress }: Props) {
       onPress={onPress}
     >
       {busy ? <ActivityIndicator size="small" color={colors.text} /> : <Ionicons name="refresh" size={18} color={colors.text} />}
-      <Text style={styles.text}>{label}</Text>
+      <Text style={styles.text} adjustsFontSizeToFit>{label}</Text>
     </Pressable>
   );
 }
 
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
-    button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
-    text: { fontSize: 14, color: c.text },
+    button: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 10, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
+    text: { maxHeight: 52, flexShrink: 1, fontSize: 14, color: c.text },
     off: { opacity: 0.5 },
   });

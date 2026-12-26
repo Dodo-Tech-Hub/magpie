@@ -84,6 +84,6 @@ const makeStyles = (c: Colors) =>
       backgroundColor: c.primarySoft,
     },
     noteText: { color: c.text, fontSize: 13, flexShrink: 1 },
-    // Top right corner, beside the centered logo; the name sits below it (research R5).
-    info: { position: 'absolute', top: 0, right: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+    // Top end corner, beside the centered logo; the name sits below it (research R5).
+    info: { position: 'absolute', top: 0, end: 0, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   });

@@ -44,4 +44,44 @@ xcrun devicectl device install app --device "$DEVICE" "$BUILT_PRODUCTS_DIR/Magpi
 xcrun devicectl device process launch --device "$DEVICE" io.github.dodotechhub.magpie.firstlaunch
 ```
 
-Set `BUILT_PRODUCTS_DIR` to the Release-iphoneos output directory reported by Xcode. On 2026-12-26 the Android arm64 and 32-bit ARM trial APK built successfully with native RTL disabled. Signing and the separate package ID were verified. Installation and physical testing are separate checks.
+Set `BUILT_PRODUCTS_DIR` to the Release-iphoneos output directory reported by Xcode. On 2026-12-26 the Android arm64 and 32-bit ARM trial APK built successfully with native RTL disabled. Signing and the separate package ID were verified. The same offline trial was installed and launched on the owner’s Pixel 8 Pro running Android 16 at 448 points wide with text scale 1.0. The owner reported that it worked. Neither physical trial supplied an exact duplicate count or separate focus, selection, latency, pane or screen-reader results. Zero duplicates was verified with the automated held-add test.
+
+## Integrated test build on 2026-12-26
+
+Separate signed Magpie Test builds for iOS and Android use the real first-launch screen, Home, Settings and flow with local sample drivers. The temporary entry point adds العربية for testing only. The sign-in buttons select synthetic accounts. The sample list has 20 mixed names and the second item takes 15 seconds to move. Use YouTube, sign in to both sample accounts, start the move and change language from the gear while it runs. Use sample text only for Bluesky. No platform sign-in or add request is needed.
+
+On an Android 13 emulator, the Arabic selection survived a cold start. At 320 points, Home, Settings, From, To and Pick were checked with sample accounts. The search hint was clipped next to Reload. After giving it a full row, the complete hint was visible at font scales 1.0 and 1.3. At 840 points the account cards appeared on the right and Pick on the left. The unfinished move showed the old account on the right and the new account on the left. The simulated move finished with 12 items at 320 points and text scale 1.3. Accessibility and the remaining device combinations still need testing.
+
+Two independent translation reviews verified Arabic plurals, punctuation, platform names and the meaning of deletion and agreement. The empty states now avoid narrowing the supported items to people or repositories. Video labels use the same term, and the company name GitHub, Inc. stays together inside its sentence. The deletion warning means “Everything the app saved on this phone will be deleted. This action cannot be undone.” The agreement means “By signing in, you agree to the YouTube Terms of Service and Magpie’s Privacy Policy.”
+
+The owner reported that the integrated sample build worked after installation on the Pixel 8 Pro and iPhone 12 Pro Max. The owner confirmed that neither TalkBack nor VoiceOver had been tested. The sample build did not exercise system language registration for Arabic.
+
+The automated checks cover first launch, locale ordering, reset, active moves, reminder times, mixed names, copying codes, submitting handles and creating playlists. The component tests simulate locale changes. Physical foreground changes, timing, cursor behaviour, VoiceOver, TalkBack, the complete screen matrix and the outstanding checks in spec 022 were still unverified at the end of the sample trial.
+
+## Large text and native locale checks on 2026-12-26
+
+A separate local test entry mounted the app’s Settings, Pick and To components with synthetic data. Compared screenshots in English, Vietnamese, Spanish, French, Portuguese, Hindi, Traditional Chinese and Arabic. Android 14 used a 320-point emulator window at scale 2.0. The iOS 17.5 simulator used a 320-point content area inside a 375-point window at the largest accessibility setting (3.57). Also checked the opening Arabic language screen on both platforms.
+
+Before the fixes, large controls pushed the list off the iPhone screen. Long search hints were truncated on Android, and appearance choices split words across several lines. After the fixes, the sample list and Move action were visible together, the full search hint fit, and the appearance choices stacked. The native iOS text fitting still clipped Arabic at the largest setting, so right-to-left tab labels and the narrow right-to-left Move label use a maximum multiplier of 1.6. The spoken labels keep their full text. Scrollable screens can still wrap long headings across lines.
+
+With Auto selected, the Android emulator switched the per-app locale in the background between Vietnamese, Arabic, Hebrew and English. The process ID stayed the same and Pick returned with the six sample items selected. Arabic used RTL and Hebrew fell back to English LTR. Launching the iOS simulator with Vietnamese, French, Arabic and Hebrew language arguments gave the expected display languages and directions. These overrides test locale resolution independently of the public system picker.
+
+A clean local Expo prebuild generated matching seven-language native lists, disabled phone-driven RTL and included Android locale and layout direction changes. The local native projects were brought into sync.
+
+The owner’s earlier test preceded the large-text fixes. After the fixes, signed Magpie Test updates with the same sample accounts were installed and launched on the Pixel 8 Pro and iPhone 12 Pro Max. Those builds offered Arabic only in the test app’s language picker. TalkBack, VoiceOver and the remaining physical device checks are still open.
+
+## Draft registration on 2026-12-26
+
+The owner skipped manual TalkBack and VoiceOver testing. Neither has a pass result. The draft branch registers Arabic in the normal entry point so both native builds can be checked before merge. The separate sample installations on the phones were unchanged.
+
+A clean Expo prebuild generated the same eight locales for both platforms. Typecheck, lint and 1,094 tests in 82 suites passed, excluding the unrelated checkout under `.claude/worktrees`. First-launch tests now save Arabic and reopen the app using the real language list.
+
+On the Android 14 emulator at 320 points and text scale 2.0, a cold start with Arabic showed the RTL language picker. After selecting Auto, background changes from Arabic to Vietnamese and back moved Settings between the left and right edges in the same process. Android Settings listed all eight languages under All languages. Selecting Arabic and Egypt set `ar-EG`. A cold restart reopened Home in Arabic with Settings on the left.
+
+The iOS 17.5 simulator build declared all eight locales. Cold starts with AppleLanguages overrides showed Arabic with mirrored rows and chevrons, English for Hebrew and Vietnamese for Vietnamese. These checks did not exercise the iOS Settings picker or a physical foreground change. The remaining physical checks in both specs are open.
+
+## Native picker follow-up on 2026-12-26
+
+Used isolated virtual devices for the owner's requested switch and restart checks. With Magpie in Auto, the Android 14 emulator and iOS 17.5 iPhone 15 simulator both listed all eight languages in the system app settings. Selecting Arabic moved the Settings button to the left and changed its label to الإعدادات. Returning to English restored Settings on the right. Both choices persisted after terminating and reopening Magpie on both platforms. No physical phone settings changed.
+
+One separate Android command-line check switched to English and immediately resumed a warm activity that still showed Arabic. A cold start showed English. Repeating the rapid switches in both directions passed, as did switching through Android Settings. The cause of the first result is unknown. These checks do not establish screen-reader behaviour.

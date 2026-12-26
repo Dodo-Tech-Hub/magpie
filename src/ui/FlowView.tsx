@@ -7,7 +7,7 @@ import { layout, useTwoPane } from '@/ui/layout';
 import { PickStep } from '@/ui/PickStep';
 import { ToStep } from '@/ui/ToStep';
 
-// The move flow. One step at a time in the column, or all three in two panes on a wide window: From and To on the left, Pick on the right (spec 010, FR-015 to FR-018).
+// The move flow. One step at a time in the column, or all three in two panes on a wide window: From and To at the start, Pick at the end (spec 010, FR-015 to FR-018).
 export function FlowView() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
@@ -49,5 +49,5 @@ export function FlowView() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  line: { borderRightWidth: StyleSheet.hairlineWidth },
+  line: { borderEndWidth: StyleSheet.hairlineWidth },
 });

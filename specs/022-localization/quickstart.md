@@ -7,6 +7,10 @@ How to prove the feature works. The design is in [data-model.md](data-model.md) 
 - `npm ci`, then a new local native build (`npx expo run:android`). The feature adds a native module, so an old build does not work.
 - Test accounts, as for each platform today.
 
+## Native language lists
+
+After changing the language list in `app.config.ts`, run `npx expo prebuild --no-install` before building existing native projects. Check that `android/app/src/main/res/xml/locales_config.xml` and `CFBundleLocalizations` in `ios/Magpie/Info.plist` match the app list. On Android, verify that the main activity handles `locale|layoutDirection` in `android:configChanges`. The in-app picker can work even while the phone's language settings still use an earlier list.
+
 ## Automated checks
 
 ```sh

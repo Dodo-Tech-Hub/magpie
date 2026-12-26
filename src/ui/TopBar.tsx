@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import { useApp, type State, type Step } from '@/state/AppState';
-import { useTexts, type Texts } from '@/strings';
+import { useDirection, useTexts, type Texts } from '@/strings';
 import { useTheme, type Colors } from '@/theme/theme';
 import { layout, TOUCH_TARGET, useTwoPane } from '@/ui/layout';
 
@@ -29,6 +30,7 @@ export function TopBar() {
   const { state, dispatch } = useApp();
   const { colors } = useTheme();
   const strings = useTexts();
+  const rtl = useDirection() === 'rtl';
   const styles = useMemo(() => makeStyles(colors), [colors]);
   // As wide as the two panes below it, when they show.
   const wide = useTwoPane() && !state.settingsOpen;
@@ -60,8 +62,8 @@ export function TopBar() {
                 accessibilityState={{ selected: current }}
                 onPress={() => dispatch({ type: 'setStep', step })}
               >
-                <Ionicons name={shown} size={22} color={color} />
-                <Text style={[styles.label, { color }, current && styles.labelCurrent]} numberOfLines={1}>
+                <DirectionalIcon name={shown} size={22} color={color} />
+                <Text style={[styles.label, { color }, current && styles.labelCurrent]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={rtl ? 1.6 : undefined}>
                   {strings[label]}
                 </Text>
               </Pressable>
@@ -74,7 +76,7 @@ export function TopBar() {
           accessibilityLabel={state.settingsOpen ? strings.back : strings.settings}
           onPress={() => dispatch({ type: state.settingsOpen ? 'closeSettings' : 'openSettings' })}
         >
-          <Ionicons name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
+          <DirectionalIcon name={state.settingsOpen ? 'arrow-back' : 'settings-outline'} size={24} color={colors.text} />
         </Pressable>
       </View>
     </View>
@@ -89,7 +91,7 @@ const makeStyles = (c: Colors) =>
     tabs: { flex: 1, flexDirection: 'row' },
     step: { flex: 1, alignItems: 'center', paddingVertical: 10, minHeight: TOUCH_TARGET, borderBottomWidth: 2, borderColor: 'transparent' },
     current: { borderColor: c.primary },
-    label: { fontSize: 12, marginTop: 2 },
+    label: { maxWidth: '95%', fontSize: 12, marginTop: 2 },
     labelCurrent: { fontWeight: '500' },
     gear: { width: 52, minHeight: TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   });

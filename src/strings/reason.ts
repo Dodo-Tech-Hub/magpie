@@ -1,4 +1,5 @@
 import type { Texts } from '@/strings';
+import { nameInLtr } from '@/strings/direction';
 
 // Why an item did not move, or what was left out. Saved as codes, so a saved row can change language (spec 022, FR-018).
 // The saved form: specs/022-localization/data-model.md
@@ -11,7 +12,7 @@ export const saveReasons = (reasons: Reason[] | undefined): string | undefined =
 function textOf(t: Texts, v: unknown): string | null {
   if (typeof v !== 'object' || v === null) return null;
   const { key, n, name } = v as Record<string, unknown>;
-  if (key === 'movedAs') return typeof name === 'string' ? t.reasons.movedAs(name) : null;
+  if (key === 'movedAs') return typeof name === 'string' ? t.reasons.movedAs(nameInLtr(name)) : null;
   if (key === 'leftOut' || key === 'videosSkipped') return typeof n === 'number' ? t.reasons[key](n) : null;
   if (typeof key !== 'string' || !Object.hasOwn(t.reasons, key)) return null;
   return t.reasons[key as PlainKey];

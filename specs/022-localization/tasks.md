@@ -56,7 +56,7 @@ description: "Task list for App Languages"
 - [X] T015 [P] [US1] Write `tests/unit/strings.test.ts`: every row of the FR-011 table, regions, Traditional and Simplified Chinese phones, plural forms for 0, 1, and 2, the fallback, and `supportedLocales` equal to `LANGUAGES`.
 - [X] T016 [US1] Write `src/strings/vi.ts` from the word list in contracts/texts.md, and add it to `LANGUAGES`.
 - [X] T017 [US1] Create `src/strings/LanguageProvider.tsx` and use it in `App.tsx`. In this phase it follows the phone only.
-- [ ] T018 [US1] The project owner reviews `src/strings/vi.ts` (FR-004).
+- [X] T018 [US1] The project owner approved `src/strings/vi.ts`, including the earlier edits, on 2026-12-26 (FR-004).
 
 ## Phase 4: User Story 2, pick a language by hand (P2)
 
