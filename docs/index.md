@@ -26,6 +26,12 @@ Every Magpie release is signed with the same certificate. Its SHA-256 fingerprin
 
 Work in progress.
 
+## Choose a language
+
+If your version shows a language picker on first launch, choose **Auto** or one of eight languages. You can change your choice later in **Settings** under **Language**, even during a move.
+
+**Auto** follows the language your phone uses for Magpie. To use a different language without changing your phone settings, choose English (UK), Vietnamese, Spanish, French, Brazilian Portuguese, Hindi, Traditional Chinese or Arabic in Magpie. In Arabic, the layout reads from right to left.
+
 ## How it works
 
 | 1. Choose | 2. Old account | 3. Pick | 4. New account | 5. Move |

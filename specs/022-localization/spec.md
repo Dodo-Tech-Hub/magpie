@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: In progress
+**Status**: Implemented
 
 **Input**: User description: "The feature is to add localization system. Initially, this app supports UK English and Vietnamese."
 
@@ -209,7 +209,7 @@ erDiagram
 - Counts stay as plain digits, as today. The app shows no dates, times, or prices, so their formats are not part of this feature.
 - Pick's search keeps its current matching rules. Finding "nhạc" by typing "nhac" is a possible later improvement.
 - The website, privacy policy, limit pages, store listing, and platform terms stay in their current language. Links open the same pages in every language.
-- All these languages read left to right. Arabic is among the most spoken languages, but right-to-left languages need their own spec for layout, so it is left out for now.
+- The seven languages covered here read left to right. [Spec 023](../023-arabic-rtl/spec.md) adds Arabic and right-to-left layout.
 - Traditional Chinese uses Taiwan wording. Simplified Chinese is left out by the project owner's choice.
 - Platforms added later must bring their texts in every supported language.
 - Someone fluent in Vietnamese, such as the project owner, is available to review the text before release. The project owner chose AI review for the other languages, because the texts are short and simple. Its known limit is that it can miss unnatural wording that a fluent speaker would notice, so users' reports of wrong texts are fixed in the next release.

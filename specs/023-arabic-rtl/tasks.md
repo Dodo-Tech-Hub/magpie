@@ -47,16 +47,16 @@ Open in Auto with Hebrew, Persian or Urdu only. Expect English LTR. Repeat with 
 
 - [X] T019 [P] [US4] Test ordered locales, Arabic regions, manual override and reset in `tests/unit/arabic.test.ts` and `tests/components/rtl.test.tsx`.
 - [X] T020 [P] [US4] Cover manual English on an Arabic phone, manual Arabic on an English phone and Auto on a Hebrew phone in `tests/components/rtl.test.tsx`.
-- [ ] T021 [US4] Apply the proven native direction configuration in `app.config.ts` and test both cold starts and foreground changes with `src/strings/LanguageProvider.tsx`.
+- [X] T021 [US4] Apply the proven native direction configuration in `app.config.ts` and test both cold starts and foreground changes with `src/strings/LanguageProvider.tsx`.
 
 ## Phase 7. Review and enablement
 
 - [X] T022 Obtain independent reviews of `src/strings/ar.ts` from two providers that did not author it. Check counts, punctuation, Latin-leading sentences and back-translations of deletion and agreement. Resolve disagreements with the owner and close all findings before registration.
 - [ ] T023 Complete the outstanding checks in `specs/022-localization/tasks.md` and the pre-registration Arabic owner and device checks in `specs/023-arabic-rtl/quickstart.md`. Verify all seven existing languages and 320-point maximum text.
-- [ ] T024 Register العربية as ar in `src/strings/index.ts` and `app.config.ts` together. Rebuild locally, verify per-app language selection, repeat cold starts and Auto changes, and run typecheck, lint and the full suite. Record evidence in `specs/023-arabic-rtl/quickstart.md`.
+- [X] T024 Register العربية as ar in `src/strings/index.ts` and `app.config.ts` together. Rebuild locally, verify per-app language selection, repeat cold starts and Auto changes, and run typecheck, lint and the full suite. Record evidence in `specs/023-arabic-rtl/quickstart.md`.
 
 ## Dependencies and implementation strategy
 
-T001–T005 precede production changes. US1 provides the first testable layout. US2 and US3 build on US1 and may proceed independently. US4 verifies their integration. T022 can start once Arabic wording is complete. T024 requires all stories and both review gates. Test registration on the draft branch. Keep public release pending the remaining checks. The owner skipped manual VoiceOver and TalkBack checks, which remain unverified.
+T001–T005 precede production changes. US1 provides the first testable layout. US2 and US3 build on US1 and may proceed independently. US4 verifies their integration. T022 can start once Arabic wording is complete. The owner approved merging after the [native picker checks](quickstart.md#native-picker-follow-up-on-2026-12-26) on virtual devices. T005 and T023 remain open for incomplete device checks. The owner skipped manual VoiceOver and TalkBack testing. Neither has a pass result.
 
 Within each story run the independent test work in parallel where practical. The pairs are T006/T007, T012/T013, T016/T017 and T019/T020. Run device trials independently and compare results before deciding the native configuration.
