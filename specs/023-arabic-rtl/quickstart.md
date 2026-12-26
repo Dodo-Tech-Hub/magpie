@@ -54,4 +54,16 @@ On an Android 13 emulator, the Arabic selection survived a cold start. At 320 po
 
 Two independent translation reviews verified Arabic plurals, punctuation, platform names and the meaning of deletion and agreement. The empty states now avoid narrowing the supported items to people or repositories. Video labels use the same term, and the company name GitHub, Inc. stays together inside its sentence. The deletion warning means “Everything the app saved on this phone will be deleted. This action cannot be undone.” The agreement means “By signing in, you agree to the YouTube Terms of Service and Magpie’s Privacy Policy.”
 
+The owner reported that the integrated sample build worked after installation on the Pixel 8 Pro and iPhone 12 Pro Max. The owner confirmed that neither TalkBack nor VoiceOver had been tested. The sample build did not exercise system language registration for Arabic.
+
 The automated checks cover first launch, locale ordering, reset, active moves, reminder times, mixed names, copying codes, submitting handles and creating playlists. The component tests simulate locale changes. Physical foreground changes, timing, cursor behaviour, VoiceOver, TalkBack, the complete screen matrix and the outstanding checks in spec 022 still need verification before public registration.
+
+## Large text and native locale checks on 2026-12-26
+
+A separate local test entry mounted the app’s Settings, Pick and To components with synthetic data. Compared screenshots in English, Vietnamese, Spanish, French, Portuguese, Hindi, Traditional Chinese and Arabic. Android 14 used a 320-point emulator window at scale 2.0. The iOS 17.5 simulator used a 320-point content area inside a 375-point window at the largest accessibility setting (3.57). Also checked the opening Arabic language screen on both platforms.
+
+Before the fixes, large controls pushed the list off the iPhone screen. Long search hints were truncated on Android, and appearance choices split words across several lines. After the fixes, the sample list and Move action were visible together, the full search hint fit, and the appearance choices stacked. The native iOS text fitting still clipped Arabic at the largest setting, so right-to-left tab labels and the narrow right-to-left Move label use a maximum multiplier of 1.6. The spoken labels keep their full text. Scrollable screens can still wrap long headings across lines.
+
+With Auto selected, the Android emulator switched the per-app locale in the background between Vietnamese, Arabic, Hebrew and English. The process ID stayed the same and Pick returned with the six sample items selected. Arabic used RTL and Hebrew fell back to English LTR. Launching the iOS simulator with Vietnamese, French, Arabic and Hebrew language arguments gave the expected display languages and directions. These overrides test locale resolution independently of the public system picker.
+
+A clean local Expo prebuild generated matching seven-language native lists, disabled phone-driven RTL and included Android locale and layout direction changes. The local native projects were brought into sync. The physical Magpie Test installations predate these large-text fixes. Screen-reader checks and the rest of the physical device matrix remain open.

@@ -18,7 +18,7 @@ export function SignInCodeBox({ title, code, onCancel }: Props) {
   return (
     <View style={styles.flex}>
       {!!title && <Text style={styles.title}>{title}</Text>}
-      <Text style={styles.code} accessibilityLabel={strings.codeLabel(code.code)}>
+      <Text style={styles.code} numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={strings.codeLabel(code.code)}>
         {rtl ? ltr(code.code) : code.code}
       </Text>
       {code.showHint && <Text style={styles.hint}>{strings.signInCodeHint(code.role)}</Text>}
@@ -49,6 +49,6 @@ const makeStyles = (c: Colors) =>
     hint: { fontSize: 13, color: c.muted, marginTop: 2 },
     code: { writingDirection: 'ltr', fontSize: 32, fontWeight: '600', letterSpacing: 2, color: c.text, marginTop: 8 },
     buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-    button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
-    buttonText: { fontSize: 13, color: c.text },
+    button: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, padding: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
+    buttonText: { flexShrink: 1, fontSize: 13, color: c.text },
   });

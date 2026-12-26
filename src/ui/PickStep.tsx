@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DirectionalIcon } from '@/ui/DirectionalIcon';
 import { driverFor, PLATFORMS } from '@/platforms/platforms';
@@ -40,7 +40,7 @@ export function PickStep() {
   const lockedH = LOCKED_HEIGHT * Math.max(1, fontScale);
   const paneWidth = Math.min(MAX_CONTENT_WIDTH, twoPane ? width - SIDE_PANE_WIDTH : width);
   // Reserve a second line for section actions when large text would squeeze out the heading.
-  const narrow = rtl && paneWidth / Math.max(1, fontScale) < 400;
+  const narrow = (rtl || fontScale > 1) && paneWidth / Math.max(1, fontScale) < 400;
   const stackActions = (r: Extract<Row, { heading: string }>) => narrow && (r.again || (!r.locked && r.pickable.length > 0 && fontScale > 1));
   const heightOf = (r: Row) => {
     if ('item' in r) return rowH;
@@ -127,7 +127,9 @@ export function PickStep() {
           ];
         });
   const isOpen = (kind: string) => !!query || !collapsed.has(kind);
-  const offsets = rows.reduce<number[]>((acc, r, i) => [...acc, (acc[i] ?? 0) + heightOf(r)], [0]);
+  // Measure large rows so wrapped access notices fit and one-line items leave room for the next row.
+  const measureRows = narrow && fontScale > 1;
+  const offsets = measureRows ? [] : rows.reduce<number[]>((acc, r, i) => [...acc, (acc[i] ?? 0) + heightOf(r)], [0]);
   const shownPickable = shown.filter((c) => c.status !== 'already_there' && c.status !== 'moved');
   const allPicked = shownPickable.length > 0 && shownPickable.every((c) => c.picked);
 
@@ -153,10 +155,13 @@ export function PickStep() {
                 dispatch({ type: 'setReloadNote', note: null });
                 dispatch({ type: 'setDraft', field: 'search', value: text });
               }}
-              placeholder={words.searchPlaceholder}
-              placeholderTextColor={colors.muted}
               accessibilityLabel={words.searchPlaceholder}
             />
+            {!query && (
+              <Text pointerEvents="none" accessible={false} importantForAccessibility="no" style={styles.placeholder} adjustsFontSizeToFit numberOfLines={2}>
+                {words.searchPlaceholder}
+              </Text>
+            )}
           </View>
           {reloadable && (
             <ReloadButton
@@ -185,7 +190,7 @@ export function PickStep() {
             <Ionicons name={allPicked ? 'checkbox' : 'square-outline'} size={24} color={state.reloading ? colors.disabled : colors.primary} />
             <Text style={styles.text}>{strings.all}</Text>
           </Pressable>
-          <Text style={styles.counter}>
+          <Text style={styles.counter} adjustsFontSizeToFit numberOfLines={2}>
             {strings.pickedCounter(pickable.filter((c) => c.picked).length, pickable.length)}
           </Text>
         </View>
@@ -194,19 +199,20 @@ export function PickStep() {
       {items.length === 0 && rows.length > 0 && <Text style={styles.empty}>{words.noItems}</Text>}
       {/* A device sign-in for Reload waits for its code to be typed on the platform's page. */}
       {state.reloading && state.signInCode?.role === 'old' && (
-        <View style={styles.codeBox}>
+        <ScrollView style={styles.codeBox} keyboardShouldPersistTaps="handled">
           <SignInCodeBox code={state.signInCode} onCancel={cancelSignIn} />
-        </View>
+        </ScrollView>
       )}
-      <FlatList
+      <FlatList<Row>
+        style={styles.flex}
         data={rows}
         keyExtractor={(r) => ('item' in r ? r.item.itemId : r.key)}
-        getItemLayout={(_, i) => ({ length: rows[i] ? heightOf(rows[i]) : rowH, offset: offsets[i] ?? 0, index: i })}
+        getItemLayout={measureRows ? undefined : (_, i) => ({ length: rows[i] ? heightOf(rows[i]) : rowH, offset: offsets[i] ?? 0, index: i })}
         renderItem={({ item: r }) =>
           'item' in r ? (
-            <ItemRow item={r.item} laterLabel={words.later} height={rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} disabled={state.reloading} onToggle={onToggle} />
+            <ItemRow item={r.item} laterLabel={words.later} height={measureRows ? undefined : rowH} note={driver.rowNote?.(r.item) ?? null} greyed={noAccess(r.item.kind)} disabled={state.reloading} onToggle={onToggle} />
           ) : (
-            <View style={[r.locked ? styles.lockedSection : styles.sectionBox, { height: heightOf(r) }]}>
+            <View style={[r.locked ? styles.lockedSection : styles.sectionBox, measureRows ? styles.measured : { height: heightOf(r) }]}>
               <View style={[styles.sectionLine, stackActions(r) && styles.wrap]}>
                 <Pressable
                   style={[styles.sectionRow, stackActions(r) && styles.fullWidth]}
@@ -216,7 +222,7 @@ export function PickStep() {
                   onPress={() => toggleKind(r.kind)}
                 >
                   <DirectionalIcon name={isOpen(r.kind) ? 'chevron-down' : 'chevron-forward'} size={20} color={colors.text} />
-                  <Text style={styles.section}>{r.heading}</Text>
+                  <Text style={styles.section} adjustsFontSizeToFit numberOfLines={1}>{r.heading}</Text>
                   {r.count > 0 && <Text style={styles.sectionCount}>{r.count}</Text>}
                 </Pressable>
                 {r.again && (
@@ -278,22 +284,25 @@ export function PickStep() {
         ListEmptyComponent={<Text style={styles.empty}>{words.noItems}</Text>}
       />
       <View style={styles.bar}>
-        {driver.pace && !moving && !showSummary && movable > 0 && (
-          <Text style={styles.timeLeft}>{strings.timeLeftText(timeLeft(adds, driver.pace), adds, driver.pace.perHour)}</Text>
-        )}
-        {showSummary && <Text style={styles.summary}>{strings.summary(counts)}</Text>}
-        {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
-        {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
-        {state.reloadNote && (
-          <Text style={styles.summary} accessibilityLiveRegion="polite">
-            {state.reloadNote}
-          </Text>
-        )}
-        {state.notice && state.step === 'pick' && (
-          <Text style={styles.error} accessibilityLiveRegion="polite">
-            {state.notice}
-          </Text>
-        )}
+        {/* Scroll long notices independently so the action stays visible. */}
+        <ScrollView style={styles.messages} keyboardShouldPersistTaps="handled">
+          {driver.pace && !moving && !showSummary && movable > 0 && (
+            <Text style={styles.timeLeft}>{strings.timeLeftText(timeLeft(adds, driver.pace), adds, driver.pace.perHour)}</Text>
+          )}
+          {showSummary && <Text style={styles.summary}>{strings.summary(counts)}</Text>}
+          {moveState === 'limit' && <LimitNote driver={driver} reason={words.limitReached} name={platformName} onLearnMore={learnMore} />}
+          {moveState === 'done' && state.accessEnded && <AccessNote driver={driver} />}
+          {state.reloadNote && (
+            <Text style={styles.summary} accessibilityLiveRegion="polite">
+              {state.reloadNote}
+            </Text>
+          )}
+          {state.notice && state.step === 'pick' && (
+            <Text style={styles.error} accessibilityLiveRegion="polite">
+              {state.notice}
+            </Text>
+          )}
+        </ScrollView>
         {!(moveState === 'done' && movable === 0) && items.length > 0 && (
           <Pressable
             style={[styles.move, (moving || !!state.signingIn || state.reloading) && styles.off]}
@@ -307,7 +316,7 @@ export function PickStep() {
             }}
           >
             <DirectionalIcon name="arrow-forward" size={18} color={colors.onPrimary} />
-            <Text style={styles.moveText}>
+            <Text style={styles.moveText} adjustsFontSizeToFit numberOfLines={2} maxFontSizeMultiplier={rtl && narrow ? 1.6 : undefined}>
               {moveLabel}
             </Text>
           </Pressable>
@@ -324,8 +333,9 @@ const makeStyles = (c: Colors) =>
     tools: { padding: 12, gap: 8 },
     searchRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     search: { flex: 1, minWidth: 160, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
+    placeholder: { position: 'absolute', start: 36, end: 10, maxHeight: 46, fontSize: 15, color: c.muted },
     input: { flex: 1, fontSize: 15, color: c.text },
-    allRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    allRow: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'space-between' },
     all: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TOUCH_TARGET, minWidth: TOUCH_TARGET },
     sectionBox: { justifyContent: 'center' },
     lockedSection: { justifyContent: 'center', gap: 6, opacity: 1 },
@@ -334,22 +344,24 @@ const makeStyles = (c: Colors) =>
     sectionLine: { flexDirection: 'row', alignItems: 'center' },
     sectionRow: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
     sectionAllow: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 8 },
-    codeBox: { paddingHorizontal: 14, paddingBottom: 8 },
+    measured: { paddingVertical: 6 },
+    codeBox: { flexGrow: 0, maxHeight: '30%', paddingHorizontal: 14, paddingBottom: 8 },
     sectionAll: { minHeight: 48, minWidth: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 12 },
     // The same text style as the section headings on Home.
-    section: { flexShrink: 1, color: c.text, fontSize: 18, fontWeight: '600' },
+    section: { maxHeight: 52, flexShrink: 1, color: c.text, fontSize: 18, fontWeight: '600' },
     sectionCount: { fontSize: 13, color: c.muted },
     lockedText: { paddingHorizontal: 14, fontSize: 13, color: c.text },
     allow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginHorizontal: 14, padding: 8, minHeight: TOUCH_TARGET, borderWidth: 1, borderColor: c.border, borderRadius: 8 },
     allowText: { fontSize: 13, color: c.text },
-    counter: { flexShrink: 1, fontSize: 13, color: c.muted },
+    counter: { maxHeight: 56, flexShrink: 1, fontSize: 13, color: c.muted },
     locked: { alignItems: 'center', padding: 32, gap: 8 },
     empty: { padding: 24, textAlign: 'center', color: c.muted },
-    bar: { padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.border },
+    messages: { flexGrow: 0 },
+    bar: { maxHeight: '40%', padding: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.border },
     summary: { fontSize: 14, marginBottom: 8, color: c.success },
     timeLeft: { fontSize: 13, color: c.muted, marginBottom: 8 },
     error: { fontSize: 13, color: c.danger, marginBottom: 8 },
-    move: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: TOUCH_TARGET, paddingVertical: 8, borderRadius: 8, backgroundColor: c.primary },
-    moveText: { flexShrink: 1, color: c.onPrimary, fontSize: 15 },
+    move: { paddingHorizontal: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: TOUCH_TARGET, paddingVertical: 8, borderRadius: 8, backgroundColor: c.primary },
+    moveText: { flexShrink: 1, textAlign: 'center', color: c.onPrimary, fontSize: 15 },
     off: { opacity: 0.5 },
   });

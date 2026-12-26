@@ -235,3 +235,26 @@ it('gives search and the section heading full rows with large text in a narrow A
   expect(screen.getByLabelText(ar.allowKind(ar.kinds.mute))).toBeTruthy();
   expect(screen.getByLabelText(ar.allOfKind(ar.kinds.mute))).toBeTruthy();
 });
+
+it.each([...strings.LANGUAGES, { code: 'ar', texts: ar }])('preserves search labels and stacks appearance choices at large text sizes in $code', async ({ code, texts }) => {
+  setWindow(320, 640, 3.57);
+  await setSetting('languageChoice', code);
+  listMock.mockResolvedValueOnce([ch('a', 'Atlas + أطلس')]);
+  await renderApp();
+  nextSignIn('old');
+  await press(texts.signInFor(texts.youtube.signIn, texts.oldTitle));
+  const input = await screen.findByLabelText(texts.youtube.searchPlaceholder);
+  expect(screen.getByText(texts.youtube.searchPlaceholder)).toBeTruthy();
+  expect(input.parent).toHaveStyle({ width: '100%' });
+  expect(screen.getByLabelText(texts.reload)).toBeEnabled();
+  expect(screen.getByLabelText(texts.youtube.moveButton(1, { channel: 1 }))).toBeEnabled();
+  await press(texts.settings);
+  const choices = screen.getByRole('radio', { name: texts.light }).parent;
+  expect(choices).toHaveStyle({ flexDirection: 'column' });
+  setWindow(700, 840, 1);
+  await screen.rerender(<App />);
+  expect(screen.getByRole('radio', { name: texts.light }).parent).toHaveStyle({ flexDirection: 'row' });
+  await press(texts.back);
+  await fireEvent.changeText(screen.getByLabelText(texts.youtube.searchPlaceholder), 'Atlas');
+  expect(screen.queryByText(texts.youtube.searchPlaceholder)).toBeNull();
+});

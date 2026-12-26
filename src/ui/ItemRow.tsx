@@ -19,7 +19,7 @@ const TAGS: Partial<Record<Status, { text: 'moving' | 'moved' | 'alreadyThere' |
 
 // The text of the later row comes from the platform: "Tomorrow" for YouTube.
 // note: the second line of the row, from the platform. Without it the line shows the reason of the outcome.
-type Props = { item: StoredItem; laterLabel: string; height: number; note?: string | null; greyed?: boolean; disabled?: boolean; onToggle: (id: string, picked: boolean) => void };
+type Props = { item: StoredItem; laterLabel: string; height?: number; note?: string | null; greyed?: boolean; disabled?: boolean; onToggle: (id: string, picked: boolean) => void };
 
 function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Props) {
   const { colors } = useTheme();
@@ -36,7 +36,7 @@ function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Pro
   const locked = greyed || disabled || item.status === 'already_there' || item.status === 'moved';
   return (
     <Pressable
-      style={[styles.row, { height }, greyed && styles.greyed]}
+      style={[styles.row, height ? { height } : styles.measured, greyed && styles.greyed]}
       accessibilityRole="checkbox"
       accessibilityLabel={note ? `${item.title}, ${note}` : item.title}
       accessibilityState={{ checked: item.picked, disabled: locked }}
@@ -52,7 +52,7 @@ function Row({ item, laterLabel, height, note, greyed, disabled, onToggle }: Pro
         <Image testID="row-picture" source={{ uri: item.thumbnailUrl }} style={styles.avatar} onError={() => setPictureFailed(true)} />
       ) : (
         <View style={[styles.avatar, styles.fallback]}>
-          <Text style={styles.name}>{Array.from(item.title)[0]?.toUpperCase()}</Text>
+          <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit>{Array.from(item.title)[0]?.toUpperCase()}</Text>
         </View>
       )}
       <View style={styles.flex}>
@@ -82,6 +82,7 @@ export const ItemRow = memo(Row);
 const makeStyles = (c: Colors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderTopWidth: StyleSheet.hairlineWidth, borderColor: c.border },
+    measured: { minHeight: ROW_HEIGHT, paddingVertical: 8 },
     avatar: { width: 30, height: 30, borderRadius: 15 },
     fallback: { backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
     flex: { flex: 1 },
