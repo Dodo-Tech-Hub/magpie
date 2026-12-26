@@ -1,0 +1,47 @@
+# Arabic validation
+
+## First experiment
+
+Use a physical Android device and an iOS device or simulator. Use a local trial build with fake accounts, at least 20 mixed-script names, three selected items and a controllable delay on the second add. Start from the existing language and two-pane component test fixtures. No real account or API call is needed.
+
+1. Use the isolated Magpie Test builds in the trial log. The regular app entry point does not load the trial. Record OS, width, text scale and native RTL configuration.
+2. On Pick, type a mixed query, collapse a section and scroll. Flip direction twice. Repeat with an empty and filled username box. With the input mounted, use the trial language buttons. Check placeholder, text, focus, caret, selection, row order and bottom bar.
+3. At 840 points or wider, check From and To on the right, Pick on the left and the separator between them. Rotate or resize back to one pane. Verify the same picks and drafts.
+4. During the delayed second add, change direction. Verify one coherent redraw within one second. Release the request and check each of the three IDs was added exactly once. Verify no new sign-in or navigation.
+5. Capture matching before and after screenshots using synthetic data. Check reading order with TalkBack and VoiceOver. Record pass or failure separately for each platform. Follow [the fallback decision](research.md#fallback-decision) only for reproduced failures.
+
+## Before enabling Arabic
+
+Run `npm run typecheck`, `npm run lint` and `npm test -- --runInBand`. Exercise the counts in FR-003, missing text, copied codes, pasted usernames and unchanged outbound names. Verify both review reports and the [owner checks](spec.md#checking-the-layout-without-reading-arabic).
+
+Repeat on both platforms at 320, 599, 600, 839 and 840 points where available, with maximum text size and both orientations. Include first launch, all steps, Settings, dark mode, alerts, reminders and account switching. Compare all seven existing languages against their previous layouts.
+
+Check safe-area insets and 48-point touch targets. On each screen use TalkBack and VoiceOver to check Arabic labels, traversal order, names and codes. In the integrated test build, switch through Settings and check drafts and picks on return. Verify the real FlowView preserves its keyed panes.
+
+## After native registration, before release
+
+Rebuild with `npx expo run:android --device` and `npx expo run:ios --device`. Check that per-app settings offer العربية. Change the phone locale in Auto while backgrounded and verify input and move continuity on return. Cold-start in Auto with Arabic, with an unsupported RTL language followed by English, and with a non-Arabic language first. Check manual Arabic on an English phone and manual English on an Arabic phone. Verify the first frame, per-app language setting, saved choice on reopen and reset after deletion.
+
+## Trial log
+
+On 2026-12-26 the owner reported that the offline trial worked on an iPhone 12 Pro Max. The separate Magpie Test app used a local sample driver, explicit root direction and a manual English/Arabic switch. Two component tests passed for switching during the held add with zero duplicates and preserving the query and username during a simulated width change. These are automated assertions. The owner did not report separate measurements for latency, input focus, two-pane layout or VoiceOver.
+
+For the same offline trial, tap Move 3 channels, wait for Finish, switch to العربية, then tap Finish. Check for three simulated adds and zero duplicates. Use the person icon to enter a sample username, then change direction again. Rotate to a window at least 840 points wide for both panes. The English trial controls above the content stay fixed. This build does not exercise the production Settings or Auto paths.
+
+The trial reuses the production move worker and copies of Pick, row and account components. Its test panel uses the shared width rules and substitutes for FlowView. It tests layout direction independently of the full navigation path.
+
+For a rerun from the locally retained trial workspace, set `TRIAL_DIR` to its root and `DEVICE` to the selected device identifier. Use the trial artifacts only. Run these commands from the repository root with the temporary source directories restored from the trial workspace. The iOS plist has a separate display name and no sign-in URL schemes. The Android project has a separate application ID, no sign-in intent filter and its own bundle entry point.
+
+```sh
+(cd androidRtlTrial && NODE_ENV=production ./gradlew :app:assembleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false)
+adb -s "$DEVICE" install -r androidRtlTrial/app/build/outputs/apk/release/app-release.apk
+adb -s "$DEVICE" shell am start -W -n io.github.dodotechhub.magpie.rtltrial/io.github.dodotechhub.magpie.MainActivity
+```
+
+```sh
+(cd ios && xcodebuild -workspace Magpie.xcworkspace -scheme Magpie -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates PRODUCT_BUNDLE_IDENTIFIER=io.github.dodotechhub.magpie.firstlaunch INFOPLIST_FILE="$TRIAL_DIR/Info.plist" ENTRY_FILE="$PWD/../rtlTrial/index.tsx" build)
+xcrun devicectl device install app --device "$DEVICE" "$BUILT_PRODUCTS_DIR/Magpie.app"
+xcrun devicectl device process launch --device "$DEVICE" io.github.dodotechhub.magpie.firstlaunch
+```
+
+Set `BUILT_PRODUCTS_DIR` to the Release-iphoneos output directory reported by Xcode. On 2026-12-26 the Android arm64 and 32-bit ARM trial APK built successfully with native RTL disabled. Signing and the separate package ID were verified. Installation and physical testing are separate checks.
