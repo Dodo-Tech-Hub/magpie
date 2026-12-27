@@ -14,7 +14,7 @@ jest.mock('@/api/youtube', () => ({
 // GitHub's cases are in githubLimitReason.test.tsx: the GitHub world does not share a file with the Google mocks.
 const YT = "YouTube lets Magpie move only some channels each day. Today's limit is reached.";
 const ASK = 'Can we remind you when you can move the rest?';
-const YT_PAGE = 'https://dodo-tech-hub.github.io/magpie/limits/youtube';
+const YT_PAGE = 'https://dodotechhub.dev/magpie/limits.html#youtube';
 
 const permission = Notifications.getPermissionsAsync as jest.Mock;
 const message = (spy: jest.SpyInstance) => spy.mock.calls[0][1] as string;

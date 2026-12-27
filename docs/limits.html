@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platform limits — Magpie</title>
+  <meta name="description" content="Learn why Magpie pauses a move on YouTube, GitHub or Bluesky and when you can continue.">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <nav aria-label="Main">
+    <a class="brand" href="./"><img src="assets/magpie.png" alt="">Magpie</a>
+    <a href="privacy-policy">Privacy policy</a>
+    <a href="terms-of-service">Terms</a>
+  </nav>
+  <main class="guide">
+    <h1>Platform limits</h1>
+    <p>Each platform limits how much Magpie can copy at once. If a move pauses, your progress is saved. Open Magpie and tap <strong>Continue</strong> when the wait ends.</p>
+    <details id="youtube" open>
+      <summary>YouTube</summary>
+      <h2>About 200 channels a day, shared by everyone</h2>
+      <p>YouTube gives Magpie a daily quota. Everyone using Magpie draws from the same pool, so fewer channels may be available on busy days.</p>
+      <p>Creating a playlist and adding each video cost as much as one subscription each. A playlist with 100 videos uses about half the daily quota. Large playlists can take several days.</p>
+      <h2>When you see “Tomorrow”</h2>
+      <p>The quota resets at midnight Pacific Time. Magpie shows how many videos it has copied and resumes with the next video in the same playlist. Channels and playlists are never copied twice. In rare cases, a sudden shutdown can leave a duplicate video in a playlist.</p>
+    </details>
+    <details id="github">
+      <summary>GitHub</summary>
+      <h2>Up to 20 items a minute and 300 an hour</h2>
+      <p>These limits cover stars, star lists, starred gists and people you follow. Magpie spaces out requests to protect your account. GitHub can ask it to pause sooner.</p>
+      <h2>When you see “Later”</h2>
+      <p>You can usually continue within the hour. Magpie skips items it has already copied.</p>
+    </details>
+    <details id="bluesky">
+      <summary>Bluesky</summary>
+      <h2>Up to 500 items a minute, 1,500 an hour and 10,000 a day</h2>
+      <p>These limits cover follows, blocks, lists, list members, mutes and saved feeds. Bluesky can ask Magpie to pause sooner.</p>
+      <p>Bluesky gives each account 5,000 points an hour and 35,000 a day. Each addition costs 3 points, allowing about 1,666 additions an hour or 11,666 a day. Magpie leaves room for your posts and likes.</p>
+      <h2>When you see “Later”</h2>
+      <p>Magpie can reach its hourly limit in about three minutes. Continue when the wait ends to copy the remaining items without duplicating earlier ones.</p>
+    </details>
+    <p>If you enabled reminders, Magpie will tell you when you can resume.</p>
+    <a href="./">Back to Magpie</a>
+  </main>
+  <footer>
+    <div><a href="privacy-policy">Privacy policy</a><a href="terms-of-service">Terms of service</a><a href="https://github.com/Dodo-Tech-Hub/magpie/issues">Report a problem</a></div>
+    <p>Magpie is not made by or linked with YouTube, Google, GitHub, or Bluesky. YouTube is a trademark of Google LLC. GitHub is a trademark of GitHub, Inc. Bluesky and the butterfly logo belong to Bluesky Social PBC.</p>
+  </footer>
+  <script>
+    function showPlatform() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target || target.tagName !== 'DETAILS') return;
+      for (const section of document.querySelectorAll('details')) {
+        section.open = section === target;
+      }
+      target.scrollIntoView();
+    }
+    window.addEventListener('hashchange', showPlatform);
+    showPlatform();
+  </script>
+</body>
+</html>

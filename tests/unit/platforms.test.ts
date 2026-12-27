@@ -39,9 +39,9 @@ describe('drivers', () => {
   // FR-010: the app opens only the addresses listed in contracts/limits-pages.md.
   it('gives each platform its limits page address, and only the listed ones', () => {
     expect(PLATFORMS.map((p) => p.driver.limitsUrl)).toEqual([
-      'https://dodo-tech-hub.github.io/magpie/limits/youtube',
-      'https://dodo-tech-hub.github.io/magpie/limits/github',
-      'https://dodo-tech-hub.github.io/magpie/limits/bluesky',
+      'https://dodotechhub.dev/magpie/limits.html#youtube',
+      'https://dodotechhub.dev/magpie/limits.html#github',
+      'https://dodotechhub.dev/magpie/limits.html#bluesky',
     ]);
   });
 

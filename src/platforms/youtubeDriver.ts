@@ -87,7 +87,7 @@ export const youtubeDriver: Driver = {
     { id: 'playlist', get heading() { return texts().kinds.playlist; }, startUnpicked: true },
   ],
   // ponytail: the address holds the repository name, a rename needs an app release; a custom domain removes that
-  limitsUrl: 'https://dodo-tech-hub.github.io/magpie/limits/youtube',
+  limitsUrl: 'https://dodotechhub.dev/magpie/limits.html#youtube',
   oneAccount: true,
 
   async signIn(role) {
