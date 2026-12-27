@@ -341,8 +341,8 @@ describe('the Bluesky driver, adding', () => {
 describe('the Bluesky driver, the limits page', () => {
   it('has a page that tells the numbers the pace really uses', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const text: string = require('fs').readFileSync(require('path').join(__dirname, '../../docs/limits/bluesky.md'), 'utf8');
-    expect(driver.limitsUrl).toBe('https://dodo-tech-hub.github.io/magpie/limits/bluesky');
+    const text: string = require('fs').readFileSync(require('path').join(__dirname, '../../docs/limits.html'), 'utf8');
+    expect(driver.limitsUrl).toBe('https://dodotechhub.dev/magpie/limits.html#bluesky');
     const { gapMs, perHour, perDay } = driver.pace!;
     expect(text).toContain(`${60_000 / gapMs} items a minute`);
     expect(text).toContain(`${perHour.toLocaleString('en-US')} an hour`);

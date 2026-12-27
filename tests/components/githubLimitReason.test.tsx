@@ -39,5 +39,5 @@ it('gives the same reason when the hourly pace is reached, with Learn more on Pi
   expect(await eventually(GH)).toBeTruthy();
   expect(alertMessage()).toBe(`${GH}\n\n${ASK}`);
   await fireEvent.press(screen.getByLabelText('Learn more about GitHub limits'));
-  expect(Linking.openURL).toHaveBeenCalledWith('https://dodo-tech-hub.github.io/magpie/limits/github');
+  expect(Linking.openURL).toHaveBeenCalledWith('https://dodotechhub.dev/magpie/limits.html#github');
 });

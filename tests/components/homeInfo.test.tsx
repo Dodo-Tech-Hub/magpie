@@ -16,8 +16,8 @@ jest.mock('@/api/youtube', () => ({
 }));
 
 // Spec 009, US2: the info button on each Home card opens that platform's limits page in the system browser.
-const YT_PAGE = 'https://dodo-tech-hub.github.io/magpie/limits/youtube';
-const GH_PAGE = 'https://dodo-tech-hub.github.io/magpie/limits/github';
+const YT_PAGE = 'https://dodotechhub.dev/magpie/limits.html#youtube';
+const GH_PAGE = 'https://dodotechhub.dev/magpie/limits.html#github';
 const FAILED = "Couldn't open the page.";
 
 let openSpy: jest.SpyInstance;

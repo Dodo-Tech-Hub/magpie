@@ -46,9 +46,9 @@ If the platform asks Magpie to wait, the move pauses. Open Magpie later and tap 
 Each platform limits how fast an app can work, so a large move can take more than one day.
 Items that already moved stay moved, and no item moves twice.
 
-- [YouTube limits](https://dodotechhub.dev/magpie/limits/youtube)
-- [GitHub limits](https://dodotechhub.dev/magpie/limits/github)
-- [Bluesky limits](https://dodotechhub.dev/magpie/limits/bluesky)
+- [YouTube limits](https://dodotechhub.dev/magpie/limits.html#youtube)
+- [GitHub limits](https://dodotechhub.dev/magpie/limits.html#github)
+- [Bluesky limits](https://dodotechhub.dev/magpie/limits.html#bluesky)
 
 ## Privacy and terms
 
