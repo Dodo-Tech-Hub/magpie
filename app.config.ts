@@ -10,7 +10,7 @@ const iosUrlScheme = iosClientId
 const config: ExpoConfig = {
   name: 'Magpie',
   slug: 'magpie',
-  version: '0.4.0',
+  version: '0.4.1',
   orientation: 'default',
   // The Bluesky sign-in comes back to the app through this scheme: the address of the client metadata file read backwards.
   scheme: 'io.github.dodo-tech-hub',
@@ -22,7 +22,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'io.github.dodotechhub.magpie',
-    versionCode: 5,
+    versionCode: 6,
     allowBackup: false,
     blockedPermissions: [
       'android.permission.SYSTEM_ALERT_WINDOW',
